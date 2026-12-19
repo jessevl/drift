@@ -1,0 +1,82 @@
+{
+  "order": 5,
+  "id": "slide-100",
+  "name": "Slide 100",
+  "group": "slide",
+  "note": "Clean and neutral, deeper blacks, skin held back.",
+  "curve": {
+    "contrast": 1.12,
+    "toeStart": 5,
+    "toeRange": 6,
+    "shoulderStart": 2,
+    "blackLift": 0,
+    "white": 0.98
+  },
+  "bands": [
+    {
+      "h": 0,
+      "c": 0.04,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": -0.02,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0.03,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0.06,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0.06,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0.06,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0.02,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0.02,
+      "l": 0
+    }
+  ],
+  "chroma": {
+    "scale": 1.04,
+    "knee": 0.2,
+    "range": 0.12
+  },
+  "warmth": {
+    "a": 0,
+    "b": 0
+  },
+  "split": {
+    "shadows": {
+      "h": 0,
+      "c": 0
+    },
+    "highlights": {
+      "h": 0,
+      "c": 0
+    }
+  },
+  "grain": {
+    "amount": 0.035,
+    "size": 2600
+  },
+  "halation": null,
+  "mono": null
+}

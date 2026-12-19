@@ -1,0 +1,8 @@
+/*
+ * @file XlsxPane.css
+ * @description Room before the spreadsheet's sheet tabs for Drift's All sheets and "+" (add sheet) buttons, which sit over the tab bar's left end. The tab bar is BetterOffice's; its padding is an inline style, hence !important.
+ * Used by: XlsxPane.
+ */
+.drift-xlsx:not([data-readonly]) [data-testid='xlsx-sheet-tabs'] {
+  padding-left: 76px !important;
+}

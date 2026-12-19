@@ -1,0 +1,86 @@
+{
+  "order": 9,
+  "id": "mono-3200",
+  "name": "Mono 3200",
+  "group": "mono",
+  "note": "Contrasty, coarse grain, for night and street.",
+  "mono": [
+    0.35,
+    0.55,
+    0.1
+  ],
+  "curve": {
+    "contrast": 1.3,
+    "toeStart": 3.5,
+    "toeRange": 3,
+    "shoulderStart": 1.6,
+    "blackLift": 0.015,
+    "white": 0.98
+  },
+  "split": {
+    "shadows": {
+      "h": 0,
+      "c": 0
+    },
+    "highlights": {
+      "h": 0,
+      "c": 0
+    }
+  },
+  "grain": {
+    "amount": 0.2,
+    "size": 900
+  },
+  "halation": null,
+  "bands": [
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    }
+  ],
+  "chroma": {
+    "scale": 1,
+    "knee": 0.2,
+    "range": 0.1
+  },
+  "warmth": {
+    "a": 0,
+    "b": 0
+  }
+}

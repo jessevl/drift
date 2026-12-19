@@ -1,0 +1,7 @@
+[
+  { "type": "text", "x": 0, "y": -70, "text": "Mood board", "fontSize": 36 },
+  { "type": "rectangle", "x": 0, "y": 0, "width": 260, "height": 190, "backgroundColor": "#F6E3B4", "fillStyle": "solid", "strokeColor": "#B97A12", "roundness": { "type": 3 }, "label": { "text": "Colors", "fontSize": 24 } },
+  { "type": "rectangle", "x": 300, "y": 40, "width": 260, "height": 190, "backgroundColor": "#F7D6CF", "fillStyle": "solid", "strokeColor": "#C24F3B", "roundness": { "type": 3 }, "label": { "text": "Materials", "fontSize": 24 } },
+  { "type": "rectangle", "x": 600, "y": 0, "width": 200, "height": 270, "backgroundColor": "#DCEFE3", "fillStyle": "solid", "strokeColor": "#23895A", "roundness": { "type": 3 }, "label": { "text": "References", "fontSize": 24 } },
+  { "type": "rectangle", "x": 90, "y": 250, "width": 260, "height": 140, "backgroundColor": "#E6E9FB", "fillStyle": "solid", "strokeColor": "#6D4FD0", "roundness": { "type": 3 }, "label": { "text": "Feeling", "fontSize": 24 } }
+]

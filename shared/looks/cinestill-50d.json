@@ -1,0 +1,251 @@
+{
+  "id": "cinestill-50d",
+  "order": 11,
+  "name": "CineStill 50D",
+  "group": "negative",
+  "note": "Clean daylight cinema film, restrained colour.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Color-Negative/CineStill-50D.xmp",
+    "name": "CineStill-50D"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "Exposure2012": 0.35,
+    "Contrast2012": 8,
+    "Highlights2012": -10,
+    "Shadows2012": 0,
+    "Whites2012": -5,
+    "Blacks2012": -5,
+    "Vibrance": -17,
+    "Saturation": -20,
+    "Clarity2012": 0,
+    "Texture": 0,
+    "Dehaze": 0,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 15,
+    "GrainSize": 15,
+    "GrainRoughness": 50,
+    "ColorGradeBlending": 50,
+    "ColorGradeBalance": 0,
+    "LuminanceAdjustmentOrange": 5,
+    "SaturationAdjustmentGreen": -12,
+    "SaturationAdjustmentBlue": -5,
+    "ColorGradeShadowHue": 200,
+    "ColorGradeShadowSat": 5,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 40,
+    "ColorGradeHighlightSat": 8,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "notes": "Kodak Vision3 50D with the remjet removed: a red-orange glow around bright points, 'present, warm' where 800T's is strong red (dossier); a daylight stock exposed for daylight meets fewer lights brighter than its white, so half of 800T's halo, towards orange, from clipped light only. Grain nearly invisible.",
+  "overlay": {
+    "halation": 35,
+    "halationRadius": 45,
+    "halationThreshold": 80,
+    "halationColor": 60,
+    "grainColor": 20
+  },
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": 0.35,
+      "contrast": 8,
+      "highlights": -10,
+      "shadows": 0,
+      "whites": -5,
+      "blacks": -5
+    },
+    "color": {
+      "vibrance": -17,
+      "saturation": -20
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "orange": {
+        "h": 0,
+        "s": 0,
+        "l": 5
+      },
+      "yellow": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "green": {
+        "h": 0,
+        "s": -12,
+        "l": 0
+      },
+      "aqua": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "blue": {
+        "h": 0,
+        "s": -5,
+        "l": 0
+      },
+      "purple": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 242,
+        "c": 5,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 73.3,
+        "c": 8,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 50
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 15,
+      "grainSize": 15,
+      "grainRoughness": 50,
+      "grainColor": 20,
+      "halation": 35,
+      "halationRadius": 45,
+      "halationThreshold": 80,
+      "halationColor": 60,
+      "bloom": 0,
+      "bloomRadius": 50,
+      "bloomWarmth": 0,
+      "sharpen": 10
+    }
+  }
+}

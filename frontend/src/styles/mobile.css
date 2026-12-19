@@ -1,0 +1,87 @@
+/*
+ * @file mobile.css
+ * @description Phone-only pieces: the bottom sheet's slide-up and its larger rows, and how Drift's phone header differs from Frameer's (the page cover runs up under it). The tab bar and header chrome are Frameer's (phone.css). Motion uses the shared duration tokens, so the reduced-motion switch in motion.css covers it.
+ * Used by: FloatingPanel (`sheet`), PhoneStageHeader.
+ */
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.sheet-up {
+  animation: sheet-up var(--dur-gentle) var(--spring);
+}
+
+/* Rows of the action sheet are thumb-sized; the quick actions become tiles. */
+.sheet-up [role^='menuitem'] {
+  min-height: 50px;
+  font-size: 15px;
+}
+
+.sheet-up [data-motion] {
+  background: var(--paper-2);
+  border-radius: 18px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* A page's cover runs up under the phone header. */
+main:has([data-testid='page-cover']) [data-mobile-head] {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+}
+
+/* Toasts clear the phone tab bar (66 px high, 22 px above the bottom edge) instead of sitting under it. The bar marks `<html>` while it shows (Frameer's PhoneTabBar, `data-phone-tabs`). */
+:root[data-phone-tabs] {
+  --toast-offset: calc(88px + 1rem);
+}
+
+/* The Photos size slider on a phone: the whole 44 px row is the hit area, a 6 px track you can see, a 28 px thumb. */
+.size-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 44px;
+  background: transparent;
+  touch-action: pan-x;
+}
+.size-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-2);
+}
+.size-range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-2);
+}
+.size-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 28px;
+  width: 28px;
+  margin-top: -11px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+.size-range::-moz-range-thumb {
+  height: 28px;
+  width: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+
+/* Every tappable answers the moment the finger lands: `data-pressed` (set on pointerdown by app/shell/usePressedFeedback) draws a pressed fill as an inset layer, so it works over any background and costs no layout. The result (a sheet, a folder) follows on release. `data-no-press` on an element or an ancestor opts out. */
+:root [data-pressed] {
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--ink) 9%, transparent);
+  transition: none;
+}

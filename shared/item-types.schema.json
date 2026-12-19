@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Drift item type manifest",
+  "description": "Source of truth for item types. scripts/gen-types.mjs validates item-types.json against this file and generates the Go and TypeScript registries.",
+  "type": "object",
+  "required": ["types"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "types": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/itemType" }
+    }
+  },
+  "$defs": {
+    "itemType": {
+      "type": "object",
+      "required": ["type", "extension", "storage", "mime", "syncPolicy", "container", "dedicatedView", "format", "formatVersion", "glyph"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "pattern": "^[a-z][a-z0-9]*$" },
+        "extension": { "type": ["string", "null"], "pattern": "^\\.[a-z][a-z0-9]*$" },
+        "containerExtension": { "type": ["string", "null"], "pattern": "^\\.[a-z][a-z0-9]*$" },
+        "storage": { "enum": ["none", "doc", "blob"] },
+        "mime": { "type": ["string", "null"], "pattern": "^[a-z]+/[a-z0-9.+-]+$" },
+        "syncPolicy": { "enum": ["full", "skeleton", "lazy"] },
+        "container": { "type": "boolean" },
+        "versioned": { "type": "boolean", "description": "Whether the server snapshots the item's doc into a browsable history (pages now, whiteboards with step 33f)." },
+        "styleable": { "type": "boolean", "description": "Whether items of the type can carry their own color and icon (folders, pages, task lists, whiteboards; not uploaded files)." },
+        "dedicatedView": { "enum": ["drive", "photos", "pages", "tasks", "whiteboards", "bases"] },
+        "format": { "type": ["string", "null"], "pattern": "^drift/[a-z][a-z0-9]*$" },
+        "formatVersion": { "type": ["integer", "null"], "minimum": 1 },
+        "glyph": {
+          "type": "object",
+          "required": ["background", "color", "icon"],
+          "additionalProperties": false,
+          "properties": {
+            "background": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
+            "color": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
+            "icon": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+            "badge": { "enum": ["lens"], "description": "A small mark drawn on the glyph (a smart folder is a folder with a lens)." }
+          }
+        }
+      }
+    }
+  }
+}

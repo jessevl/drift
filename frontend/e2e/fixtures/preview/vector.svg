@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120"><script>window.__svgRan = true; alert("svg-xss");</script><rect width="200" height="120" fill="#e8705f"/><circle cx="100" cy="60" r="36" fill="#fff" onload="alert('svg-onload')"/></svg>

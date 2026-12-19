@@ -1,0 +1,1129 @@
+{
+ "recipes": {
+  "everything": {
+   "v": 3,
+   "light": {
+    "exposure": 0.4,
+    "contrast": 30,
+    "highlights": -50,
+    "shadows": 40,
+    "whites": 20,
+    "blacks": -20
+   },
+   "color": {
+    "temp": 20,
+    "tint": -10,
+    "vibrance": 30,
+    "saturation": 10
+   },
+   "curve": {
+    "rgb": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.2
+     ],
+     [
+      0.75,
+      0.82
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "shadows": 0,
+    "darks": 0,
+    "lights": 0,
+    "highlights": 0
+   },
+   "profile": "color",
+   "mixer": {
+    "red": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "orange": {
+     "h": 10,
+     "s": -20,
+     "l": 10
+    },
+    "yellow": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "green": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "aqua": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "blue": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "purple": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "magenta": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    }
+   },
+   "bw": {
+    "red": 0,
+    "orange": 0,
+    "yellow": 0,
+    "green": 0,
+    "aqua": 0,
+    "blue": 0,
+    "purple": 0,
+    "magenta": 0
+   },
+   "grading": {
+    "shadows": {
+     "h": 220,
+     "c": 30,
+     "l": 10
+    },
+    "midtones": {
+     "h": 0,
+     "c": 0,
+     "l": 0
+    },
+    "highlights": {
+     "h": 0,
+     "c": 0,
+     "l": 0
+    },
+    "global": {
+     "h": 0,
+     "c": 0,
+     "l": 0
+    },
+    "balance": 0,
+    "blending": 50
+   },
+   "effects": {
+    "clarity": 40,
+    "texture": 40,
+    "dehaze": 20,
+    "vignette": -40,
+    "grain": 60,
+    "grainSize": 40,
+    "grainRoughness": 70,
+    "sharpen": 50
+   },
+   "geometry": {
+    "crop": {
+     "x": 0.1,
+     "y": 0.05,
+     "w": 0.8,
+     "h": 0.85
+    },
+    "angle": 4,
+    "flipH": true,
+    "flipV": false,
+    "rotate": 90,
+    "ratio": "free"
+   },
+   "masks": [],
+   "heal": [],
+   "look": null
+  },
+  "kodak-portra-400": {
+   "v": 3,
+   "light": {
+    "exposure": 0.5,
+    "contrast": -7.5,
+    "highlights": -55,
+    "shadows": 32,
+    "whites": -2,
+    "blacks": 12
+   },
+   "color": {
+    "temp": 0,
+    "tint": 0,
+    "vibrance": 0,
+    "saturation": 0
+   },
+   "curve": {
+    "rgb": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "shadows": 0,
+    "darks": 0,
+    "lights": 0,
+    "highlights": 0
+   },
+   "profile": "color",
+   "mixer": {
+    "red": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "orange": {
+     "h": -3,
+     "s": -5,
+     "l": 15
+    },
+    "yellow": {
+     "h": -8,
+     "s": 0,
+     "l": 0
+    },
+    "green": {
+     "h": -15,
+     "s": -22.5,
+     "l": 0
+    },
+    "aqua": {
+     "h": 0,
+     "s": -10,
+     "l": 0
+    },
+    "blue": {
+     "h": -5,
+     "s": -15,
+     "l": -10
+    },
+    "purple": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "magenta": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    }
+   },
+   "bw": {
+    "red": 0,
+    "orange": 0,
+    "yellow": 0,
+    "green": 0,
+    "aqua": 0,
+    "blue": 0,
+    "purple": 0,
+    "magenta": 0
+   },
+   "grading": {
+    "shadows": {
+     "h": 256.2,
+     "c": 8,
+     "l": 0
+    },
+    "midtones": {
+     "h": 0,
+     "c": 0,
+     "l": 0
+    },
+    "highlights": {
+     "h": 84.2,
+     "c": 12,
+     "l": 0
+    },
+    "global": {
+     "h": 0,
+     "c": 0,
+     "l": 0
+    },
+    "balance": 0,
+    "blending": 50
+   },
+   "effects": {
+    "clarity": 0,
+    "texture": 0,
+    "dehaze": 0,
+    "vignette": 0,
+    "grain": 28,
+    "grainSize": 25,
+    "grainRoughness": 50,
+    "sharpen": 10
+   },
+   "geometry": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1,
+     "h": 1
+    },
+    "angle": 0,
+    "flipH": false,
+    "flipV": false,
+    "rotate": 0,
+    "ratio": "free"
+   },
+   "masks": [],
+   "heal": [],
+   "look": {
+    "id": "kodak-portra-400",
+    "amount": 1,
+    "grain": true
+   }
+  },
+  "cinestill-800t": {
+   "v": 3,
+   "light": {
+    "exposure": 0.75,
+    "contrast": 15,
+    "highlights": -70,
+    "shadows": 50,
+    "whites": -30,
+    "blacks": -15
+   },
+   "color": {
+    "temp": 0,
+    "tint": 0,
+    "vibrance": 0,
+    "saturation": 0
+   },
+   "curve": {
+    "rgb": [
+     [
+      0,
+      0.0784
+     ],
+     [
+      0.1255,
+      0.1323
+     ],
+     [
+      0.251,
+      0.2157
+     ],
+     [
+      0.3765,
+      0.3472
+     ],
+     [
+      0.502,
+      0.502
+     ],
+     [
+      0.6275,
+      0.6481
+     ],
+     [
+      0.7529,
+      0.7686
+     ],
+     [
+      0.8765,
+      0.8545
+     ],
+     [
+      1,
+      0.9216
+     ]
+    ],
+    "r": [
+     [
+      0,
+      0.0784
+     ],
+     [
+      0.1255,
+      0.1323
+     ],
+     [
+      0.251,
+      0.2157
+     ],
+     [
+      0.3765,
+      0.3472
+     ],
+     [
+      0.502,
+      0.502
+     ],
+     [
+      0.6275,
+      0.6481
+     ],
+     [
+      0.7529,
+      0.7686
+     ],
+     [
+      0.8765,
+      0.8545
+     ],
+     [
+      1,
+      0.9216
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.0784
+     ],
+     [
+      0.1255,
+      0.1323
+     ],
+     [
+      0.251,
+      0.2157
+     ],
+     [
+      0.3765,
+      0.3472
+     ],
+     [
+      0.502,
+      0.502
+     ],
+     [
+      0.6275,
+      0.6481
+     ],
+     [
+      0.7529,
+      0.7686
+     ],
+     [
+      0.8765,
+      0.8545
+     ],
+     [
+      1,
+      0.9216
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.0784
+     ],
+     [
+      0.1255,
+      0.1323
+     ],
+     [
+      0.251,
+      0.2157
+     ],
+     [
+      0.3765,
+      0.3472
+     ],
+     [
+      0.502,
+      0.502
+     ],
+     [
+      0.6275,
+      0.6481
+     ],
+     [
+      0.7529,
+      0.7686
+     ],
+     [
+      0.8765,
+      0.8545
+     ],
+     [
+      1,
+      0.9216
+     ]
+    ],
+    "shadows": 0,
+    "darks": 0,
+    "lights": 0,
+    "highlights": 0
+   },
+   "profile": "color",
+   "mixer": {
+    "red": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "orange": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "yellow": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "green": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "aqua": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "blue": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "purple": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "magenta": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    }
+   },
+   "bw": {
+    "red": 0,
+    "orange": 0,
+    "yellow": 0,
+    "green": 0,
+    "aqua": 0,
+    "blue": 0,
+    "purple": 0,
+    "magenta": 0
+   },
+   "grading": {
+    "shadows": {
+     "h": 256.2,
+     "c": 25,
+     "l": 0
+    },
+    "midtones": {
+     "h": 0,
+     "c": 0,
+     "l": 0
+    },
+    "highlights": {
+     "h": 94.2,
+     "c": 12.5,
+     "l": 0
+    },
+    "global": {
+     "h": 0,
+     "c": 0,
+     "l": 0
+    },
+    "balance": 0,
+    "blending": 75
+   },
+   "effects": {
+    "clarity": -7.5,
+    "texture": 0,
+    "dehaze": -7.5,
+    "vignette": -7.5,
+    "grain": 40,
+    "grainSize": 22.5,
+    "grainRoughness": 50,
+    "sharpen": 10
+   },
+   "geometry": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1,
+     "h": 1
+    },
+    "angle": 0,
+    "flipH": false,
+    "flipV": false,
+    "rotate": 0,
+    "ratio": "free"
+   },
+   "masks": [],
+   "heal": [],
+   "look": {
+    "id": "cinestill-800t",
+    "amount": 1,
+    "grain": true
+   }
+  },
+  "fuji-velvia-50": {
+   "v": 3,
+   "light": {
+    "exposure": 0,
+    "contrast": 40,
+    "highlights": -65,
+    "shadows": -30,
+    "whites": 15,
+    "blacks": -30
+   },
+   "color": {
+    "temp": 0,
+    "tint": 0,
+    "vibrance": 0,
+    "saturation": -5
+   },
+   "curve": {
+    "rgb": [
+     [
+      0,
+      0
+     ],
+     [
+      0.0824,
+      0.0501
+     ],
+     [
+      0.1647,
+      0.1098
+     ],
+     [
+      0.3333,
+      0.283
+     ],
+     [
+      0.502,
+      0.502
+     ],
+     [
+      0.6686,
+      0.7254
+     ],
+     [
+      0.8353,
+      0.902
+     ],
+     [
+      0.9176,
+      0.9574
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.0824,
+      0.0501
+     ],
+     [
+      0.1647,
+      0.1098
+     ],
+     [
+      0.3333,
+      0.283
+     ],
+     [
+      0.502,
+      0.502
+     ],
+     [
+      0.6686,
+      0.7254
+     ],
+     [
+      0.8353,
+      0.902
+     ],
+     [
+      0.9176,
+      0.9574
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      0.0824,
+      0.0501
+     ],
+     [
+      0.1647,
+      0.1098
+     ],
+     [
+      0.3333,
+      0.283
+     ],
+     [
+      0.502,
+      0.502
+     ],
+     [
+      0.6686,
+      0.7254
+     ],
+     [
+      0.8353,
+      0.902
+     ],
+     [
+      0.9176,
+      0.9574
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0
+     ],
+     [
+      0.0824,
+      0.0501
+     ],
+     [
+      0.1647,
+      0.1098
+     ],
+     [
+      0.3333,
+      0.283
+     ],
+     [
+      0.502,
+      0.502
+     ],
+     [
+      0.6686,
+      0.7254
+     ],
+     [
+      0.8353,
+      0.902
+     ],
+     [
+      0.9176,
+      0.9574
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "shadows": 0,
+    "darks": 0,
+    "lights": 0,
+    "highlights": 0
+   },
+   "profile": "vivid",
+   "mixer": {
+    "red": {
+     "h": 15,
+     "s": 22.5,
+     "l": 0
+    },
+    "orange": {
+     "h": -10,
+     "s": 20,
+     "l": 7.5
+    },
+    "yellow": {
+     "h": -17.5,
+     "s": 12.5,
+     "l": 7.5
+    },
+    "green": {
+     "h": -22.5,
+     "s": 35,
+     "l": -15
+    },
+    "aqua": {
+     "h": 15,
+     "s": -15,
+     "l": -15
+    },
+    "blue": {
+     "h": -7.5,
+     "s": 26.3,
+     "l": -22.5
+    },
+    "purple": {
+     "h": 15,
+     "s": 15,
+     "l": 0
+    },
+    "magenta": {
+     "h": 10,
+     "s": 20,
+     "l": 0
+    }
+   },
+   "bw": {
+    "red": 0,
+    "orange": 0,
+    "yellow": 0,
+    "green": 0,
+    "aqua": 0,
+    "blue": 0,
+    "purple": 0,
+    "magenta": 0
+   },
+   "grading": {
+    "shadows": {
+     "h": 264.2,
+     "c": 10,
+     "l": 0
+    },
+    "midtones": {
+     "h": 0,
+     "c": 0,
+     "l": 0
+    },
+    "highlights": {
+     "h": 94.2,
+     "c": 7.5,
+     "l": 0
+    },
+    "global": {
+     "h": 0,
+     "c": 0,
+     "l": 0
+    },
+    "balance": -5,
+    "blending": 75
+   },
+   "effects": {
+    "clarity": 0,
+    "texture": 0,
+    "dehaze": 0,
+    "vignette": 0,
+    "grain": 5,
+    "grainSize": 25,
+    "grainRoughness": 50,
+    "sharpen": 10
+   },
+   "geometry": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1,
+     "h": 1
+    },
+    "angle": 0,
+    "flipH": false,
+    "flipV": false,
+    "rotate": 0,
+    "ratio": "free"
+   },
+   "masks": [],
+   "heal": [],
+   "look": {
+    "id": "fuji-velvia-50",
+    "amount": 1,
+    "grain": true
+   }
+  },
+  "kodak-tri-x-400": {
+   "v": 3,
+   "light": {
+    "exposure": 0,
+    "contrast": 35,
+    "highlights": -13.8,
+    "shadows": 25,
+    "whites": 15,
+    "blacks": -30
+   },
+   "color": {
+    "temp": 0,
+    "tint": 0,
+    "vibrance": 0,
+    "saturation": 0
+   },
+   "curve": {
+    "rgb": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "shadows": 0,
+    "darks": 0,
+    "lights": 0,
+    "highlights": 0
+   },
+   "profile": "mono",
+   "mixer": {
+    "red": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "orange": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "yellow": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "green": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "aqua": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "blue": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "purple": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    },
+    "magenta": {
+     "h": 0,
+     "s": 0,
+     "l": 0
+    }
+   },
+   "bw": {
+    "red": 30,
+    "orange": 20,
+    "yellow": -5,
+    "green": -25,
+    "aqua": 0,
+    "blue": -40,
+    "purple": 0,
+    "magenta": -5
+   },
+   "grading": {
+    "shadows": {
+     "h": 0,
+     "c": 0,
+     "l": 0
+    },
+    "midtones": {
+     "h": 0,
+     "c": 0,
+     "l": 0
+    },
+    "highlights": {
+     "h": 0,
+     "c": 0,
+     "l": 0
+    },
+    "global": {
+     "h": 0,
+     "c": 0,
+     "l": 0
+    },
+    "balance": 0,
+    "blending": 50
+   },
+   "effects": {
+    "clarity": 0,
+    "texture": 0,
+    "dehaze": 0,
+    "vignette": 0,
+    "grain": 55,
+    "grainSize": 35,
+    "grainRoughness": 65,
+    "sharpen": 10
+   },
+   "geometry": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1,
+     "h": 1
+    },
+    "angle": 0,
+    "flipH": false,
+    "flipV": false,
+    "rotate": 0,
+    "ratio": "free"
+   },
+   "masks": [],
+   "heal": [],
+   "look": {
+    "id": "kodak-tri-x-400",
+    "amount": 1,
+    "grain": true
+   }
+  }
+ },
+ "hashes": {
+  "everything": [
+   "d9a7ce41",
+   "a03ec05e",
+   "21a7cc52",
+   "513e196a",
+   "d2e9ae09",
+   "862049e0",
+   "aa89f015"
+  ],
+  "kodak-portra-400": [
+   "3a357332",
+   "f222bf49",
+   "789396c6",
+   "30b1ecc1",
+   "8c964801",
+   "863cd552",
+   "5dfb844c"
+  ],
+  "cinestill-800t": [
+   "ca4d1288",
+   "90155dfb",
+   "a0130172",
+   "bce7b3f3",
+   "10d4a94e",
+   "1c4eb280",
+   "a76dec8"
+  ],
+  "fuji-velvia-50": [
+   "ee2d8108",
+   "7ac209a1",
+   "c5ea162b",
+   "391d814d",
+   "a4e68148",
+   "23033268",
+   "1cfc4e87"
+  ],
+  "kodak-tri-x-400": [
+   "28fc35d9",
+   "b96457f2",
+   "7d895e7",
+   "42469f0e",
+   "5123dccf",
+   "22b48e3b",
+   "e3cc279b"
+  ]
+ }
+}

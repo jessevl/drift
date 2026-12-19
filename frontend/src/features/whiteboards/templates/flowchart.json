@@ -1,0 +1,12 @@
+[
+  {"type": "ellipse", "id": "start", "x": 0, "y": 0, "width": 170, "height": 70, "label": {"text": "Start", "fontSize": 20}},
+  {"type": "rectangle", "id": "step", "x": 0, "y": 150, "width": 170, "height": 80, "roundness": {"type": 3}, "label": {"text": "Do the work", "fontSize": 20}},
+  {"type": "diamond", "id": "check", "x": -15, "y": 310, "width": 200, "height": 130, "label": {"text": "Good enough?", "fontSize": 18}},
+  {"type": "rectangle", "id": "fix", "x": 300, "y": 335, "width": 170, "height": 80, "roundness": {"type": 3}, "label": {"text": "Improve it", "fontSize": 20}},
+  {"type": "ellipse", "id": "done", "x": 0, "y": 520, "width": 170, "height": 70, "label": {"text": "Done", "fontSize": 20}},
+  {"type": "arrow", "x": 85, "y": 70, "start": {"id": "start"}, "end": {"id": "step"}, "points": [[0, 0], [0, 80]]},
+  {"type": "arrow", "x": 85, "y": 230, "start": {"id": "step"}, "end": {"id": "check"}, "points": [[0, 0], [0, 80]]},
+  {"type": "arrow", "x": 185, "y": 375, "start": {"id": "check"}, "end": {"id": "fix"}, "label": {"text": "No", "fontSize": 16}, "points": [[0, 0], [115, 0]]},
+  {"type": "arrow", "x": 385, "y": 335, "start": {"id": "fix"}, "end": {"id": "step"}, "points": [[0, 0], [-215, -145]]},
+  {"type": "arrow", "x": 85, "y": 440, "start": {"id": "check"}, "end": {"id": "done"}, "label": {"text": "Yes", "fontSize": 16}, "points": [[0, 0], [0, 80]]}
+]

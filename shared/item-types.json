@@ -1,0 +1,140 @@
+{
+  "$schema": "./item-types.schema.json",
+  "types": [
+    {
+      "type": "folder",
+      "extension": null,
+      "storage": "none",
+      "mime": null,
+      "syncPolicy": "skeleton",
+      "container": true,
+      "styleable": true,
+      "dedicatedView": "drive",
+      "format": null,
+      "formatVersion": null,
+      "glyph": {
+        "background": "#FBF0DC",
+        "color": "#D17A00",
+        "icon": "folder"
+      }
+    },
+    {
+      "type": "page",
+      "extension": ".dpage",
+      "containerExtension": ".dpages",
+      "storage": "doc",
+      "mime": "application/vnd.planneer.page+json",
+      "syncPolicy": "full",
+      "container": false,
+      "styleable": true,
+      "versioned": true,
+      "dedicatedView": "pages",
+      "format": "drift/page",
+      "formatVersion": 1,
+      "glyph": {
+        "background": "#EDF0F4",
+        "color": "#64748B",
+        "icon": "file-text"
+      }
+    },
+    {
+      "type": "tasks",
+      "extension": ".dtasks",
+      "storage": "doc",
+      "mime": "application/vnd.planneer.tasks+json",
+      "syncPolicy": "full",
+      "container": false,
+      "styleable": true,
+      "dedicatedView": "tasks",
+      "format": "drift/tasks",
+      "formatVersion": 1,
+      "glyph": {
+        "background": "#E3F4EA",
+        "color": "#13955A",
+        "icon": "circle-check"
+      }
+    },
+    {
+      "type": "whiteboard",
+      "extension": ".dboard",
+      "storage": "doc",
+      "mime": "application/vnd.planneer.whiteboard+json",
+      "syncPolicy": "full",
+      "container": false,
+      "styleable": true,
+      "versioned": true,
+      "dedicatedView": "whiteboards",
+      "format": "drift/whiteboard",
+      "formatVersion": 1,
+      "glyph": {
+        "background": "#EEE8FB",
+        "color": "#7C4DE0",
+        "icon": "shapes"
+      }
+    },
+    {
+      "type": "base",
+      "extension": ".dbase",
+      "storage": "doc",
+      "mime": "application/vnd.planneer.base+json",
+      "syncPolicy": "full",
+      "container": false,
+      "styleable": true,
+      "dedicatedView": "bases",
+      "format": "drift/base",
+      "formatVersion": 1,
+      "glyph": { "background": "#DDF1F0", "color": "#0F766E", "icon": "table-2" }
+    },
+    {
+      "type": "smart",
+      "extension": ".dsmart",
+      "storage": "doc",
+      "mime": "application/vnd.planneer.smart+json",
+      "syncPolicy": "full",
+      "container": false,
+      "styleable": true,
+      "dedicatedView": "drive",
+      "format": "drift/smart",
+      "formatVersion": 1,
+      "glyph": {
+        "background": "#EFEDE9",
+        "color": "#6B655E",
+        "icon": "folder",
+        "badge": "lens"
+      }
+    },
+    {
+      "type": "album",
+      "extension": ".dalbum",
+      "storage": "doc",
+      "mime": "application/vnd.planneer.album+json",
+      "syncPolicy": "full",
+      "container": false,
+      "styleable": true,
+      "dedicatedView": "photos",
+      "format": "drift/album",
+      "formatVersion": 1,
+      "glyph": {
+        "background": "#FBE9EF",
+        "color": "#C2477A",
+        "icon": "images"
+      }
+    },
+    {
+      "type": "file",
+      "extension": null,
+      "storage": "blob",
+      "mime": null,
+      "syncPolicy": "lazy",
+      "container": false,
+      "dedicatedView": "drive",
+      "format": null,
+      "formatVersion": null,
+      "glyph": {
+        "background": "#EFEDE9",
+        "color": "#6B655E",
+        "icon": "file"
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+/*
+ * @file print.css
+ * @description Drift's print rules on top of Frameer's (the shell is hidden there): printing a base shows its title and the rows the grid has loaded on a plain page, without the expand panel. Browser print only.
+ * Used by: the base view.
+ */
+@media print {
+  [data-testid='expand-panel'] {
+    display: none !important;
+  }
+
+  [data-testid='base-view'] {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  [data-testid='base-view'] * {
+    color: #000 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+}

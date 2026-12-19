@@ -1,0 +1,43 @@
+/*
+ * @file index.css
+ * @description Global styles: Tailwind, the Geist fonts, and Frameer's tokens and base styles. The design tokens live in Frameer (frameer/src/styles/tokens.css); nothing is defined here.
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import '../frameer/src/styles/tokens.css';
+@import '../frameer/src/styles/ai.css';
+@import '../frameer/src/styles/base.css';
+@import './styles/glyphs.css';
+@import './styles/tasks.css';
+@import './styles/bases.css';
+@import '../frameer/src/styles/hues.css';
+@import './styles/charts.css';
+@import '../frameer/src/styles/motion.css';
+@import '../frameer/src/styles/suite-mark.css';
+@import './styles/mark.css';
+@import './styles/dnd.css';
+@import '../frameer/src/styles/density.css';
+@import '../frameer/src/styles/signin.css';
+@import './styles/mobile.css';
+@import './styles/focus.css';
+@import '../frameer/src/styles/shell.css';
+@import '../frameer/src/styles/phone.css';
+@import '../frameer/src/styles/empty.css';
+@import '../frameer/src/styles/clay.css';
+@import '../frameer/src/styles/parts.css';
+/* After Frameer's sheets: the one floating material must win over the tab bar's own fill in phone.css. */
+@import './styles/surface.css';
+@import './styles/story.css';
+@import '../frameer/src/styles/paper.css';
+@import '../frameer/src/styles/print.css';
+@import './styles/print.css';
+@source '../frameer/src';
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+

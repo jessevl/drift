@@ -1,0 +1,149 @@
+/*
+ * @file PptxPane.css
+ * @description The editor's slide strip hidden while Drift's section pane lists the slides (PptxSlides), the speaker notes hidden when More tools switches them off, and the slide editor on a narrow pane (a phone, 600 px and less): the slide gets the whole width, the slide strip becomes a row of thumbnails under it (swipe sideways, tap to open, Add and Delete at its end), speaker notes shrink to one line until tapped, Move earlier and Move later sit beside Add and Delete, and the agent-proposals button (unused in Drift) leaves the toolbar.
+ *
+ * BetterOffice 0.6.1 lays the strip out as a fixed left column with inline styles and has no option for it, so these rules
+ * address its structure (the row holding the slide `[role=application]`, the strip `aside`) and need !important.
+ * Used by: PptxPane.
+ */
+.drift-pptx {
+  container-type: inline-size;
+  height: 100%;
+}
+
+/* SlideMoveButtons: only on a narrow pane, where the strip cannot be dragged. */
+.drift-pptx-move {
+  display: none;
+}
+
+/* PptxSlides: Drift's section pane lists the slides, so the editor's strip column leaves. */
+.drift-pptx--strip-out [data-testid='pptx-worker-editor'] div:has(> aside[aria-label='Slides']) {
+  display: none !important;
+}
+
+/* More tools' Speaker notes, switched off. */
+.drift-pptx--notes-out [data-testid='pptx-worker-editor'] label:has(> [data-testid='pptx-notes-textarea']) {
+  display: none !important;
+}
+
+@container (max-width: 600px) {
+  .drift-pptx [data-testid='pptx-proposals-button'] {
+    display: none !important;
+  }
+
+  /* The row of strip and slide stacks: slide first, the strip under it. */
+  .drift-pptx [data-testid='pptx-worker-editor'] > div:has(> [role='application']) {
+    flex-direction: column-reverse !important;
+  }
+
+  .drift-pptx [data-testid='pptx-worker-editor'] div:has(> aside) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    flex: none !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 8px !important;
+    border-right: none !important;
+    border-top: 1px solid var(--line) !important;
+  }
+
+  .drift-pptx [data-testid='pptx-worker-editor'] aside {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 8px !important;
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 2px 0 !important;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .drift-pptx [data-testid='pptx-worker-editor'] aside > * {
+    flex: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    scroll-snap-align: start;
+  }
+
+  /* Thumbnails: 80 px wide, the slide number hidden (the strip's order says it). */
+  .drift-pptx [data-testid='pptx-worker-editor'] aside > button > span:first-child {
+    display: none !important;
+  }
+
+  .drift-pptx [data-testid='pptx-worker-editor'] aside canvas {
+    width: 80px !important;
+    height: auto !important;
+  }
+
+  /* Add slide and Delete slide stack at the strip's end, Move earlier and Move later beside them. */
+  .drift-pptx [data-testid='pptx-worker-editor'] aside + * {
+    flex: none !important;
+    display: grid !important;
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    gap: 4px !important;
+    width: auto !important;
+    padding: 0 !important;
+  }
+
+  .drift-pptx-move {
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .drift-pptx-move button {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--ink-2);
+  }
+
+  .drift-pptx-move button:disabled {
+    opacity: 0.4;
+  }
+
+  .drift-pptx-move button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+  }
+
+  .drift-pptx [data-testid='pptx-worker-editor'] aside + * button {
+    min-height: 32px !important;
+    white-space: nowrap;
+  }
+
+  /* While the on-screen keyboard is up (BuiltinOfficeEditor sets data-keyboard), the slide being typed on gets the little height left: the strip goes, and the notes too unless they are what is being typed. */
+  [data-keyboard] .drift-pptx [data-testid='pptx-worker-editor'] div:has(> aside),
+  [data-keyboard] .drift-pptx [data-testid='pptx-worker-editor'] > label:has([data-testid='pptx-notes-textarea']:not(:focus)) {
+    display: none !important;
+  }
+
+  /* Speaker notes: one line until they are tapped. */
+  .drift-pptx [data-testid='pptx-notes-textarea'] {
+    height: 34px !important;
+    resize: none !important;
+  }
+
+  .drift-pptx [data-testid='pptx-notes-textarea']:focus {
+    height: 88px !important;
+  }
+
+  .drift-pptx [data-testid='pptx-worker-editor'] > label:has([data-testid='pptx-notes-textarea']) {
+    padding: 4px 8px 6px !important;
+  }
+
+  .drift-pptx [data-testid='pptx-worker-editor'] > label:has([data-testid='pptx-notes-textarea']) > span {
+    display: none !important;
+  }
+}

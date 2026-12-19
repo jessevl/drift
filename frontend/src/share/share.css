@@ -1,0 +1,18 @@
+/*
+ * @file share.css
+ * @description Styles of the public bundle: Tailwind, the Geist fonts and Frameer's tokens and base styles, as in the app, without the task styles.
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import '../../frameer/src/styles/tokens.css';
+@import '../../frameer/src/styles/base.css';
+@import '../styles/glyphs.css';
+@source '../../frameer/src';
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}

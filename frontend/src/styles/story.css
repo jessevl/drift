@@ -1,0 +1,37 @@
+/*
+ * @file story.css
+ * @description The motion of the memory story: the progress bar that fills over the photo's time and the short cross-fade between photos. Both sit behind `prefers-reduced-motion: no-preference`; with reduced motion the viewer shows the photo and a full current bar, and the person steps by hand.
+ * Used by: features/drive/photos/story/MemoryStory.tsx.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .story-bar-run {
+    transform-origin: left center;
+    animation-name: story-bar;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  .story-fade-in {
+    animation: story-fade 300ms ease-out both;
+  }
+
+  @keyframes story-bar {
+    from {
+      transform: scaleX(0);
+    }
+
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes story-fade {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+}

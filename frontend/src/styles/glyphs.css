@@ -1,0 +1,21 @@
+/*
+ * @file glyphs.css
+ * @description The base colors of the item glyphs (docs/design/README.md "Item glyphs"). Every glass icon derives its steps from one base hue, `--glyph-fg`: from the type registry for folders and native items, a family below, or an item's own color. The colors of the families match `KIND_ART` in items/icons/kinds.ts (a test keeps them in step).
+ * Used by: ItemGlyph, the storage meter.
+ */
+
+.glyph-pdf { --glyph-fg: #DC3B2B; }
+.glyph-document { --glyph-fg: #5246D9; }
+.glyph-sheet { --glyph-fg: #1E9E48; }
+.glyph-slides { --glyph-fg: #E0601A; }
+.glyph-text { --glyph-fg: #4C7F8A; }
+.glyph-image { --glyph-fg: #0F8F96; }
+.glyph-video { --glyph-fg: #B3379E; }
+.glyph-audio { --glyph-fg: #D63B7C; }
+.glyph-archive { --glyph-fg: #9A6A2A; }
+.glyph-code { --glyph-fg: #2B7BD0; }
+.glyph-ebook { --glyph-fg: #A3562E; }
+.glyph-disk { --glyph-fg: #6F63D6; }
+.glyph-executable { --glyph-fg: #2F7FA5; }
+.glyph-shortcut { --glyph-fg: #0E8FB0; }
+.glyph-other { --glyph-fg: #78716C; }

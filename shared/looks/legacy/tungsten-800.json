@@ -1,0 +1,90 @@
+{
+  "order": 4,
+  "id": "tungsten-800",
+  "name": "Tungsten 800",
+  "group": "negative",
+  "note": "Cool balance for evening light, faint halation.",
+  "curve": {
+    "contrast": 0.98,
+    "toeStart": 3.5,
+    "toeRange": 2.5,
+    "shoulderStart": 1.5,
+    "blackLift": 0.02,
+    "white": 0.98
+  },
+  "bands": [
+    {
+      "h": 0,
+      "c": -0.04,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": -0.08,
+      "l": 0
+    },
+    {
+      "h": 3,
+      "c": -0.1,
+      "l": 0
+    },
+    {
+      "h": 3,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0.04,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    }
+  ],
+  "chroma": {
+    "scale": 0.96,
+    "knee": 0.16,
+    "range": 0.12
+  },
+  "warmth": {
+    "a": 0,
+    "b": -0.5
+  },
+  "split": {
+    "shadows": {
+      "h": 240,
+      "c": 2
+    },
+    "highlights": {
+      "h": 60,
+      "c": 1
+    }
+  },
+  "grain": {
+    "amount": 0.12,
+    "size": 1300
+  },
+  "halation": {
+    "amount": 0.25,
+    "threshold": 1.2,
+    "tint": [
+      1,
+      0.25,
+      0.08
+    ]
+  },
+  "mono": null
+}

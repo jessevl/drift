@@ -1,0 +1,263 @@
+{
+  "id": "kodak-ektar-100",
+  "order": 5,
+  "name": "Kodak Ektar 100",
+  "group": "negative",
+  "note": "Saturated and contrasty, almost grainless.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Color-Negative/Kodak Ektar 100.xmp",
+    "name": "Kodak Ektar 100"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "Exposure2012": 0.15,
+    "Contrast2012": 32,
+    "Highlights2012": -30,
+    "Shadows2012": 22,
+    "Whites2012": 8,
+    "Blacks2012": -19,
+    "Saturation": 5,
+    "Clarity2012": 0,
+    "Texture": 0,
+    "Dehaze": 0,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 5,
+    "GrainSize": 10,
+    "GrainRoughness": 50,
+    "ColorGradeBlending": 50,
+    "ColorGradeBalance": 0,
+    "HueAdjustmentRed": 10,
+    "SaturationAdjustmentRed": 21,
+    "LuminanceAdjustmentRed": -10,
+    "HueAdjustmentOrange": -2.5,
+    "SaturationAdjustmentOrange": 17.5,
+    "LuminanceAdjustmentOrange": -5,
+    "SaturationAdjustmentYellow": 16,
+    "LuminanceAdjustmentYellow": 10,
+    "HueAdjustmentGreen": -17.5,
+    "SaturationAdjustmentGreen": 25,
+    "LuminanceAdjustmentGreen": -15,
+    "HueAdjustmentAqua": 5,
+    "SaturationAdjustmentAqua": 15,
+    "SaturationAdjustmentBlue": 17.5,
+    "LuminanceAdjustmentBlue": -15,
+    "HueAdjustmentPurple": 5,
+    "SaturationAdjustmentPurple": 7.5,
+    "HueAdjustmentMagenta": 5,
+    "SaturationAdjustmentMagenta": 7.5,
+    "ColorGradeShadowHue": 210,
+    "ColorGradeShadowSat": 9,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 45,
+    "ColorGradeHighlightSat": 5,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "notes": "The sharpest colour negative (154 lp/mm, DIR edge enhancement, 'zero visible grain' in the dossier) and explicitly not soft: no halation or bloom, little colour grain. Grain size 5: fine grain on the editor's size scale.",
+  "overlay": {
+    "grainColor": 15,
+    "grainSize": 5
+  },
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": 0.15,
+      "contrast": 32,
+      "highlights": -30,
+      "shadows": 22,
+      "whites": 8,
+      "blacks": -19
+    },
+    "color": {
+      "vibrance": 0,
+      "saturation": 5
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 10,
+        "s": 21,
+        "l": -10
+      },
+      "orange": {
+        "h": -2.5,
+        "s": 17.5,
+        "l": -5
+      },
+      "yellow": {
+        "h": 0,
+        "s": 16,
+        "l": 10
+      },
+      "green": {
+        "h": -17.5,
+        "s": 25,
+        "l": -15
+      },
+      "aqua": {
+        "h": 5,
+        "s": 15,
+        "l": 0
+      },
+      "blue": {
+        "h": 0,
+        "s": 17.5,
+        "l": -15
+      },
+      "purple": {
+        "h": 5,
+        "s": 7.5,
+        "l": 0
+      },
+      "magenta": {
+        "h": 5,
+        "s": 7.5,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 256.2,
+        "c": 9,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 84.2,
+        "c": 5,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 50
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 5,
+      "grainSize": 5,
+      "grainRoughness": 50,
+      "grainColor": 15,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 0,
+      "bloomRadius": 50,
+      "bloomWarmth": 0,
+      "sharpen": 10
+    }
+  }
+}

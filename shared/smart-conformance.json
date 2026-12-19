@@ -1,0 +1,1508 @@
+{
+ "now": "2026-10-14T15:00:00Z",
+ "timezone": "America/Los_Angeles",
+ "user": "u1",
+ "dataset": {
+  "items": [
+   {
+    "id": "house",
+    "type": "folder",
+    "name": "House",
+    "parent": "",
+    "path": "/",
+    "tags": [],
+    "created": "2026-01-01 10:00:00.000Z",
+    "updated": "2026-10-01 10:00:00.000Z",
+    "createdBy": "u1",
+    "updatedBy": "u1",
+    "hidden": false,
+    "deleted": ""
+   },
+   {
+    "id": "kitchen",
+    "type": "folder",
+    "name": "Kitchen",
+    "parent": "house",
+    "path": "/house/",
+    "tags": [],
+    "created": "2026-01-01 10:00:00.000Z",
+    "updated": "2026-10-01 10:00:00.000Z",
+    "createdBy": "u1",
+    "updatedBy": "u1",
+    "hidden": false,
+    "deleted": ""
+   },
+   {
+    "id": "archive",
+    "type": "folder",
+    "name": "Archive",
+    "parent": "",
+    "path": "/",
+    "tags": [],
+    "created": "2026-01-01 10:00:00.000Z",
+    "updated": "2026-10-01 10:00:00.000Z",
+    "createdBy": "u1",
+    "updatedBy": "u1",
+    "hidden": false,
+    "deleted": ""
+   },
+   {
+    "id": "plan",
+    "type": "page",
+    "name": "Plan.dpage",
+    "parent": "archive",
+    "path": "/archive/",
+    "tags": [
+     "tax"
+    ],
+    "created": "2026-01-01 10:00:00.000Z",
+    "updated": "2026-10-14 06:30:00.000Z",
+    "createdBy": "u1",
+    "updatedBy": "u1",
+    "hidden": false,
+    "deleted": ""
+   },
+   {
+    "id": "notes",
+    "type": "page",
+    "name": "Notes.dpage",
+    "parent": "house",
+    "path": "/house/",
+    "tags": [
+     "home",
+     "tax"
+    ],
+    "created": "2026-09-01 10:00:00.000Z",
+    "updated": "2026-10-13 10:00:00.000Z",
+    "createdBy": "u2",
+    "updatedBy": "u2",
+    "hidden": false,
+    "deleted": ""
+   },
+   {
+    "id": "deep",
+    "type": "page",
+    "name": "Deep.dpage",
+    "parent": "kitchen",
+    "path": "/house/kitchen/",
+    "tags": [],
+    "created": "2026-01-01 10:00:00.000Z",
+    "updated": "2026-10-01 10:00:00.000Z",
+    "createdBy": "u1",
+    "updatedBy": "u1",
+    "hidden": false,
+    "deleted": ""
+   },
+   {
+    "id": "board",
+    "type": "whiteboard",
+    "name": "Ideas.dboard",
+    "parent": "",
+    "path": "/",
+    "tags": [],
+    "created": "2026-01-01 10:00:00.000Z",
+    "updated": "2026-10-12 10:00:00.000Z",
+    "createdBy": "u1",
+    "updatedBy": "u1",
+    "hidden": false,
+    "deleted": ""
+   },
+   {
+    "id": "chores",
+    "type": "tasks",
+    "name": "Chores.dtasks",
+    "parent": "house",
+    "path": "/house/",
+    "tags": [],
+    "created": "2026-01-01 10:00:00.000Z",
+    "updated": "2026-10-05 10:00:00.000Z",
+    "createdBy": "u1",
+    "updatedBy": "u1",
+    "hidden": false,
+    "deleted": ""
+   },
+   {
+    "id": "trashed",
+    "type": "page",
+    "name": "Old.dpage",
+    "parent": "",
+    "path": "/",
+    "tags": [],
+    "created": "2026-01-01 10:00:00.000Z",
+    "updated": "2026-10-01 10:00:00.000Z",
+    "createdBy": "u1",
+    "updatedBy": "u1",
+    "hidden": false,
+    "deleted": "2026-10-10 00:00:00.000Z"
+   },
+   {
+    "id": "hidden",
+    "type": "page",
+    "name": "h.dpage",
+    "parent": "",
+    "path": "/",
+    "tags": [],
+    "created": "2026-01-01 10:00:00.000Z",
+    "updated": "2026-10-01 10:00:00.000Z",
+    "createdBy": "u1",
+    "updatedBy": "u1",
+    "hidden": true,
+    "deleted": ""
+   }
+  ],
+  "state": [
+   {
+    "item": "notes",
+    "starred": true,
+    "lastOpened": "2026-10-13 09:00:00.000Z"
+   },
+   {
+    "item": "deep",
+    "starred": false,
+    "lastOpened": "2025-01-01 09:00:00.000Z"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "everything is server data: it includes files",
+   "doc": {
+    "version": 1,
+    "show": [],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": []
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": "server-only"
+  },
+  {
+   "name": "every native kind, no rules",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page",
+     "board",
+     "folder"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": []
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "house",
+    "kitchen",
+    "archive",
+    "plan",
+    "notes",
+    "deep",
+    "board"
+   ]
+  },
+  {
+   "name": "pages",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": []
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "plan",
+    "notes",
+    "deep"
+   ]
+  },
+  {
+   "name": "plain folders",
+   "doc": {
+    "version": 1,
+    "show": [
+     "folder"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": []
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "house",
+    "kitchen",
+    "archive"
+   ]
+  },
+  {
+   "name": "tag has any",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page",
+     "board",
+     "folder"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "tag",
+       "op": "has_any",
+       "value": [
+        "tax"
+       ]
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "plan",
+    "notes"
+   ]
+  },
+  {
+   "name": "tag has none matches the untagged",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "tag",
+       "op": "has_none",
+       "value": [
+        "tax"
+       ]
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "deep"
+   ]
+  },
+  {
+   "name": "modified in the last day at the user's day boundary",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "modified",
+       "op": "in_last",
+       "value": {
+        "n": 1,
+        "unit": "days"
+       }
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "plan",
+    "notes"
+   ]
+  },
+  {
+   "name": "modified today is not the UTC day",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "modified",
+       "op": "is_today"
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "created before a date",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "created",
+       "op": "before",
+       "value": {
+        "date": "2026-02-01"
+       }
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "plan",
+    "deep"
+   ]
+  },
+  {
+   "name": "starred",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "starred",
+       "op": "is",
+       "value": true
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "notes"
+   ]
+  },
+  {
+   "name": "not starred",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "starred",
+       "op": "is",
+       "value": false
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "plan",
+    "deep"
+   ]
+  },
+  {
+   "name": "never opened",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "opened",
+       "op": "never"
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "plan"
+   ]
+  },
+  {
+   "name": "opened longer ago than 6 months",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "opened",
+       "op": "older_than",
+       "value": {
+        "n": 6,
+        "unit": "months"
+       }
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "deep"
+   ]
+  },
+  {
+   "name": "opened within a week",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "opened",
+       "op": "within",
+       "value": {
+        "n": 7,
+        "unit": "days"
+       }
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "notes"
+   ]
+  },
+  {
+   "name": "in House with subfolders",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page",
+     "board",
+     "folder"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "location",
+       "op": "in",
+       "value": {
+        "folder": "house",
+        "subtree": true
+       }
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "kitchen",
+    "notes",
+    "deep"
+   ]
+  },
+  {
+   "name": "directly in House",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page",
+     "board",
+     "folder"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "location",
+       "op": "in",
+       "value": {
+        "folder": "house",
+        "subtree": false
+       }
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "kitchen",
+    "notes"
+   ]
+  },
+  {
+   "name": "not in House",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "location",
+       "op": "not_in",
+       "value": {
+        "folder": "house",
+        "subtree": true
+       }
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "plan"
+   ]
+  },
+  {
+   "name": "directly in the workspace root",
+   "doc": {
+    "version": 1,
+    "show": [
+     "folder"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "location",
+       "op": "in",
+       "value": {
+        "folder": "root",
+        "subtree": false
+       }
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "house",
+    "archive"
+   ]
+  },
+  {
+   "name": "a missing folder matches nothing, in or not in",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page",
+     "board",
+     "folder"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "location",
+       "op": "in",
+       "value": {
+        "folder": "gone",
+        "subtree": true
+       }
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "not in a missing folder matches nothing either",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page",
+     "board",
+     "folder"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "location",
+       "op": "not_in",
+       "value": {
+        "folder": "gone",
+        "subtree": true
+       }
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "any group",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "any",
+     "rules": [
+      {
+       "field": "tag",
+       "op": "has_any",
+       "value": [
+        "home"
+       ]
+      },
+      {
+       "field": "starred",
+       "op": "is",
+       "value": true
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "notes"
+   ]
+  },
+  {
+   "name": "a rule that does not apply to the shown kind inside any lets the other match",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "any",
+     "rules": [
+      {
+       "field": "screenshot",
+       "op": "is",
+       "value": true
+      },
+      {
+       "field": "tag",
+       "op": "has_any",
+       "value": [
+        "home"
+       ]
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "notes"
+   ]
+  },
+  {
+   "name": "created by u2",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "person",
+       "op": "created_by",
+       "value": [
+        "u2"
+       ]
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "notes"
+   ]
+  },
+  {
+   "name": "last changed by someone else",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "person",
+       "op": "not_modified_by",
+       "value": [
+        "u2"
+       ]
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "plan",
+    "deep"
+   ]
+  },
+  {
+   "name": "name contains",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page",
+     "board",
+     "folder"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "name",
+       "op": "contains",
+       "value": "plan"
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "plan"
+   ]
+  },
+  {
+   "name": "name starts with",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "name",
+       "op": "starts_with",
+       "value": "not"
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "notes"
+   ]
+  },
+  {
+   "name": "name is, ignoring case",
+   "doc": {
+    "version": 1,
+    "show": [
+     "folder"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "name",
+       "op": "is",
+       "value": "HOUSE"
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "house"
+   ]
+  },
+  {
+   "name": "kind is folder",
+   "doc": {
+    "version": 1,
+    "show": [
+     "folder"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "kind",
+       "op": "is",
+       "value": [
+        "folder"
+       ]
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "house",
+    "kitchen",
+    "archive"
+   ]
+  },
+  {
+   "name": "a scope",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page",
+     "board",
+     "folder"
+    ],
+    "scope": {
+     "kind": "folder",
+     "folder": "house",
+     "subtree": false
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "tag",
+       "op": "has_any",
+       "value": [
+        "tax"
+       ]
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "notes"
+   ]
+  },
+  {
+   "name": "Everything about a tag, grouped",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page",
+     "board",
+     "folder"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "tag",
+       "op": "has_any",
+       "value": [
+        "home"
+       ]
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": [
+    "notes"
+   ]
+  },
+  {
+   "name": "files are lazy",
+   "doc": {
+    "version": 1,
+    "show": [
+     "file"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": []
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": "server-only"
+  },
+  {
+   "name": "size is server data",
+   "doc": {
+    "version": 1,
+    "show": [
+     "page"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "size",
+       "op": "greater_than",
+       "value": 10
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": "server-only"
+  },
+  {
+   "name": "text content is server data",
+   "doc": {
+    "version": 1,
+    "show": [],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "text",
+       "op": "contains",
+       "value": "tax"
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": "server-only"
+  },
+  {
+   "name": "the kind of a plain file is server data",
+   "doc": {
+    "version": 1,
+    "show": [
+     "folder"
+    ],
+    "scope": {
+     "kind": "workspace"
+    },
+    "root": {
+     "op": "all",
+     "rules": [
+      {
+       "field": "kind",
+       "op": "is",
+       "value": [
+        "pdf"
+       ]
+      }
+     ]
+    },
+    "display": {
+     "view": "list",
+     "groupBy": "none",
+     "sortBy": "name",
+     "sortDir": "asc"
+    },
+    "placement": {
+     "sidebar": true,
+     "rail": false,
+     "home": false,
+     "today": false,
+     "badge": "quiet"
+    }
+   },
+   "expected": "server-only"
+  }
+ ]
+}

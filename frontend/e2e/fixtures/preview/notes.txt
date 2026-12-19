@@ -1,0 +1,2 @@
+Plain text fixture
+Second line with the marker text-fixture-marker

@@ -1,0 +1,12 @@
+[
+  { "type": "text", "x": 0, "y": -70, "text": "Retrospective", "fontSize": 36 },
+  { "type": "line", "x": 280, "y": -10, "points": [[0, 0], [0, 520]], "strokeColor": "#C9C3BA" },
+  { "type": "line", "x": 600, "y": -10, "points": [[0, 0], [0, 520]], "strokeColor": "#C9C3BA" },
+  { "type": "text", "x": 20, "y": 0, "text": "Went well", "fontSize": 26 },
+  { "type": "text", "x": 300, "y": 0, "text": "To improve", "fontSize": 26 },
+  { "type": "text", "x": 620, "y": 0, "text": "Actions", "fontSize": 26 },
+  { "type": "rectangle", "x": 20, "y": 70, "width": 220, "height": 80, "backgroundColor": "#DCEFE3", "fillStyle": "solid", "strokeColor": "#23895A", "roundness": { "type": 3 }, "label": { "text": "Something good", "fontSize": 18 } },
+  { "type": "rectangle", "x": 20, "y": 170, "width": 220, "height": 80, "backgroundColor": "#DCEFE3", "fillStyle": "solid", "strokeColor": "#23895A", "roundness": { "type": 3 }, "label": { "text": "Another win", "fontSize": 18 } },
+  { "type": "rectangle", "x": 300, "y": 70, "width": 240, "height": 80, "backgroundColor": "#F7D6CF", "fillStyle": "solid", "strokeColor": "#C24F3B", "roundness": { "type": 3 }, "label": { "text": "Something to fix", "fontSize": 18 } },
+  { "type": "rectangle", "x": 620, "y": 70, "width": 220, "height": 80, "backgroundColor": "#E6E9FB", "fillStyle": "solid", "strokeColor": "#6D4FD0", "roundness": { "type": 3 }, "label": { "text": "Next step, with an owner", "fontSize": 18 } }
+]

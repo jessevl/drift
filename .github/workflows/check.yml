@@ -1,0 +1,71 @@
+# A push to main runs only this quick check, in one job: gofmt, go vet and the frontend typecheck (ESLint is left to the
+# release's full CI: on Drift's size it would double this job). No tests, no image, no release: those run in release.yml (CI first), which releases when a pushed commit's subject says [release],
+# [minor] or [major], when started by hand, or nightly when main has changed since the last release.
+name: Check
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - LICENSE
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+      - .gitignore
+      - 'frontend/e2e/__screenshots__/**'
+
+# A newer push cancels the check of the older one.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Quick check (gofmt, vet, typecheck)
+    runs-on: ubuntu-latest
+    steps:
+      # The Frameer submodule holds the UI kit and the Go kit that backend/go.mod replaces github.com/jessevl/frameer/go with.
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: gofmt
+        run: |
+          out=$(cd backend && gofmt -l .)
+          [ -z "$out" ] || { echo "gofmt needed:"; echo "$out"; exit 1; }
+
+      # node_modules itself, keyed on the lockfile: a hit skips the minute and a half of `npm ci`.
+      - id: modules
+        uses: actions/cache@v4
+        with:
+          path: frontend/node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('.nvmrc', 'frontend/package-lock.json') }}
+
+      - if: steps.modules.outputs.cache-hit != 'true'
+        run: cd frontend && npm ci
+
+      # go vet beside the typecheck, its output shown after it.
+      - name: go vet, typecheck
+        run: |
+          (cd backend && go vet ./...) > "$RUNNER_TEMP/vet.log" 2>&1 &
+          vet=$!
+          fe=0
+          (cd frontend && npm run typecheck) || fe=$?
+          v=0; wait "$vet" || v=$?
+          echo "== go vet"; cat "$RUNNER_TEMP/vet.log"
+          [ "$fe" -eq 0 ] && [ "$v" -eq 0 ]

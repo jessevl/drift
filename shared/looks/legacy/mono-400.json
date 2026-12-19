@@ -1,0 +1,86 @@
+{
+  "order": 8,
+  "id": "mono-400",
+  "name": "Mono 400",
+  "group": "mono",
+  "note": "Classic panchromatic response, medium grain.",
+  "mono": [
+    0.3,
+    0.6,
+    0.1
+  ],
+  "curve": {
+    "contrast": 1.1,
+    "toeStart": 4,
+    "toeRange": 4,
+    "shoulderStart": 1.8,
+    "blackLift": 0.01,
+    "white": 0.98
+  },
+  "split": {
+    "shadows": {
+      "h": 0,
+      "c": 0
+    },
+    "highlights": {
+      "h": 0,
+      "c": 0
+    }
+  },
+  "grain": {
+    "amount": 0.1,
+    "size": 1600
+  },
+  "halation": null,
+  "bands": [
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    }
+  ],
+  "chroma": {
+    "scale": 1,
+    "knee": 0.2,
+    "range": 0.1
+  },
+  "warmth": {
+    "a": 0,
+    "b": 0
+  }
+}

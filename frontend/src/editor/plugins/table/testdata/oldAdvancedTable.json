@@ -1,0 +1,69 @@
+{
+  "old-table-block": {
+    "id": "old-table-block",
+    "type": "AdvancedTable",
+    "meta": { "order": 0, "depth": 0 },
+    "value": [
+      {
+        "id": "old-table",
+        "type": "table",
+        "props": {
+          "headerRow": false,
+          "headerColumn": false,
+          "alternatingRows": true,
+          "columnBackgroundColors": { "1": "Blue" },
+          "columnTypes": { "0": "text", "1": "number", "2": "select" },
+          "columnFilters": { "1": { "type": "number", "operator": "gte", "value": "2" } },
+          "columnNames": { "0": "Item", "1": "Qty", "2": "State" },
+          "columnAggregations": { "1": "sum" },
+          "columnFormats": { "1": { "style": "number", "decimals": 1, "grouping": true } },
+          "columnAlignments": { "1": "right" },
+          "sortInfo": { "columnIndex": 1, "direction": "desc" },
+          "showCalculationRow": true
+        },
+        "children": [
+          {
+            "id": "old-row-0",
+            "type": "table-row",
+            "props": { "backgroundColor": null },
+            "children": [
+              { "id": "c00", "type": "table-data-cell", "props": { "width": 220, "asHeader": false, "backgroundColor": null }, "children": [{ "text": "Figs" }] },
+              { "id": "c01", "type": "table-data-cell", "props": { "width": 90, "asHeader": false, "backgroundColor": null }, "children": [{ "text": "8" }] },
+              { "id": "c02", "type": "table-data-cell", "props": { "width": 140, "asHeader": false, "backgroundColor": null }, "children": [{ "text": "Open" }] }
+            ]
+          },
+          {
+            "id": "old-row-1",
+            "type": "table-row",
+            "props": { "backgroundColor": null },
+            "children": [
+              { "id": "c10", "type": "table-data-cell", "props": { "width": 220, "asHeader": false, "backgroundColor": null }, "children": [{ "text": "Apples" }] },
+              { "id": "c11", "type": "table-data-cell", "props": { "width": 90, "asHeader": false, "backgroundColor": null }, "children": [{ "text": "5" }] },
+              { "id": "c12", "type": "table-data-cell", "props": { "width": 140, "asHeader": false, "backgroundColor": null }, "children": [{ "text": "Open" }] }
+            ]
+          },
+          {
+            "id": "old-row-2",
+            "type": "table-row",
+            "props": { "backgroundColor": null },
+            "children": [
+              { "id": "c20", "type": "table-data-cell", "props": { "width": 220, "asHeader": false, "backgroundColor": null }, "children": [{ "text": "Plums" }] },
+              { "id": "c21", "type": "table-data-cell", "props": { "width": 90, "asHeader": false, "backgroundColor": null }, "children": [{ "text": "3" }] },
+              { "id": "c22", "type": "table-data-cell", "props": { "width": 140, "asHeader": false, "backgroundColor": null }, "children": [{ "text": "Done" }] }
+            ]
+          },
+          {
+            "id": "old-row-3",
+            "type": "table-row",
+            "props": { "backgroundColor": null },
+            "children": [
+              { "id": "c30", "type": "table-data-cell", "props": { "width": 220, "asHeader": false, "backgroundColor": null }, "children": [{ "text": "Pears" }] },
+              { "id": "c31", "type": "table-data-cell", "props": { "width": 90, "asHeader": false, "backgroundColor": null }, "children": [{ "text": "1" }] },
+              { "id": "c32", "type": "table-data-cell", "props": { "width": 140, "asHeader": false, "backgroundColor": null }, "children": [{ "text": "Done" }] }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

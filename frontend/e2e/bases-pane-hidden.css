@@ -1,0 +1,11 @@
+/* Loaded by the Bases snapshots (toHaveScreenshot stylePath): the pane's Bases folder tree shows the new base either at the top of the
+   tree or inside the Bases system folder, depending on whether the client had that folder when the base was made. The tree keeps
+   its space (visibility, not display) and nothing sits below it, so the rest of the screen stays put. */
+[role='tree'][aria-label='Bases'] {
+  visibility: hidden !important;
+}
+
+/* The clay pictures follow the hour and move (see pictures-hidden.css). */
+[data-clay] {
+  visibility: hidden !important;
+}

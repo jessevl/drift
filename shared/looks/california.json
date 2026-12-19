@@ -1,0 +1,413 @@
+{
+  "id": "california",
+  "order": 27,
+  "name": "California",
+  "group": "creative",
+  "note": "Warm, airy coastal light with soft lifted shadows.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Geographic/Byron Bay Surf.xmp",
+    "name": "Byron Bay Surf"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "WhiteBalance": "Custom",
+    "Temperature": 5700,
+    "Tint": 0,
+    "Exposure2012": 0.6,
+    "Contrast2012": -20,
+    "Highlights2012": -45,
+    "Shadows2012": 40,
+    "Whites2012": 25,
+    "Blacks2012": 15,
+    "Vibrance": 0,
+    "Saturation": -5,
+    "Clarity2012": -10,
+    "Texture": 0,
+    "Dehaze": -8,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "ColorGradeBlending": 65,
+    "SaturationAdjustmentOrange": 0,
+    "LuminanceAdjustmentOrange": 12,
+    "SaturationAdjustmentGreen": -15,
+    "SaturationAdjustmentAqua": 15,
+    "LuminanceAdjustmentAqua": 15,
+    "SaturationAdjustmentBlue": 10,
+    "ColorGradeShadowHue": 200,
+    "ColorGradeShadowSat": 5,
+    "ColorGradeHighlightHue": 45,
+    "ColorGradeHighlightSat": 8,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ]
+  },
+  "adapted": {
+    "SaturationAdjustmentOrange": [
+      5,
+      0
+    ]
+  },
+  "notes": "Adapted from EmulsionPresets' Byron Bay Surf: warm coastal light (5700 K), lifted shadows, aqua and blue a little stronger without teal-orange; orange saturation left as it is, which keeps skin from turning orange in shade on the fixtures. A soft warm bloom for hazy sunlight and a little colour grain.",
+  "overlay": {
+    "bloom": 12,
+    "bloomRadius": 60,
+    "bloomWarmth": 40,
+    "grainColor": 20
+  },
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": 0.6,
+      "contrast": -20,
+      "highlights": -45,
+      "shadows": 40,
+      "whites": 25,
+      "blacks": 15
+    },
+    "color": {
+      "vibrance": 0,
+      "saturation": -5
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0.0775
+        ],
+        [
+          0.1255,
+          0.1309
+        ],
+        [
+          0.251,
+          0.2133
+        ],
+        [
+          0.3765,
+          0.3434
+        ],
+        [
+          0.502,
+          0.4965
+        ],
+        [
+          0.6275,
+          0.641
+        ],
+        [
+          0.7529,
+          0.7602
+        ],
+        [
+          0.8765,
+          0.8452
+        ],
+        [
+          1,
+          0.9116
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.0762
+        ],
+        [
+          0.1255,
+          0.1286
+        ],
+        [
+          0.251,
+          0.2096
+        ],
+        [
+          0.3765,
+          0.3374
+        ],
+        [
+          0.502,
+          0.4878
+        ],
+        [
+          0.6275,
+          0.6298
+        ],
+        [
+          0.7529,
+          0.7468
+        ],
+        [
+          0.8765,
+          0.8303
+        ],
+        [
+          1,
+          0.8955
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "orange": {
+        "h": 0,
+        "s": 0,
+        "l": 12
+      },
+      "yellow": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "green": {
+        "h": 0,
+        "s": -15,
+        "l": 0
+      },
+      "aqua": {
+        "h": 0,
+        "s": 15,
+        "l": 15
+      },
+      "blue": {
+        "h": 0,
+        "s": 10,
+        "l": 0
+      },
+      "purple": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 242,
+        "c": 5,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 84.2,
+        "c": 8,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 65
+    },
+    "effects": {
+      "clarity": -10,
+      "texture": 0,
+      "dehaze": -8,
+      "vignette": 0,
+      "grain": 0,
+      "grainSize": 25,
+      "grainRoughness": 50,
+      "grainColor": 20,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 12,
+      "bloomRadius": 60,
+      "bloomWarmth": 40,
+      "sharpen": 10
+    }
+  }
+}

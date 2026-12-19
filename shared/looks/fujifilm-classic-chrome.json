@@ -1,0 +1,264 @@
+{
+  "id": "fujifilm-classic-chrome",
+  "order": 13,
+  "name": "Fujifilm Classic Chrome",
+  "group": "negative",
+  "note": "Muted documentary colour, firm contrast.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Color-Negative/Fujifilm Classic Chrome.xmp",
+    "name": "Fujifilm Classic Chrome"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "Exposure2012": 0,
+    "Contrast2012": 22,
+    "Highlights2012": -50,
+    "Shadows2012": -22,
+    "Whites2012": 0,
+    "Blacks2012": -22,
+    "Vibrance": -2.5,
+    "Saturation": -7.5,
+    "Clarity2012": 0,
+    "Texture": 0,
+    "Dehaze": 0,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 22.5,
+    "GrainSize": 25,
+    "GrainRoughness": 50,
+    "ColorGradeBlending": 50,
+    "ColorGradeBalance": -5,
+    "SaturationAdjustmentRed": -22.5,
+    "LuminanceAdjustmentRed": -15,
+    "HueAdjustmentOrange": 2.5,
+    "SaturationAdjustmentOrange": -15,
+    "LuminanceAdjustmentOrange": -10,
+    "LuminanceAdjustmentYellow": -7.5,
+    "HueAdjustmentGreen": -20,
+    "SaturationAdjustmentGreen": -30,
+    "LuminanceAdjustmentGreen": -20,
+    "HueAdjustmentAqua": 10,
+    "SaturationAdjustmentAqua": -20,
+    "LuminanceAdjustmentAqua": -10,
+    "HueAdjustmentBlue": -7.5,
+    "SaturationAdjustmentBlue": -26,
+    "LuminanceAdjustmentBlue": -17.5,
+    "HueAdjustmentPurple": -15,
+    "SaturationAdjustmentPurple": -25,
+    "LuminanceAdjustmentPurple": -10,
+    "SaturationAdjustmentMagenta": -22.5,
+    "LuminanceAdjustmentMagenta": -15,
+    "ColorGradeShadowHue": 212,
+    "ColorGradeShadowSat": 8,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 50,
+    "ColorGradeHighlightSat": 4.5,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "notes": "A digital film simulation: no optical artefacts, so no glow; Fujifilm's grain effect is nearly monochrome, so little colour grain.",
+  "overlay": {
+    "grainColor": 10
+  },
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": 0,
+      "contrast": 22,
+      "highlights": -50,
+      "shadows": -22,
+      "whites": 0,
+      "blacks": -22
+    },
+    "color": {
+      "vibrance": -2.5,
+      "saturation": -7.5
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 0,
+        "s": -22.5,
+        "l": -15
+      },
+      "orange": {
+        "h": 2.5,
+        "s": -15,
+        "l": -10
+      },
+      "yellow": {
+        "h": 0,
+        "s": 0,
+        "l": -7.5
+      },
+      "green": {
+        "h": -20,
+        "s": -30,
+        "l": -20
+      },
+      "aqua": {
+        "h": 10,
+        "s": -20,
+        "l": -10
+      },
+      "blue": {
+        "h": -7.5,
+        "s": -26,
+        "l": -17.5
+      },
+      "purple": {
+        "h": -15,
+        "s": -25,
+        "l": -10
+      },
+      "magenta": {
+        "h": 0,
+        "s": -22.5,
+        "l": -15
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 258,
+        "c": 8,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 94.2,
+        "c": 4.5,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": -5,
+      "blending": 50
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 22.5,
+      "grainSize": 25,
+      "grainRoughness": 50,
+      "grainColor": 10,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 0,
+      "bloomRadius": 50,
+      "bloomWarmth": 0,
+      "sharpen": 10
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "order": 3,
+  "id": "everyday-200",
+  "name": "Everyday 200",
+  "group": "negative",
+  "note": "Warm, yellow-leaning greens, slightly lifted blacks.",
+  "curve": {
+    "contrast": 1.0,
+    "toeStart": 3.5,
+    "toeRange": 2.5,
+    "shoulderStart": 1.6,
+    "blackLift": 0.02,
+    "white": 0.98
+  },
+  "bands": [
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0.02,
+      "l": 0
+    },
+    {
+      "h": -2,
+      "c": 0.03,
+      "l": 0
+    },
+    {
+      "h": -3,
+      "c": -0.05,
+      "l": 0
+    },
+    {
+      "h": -1,
+      "c": -0.05,
+      "l": 0
+    },
+    {
+      "h": -3,
+      "c": -0.03,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    }
+  ],
+  "chroma": {
+    "scale": 1.0,
+    "knee": 0.17,
+    "range": 0.12
+  },
+  "warmth": {
+    "a": 0.15,
+    "b": 0.4
+  },
+  "split": {
+    "shadows": {
+      "h": 200,
+      "c": 0.5
+    },
+    "highlights": {
+      "h": 75,
+      "c": 1
+    }
+  },
+  "grain": {
+    "amount": 0.08,
+    "size": 1700
+  },
+  "halation": null,
+  "mono": null
+}

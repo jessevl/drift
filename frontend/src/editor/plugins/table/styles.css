@@ -1,0 +1,159 @@
+/* Ported from planneer@a73f6b2:frontend/src/plugins/yoopta/advanced-table/styles.css */
+/* Table plugin styles */
+@reference "tailwindcss";
+
+/* Table Block Container - position context for absolute block options */
+.yoopta-table-block {
+  @apply w-full pt-0 relative;
+  /* Header is a light tint of the inset surface so it reads as chrome, not content */
+  --yoopta-table-header-bg: color-mix(in srgb, var(--color-surface-inset) 45%, var(--color-surface-primary));
+}
+
+/* Sits just above the table's top-right corner so it never covers the last
+   column's header controls on wide tables */
+.yoopta-table-block .yoopta-table-options {
+  @apply absolute right-0 rounded-md;
+  opacity: 0;
+  transition: opacity 0.15s ease-in-out;
+  top: -2px;
+  transform: translateY(-100%);
+  z-index: 10;
+  background-color: var(--color-surface-base);
+}
+.yoopta-table-block:hover .yoopta-table-options { opacity: 1; }
+
+/* Table Wrapper - provides the rounded border and clips cell overflows */
+.yoopta-table-wrapper {
+  position: relative;
+  display: inline-block;
+  border-radius: 12px;
+  border: 1px solid var(--color-border-default);
+  /* clip (not hidden) rounds the corners without becoming a scroll container,
+     which would stop the sticky header and frozen first column from sticking */
+  overflow: clip;
+  background-color: var(--color-surface-primary);
+}
+
+/* Round the corners with the cells' own backgrounds */
+.yoopta-table tbody .yoopta-table-row:first-child .yoopta-table-data-cell:first-child,
+.yoopta-table tbody .yoopta-table-row:last-child .yoopta-table-data-cell:first-child,
+.yoopta-table tbody .yoopta-table-row:first-child .yoopta-table-data-cell:last-child,
+.yoopta-table tbody .yoopta-table-row:last-child .yoopta-table-data-cell:last-child { background-clip: padding-box; }
+.yoopta-table tbody .yoopta-table-row:first-child .yoopta-table-data-cell:first-child { border-top-left-radius: 12px; }
+.yoopta-table tbody .yoopta-table-row:first-child .yoopta-table-data-cell:last-child { border-top-right-radius: 12px; }
+.yoopta-table tbody .yoopta-table-row:last-child .yoopta-table-data-cell:first-child { border-bottom-left-radius: 12px; }
+.yoopta-table tbody .yoopta-table-row:last-child .yoopta-table-data-cell:last-child { border-bottom-right-radius: 12px; }
+
+/* Table Element */
+.yoopta-table {
+  @apply select-none border-separate w-auto caption-bottom text-sm table-fixed;
+  border-spacing: 0;
+}
+
+/* A table nobody widened fills the text column; its first row's cells share the width (TableCell). */
+.yoopta-table.yoopta-table-fit { width: 100%; }
+
+.yoopta-table tbody {
+  @apply select-none;
+  background-color: var(--color-surface-primary);
+}
+.yoopta-table-selecting *::selection { background: none; }
+
+/* Table Row */
+.yoopta-table-row { @apply transition-colors relative; }
+
+/* Table Data Cell */
+.yoopta-table-data-cell {
+  @apply transition-colors text-inherit fill-current relative align-top min-h-[32px];
+  background-color: var(--color-surface-primary);
+  /* Use explicit border properties with !important so the cells' own rules win */
+  border-style: solid !important;
+  border-right-width: 1px !important;
+  border-bottom-width: 1px !important;
+  border-color: var(--color-border-default) !important;
+}
+
+/* Remove right border from last cell in each row */
+.yoopta-table-row .yoopta-table-data-cell:last-child { border-right-width: 0 !important; }
+
+/* Remove bottom border from cells in last row */
+.yoopta-table-row:last-child .yoopta-table-data-cell { border-bottom-width: 0 !important; }
+.yoopta-table-data-cell[data-cell-selected='true'] { background-color: #37352f14; }
+.dark .yoopta-table-data-cell[data-cell-selected='true'] { background-color: rgba(255, 255, 255, 0.1); }
+
+.yoopta-table-data-cell-head {
+  background-color: var(--yoopta-table-header-bg) !important;
+  font-weight: 600;
+  /* Use explicit border for header cells with !important for production */
+  border-bottom-width: 2px !important;
+  border-bottom-style: solid !important;
+  border-bottom-color: var(--color-border-default) !important;
+}
+.yoopta-table-data-cell:hover .yoopta-table-row-button { opacity: 1; }
+
+/* Column menu button: in the first row's cell, on hover or focus (always on touch screens) */
+.yoopta-table-column-menu-button {
+  @apply absolute flex items-center justify-center rounded z-[4] w-5 h-5;
+  top: 2px;
+  right: 4px;
+  opacity: 0;
+  color: var(--color-text-tertiary);
+  background-color: var(--color-surface-base);
+}
+
+.yoopta-table-data-cell:hover .yoopta-table-column-menu-button,
+.yoopta-table-column-menu-button:focus-visible { opacity: 1; }
+@media (hover: none) { .yoopta-table-column-menu-button { opacity: 1; } }
+
+/* Cell Content */
+.yoopta-table-data-cell-content {
+  @apply max-w-full w-full whitespace-pre-wrap break-words p-[7px_9px] bg-transparent text-[14px] leading-[20px];
+  caret-color: rgb(55, 53, 47);
+}
+.dark .yoopta-table-data-cell-content { caret-color: #e3e3e3; }
+
+/* Row Drag Button */
+.yoopta-table-row-button {
+  @apply opacity-0 cursor-pointer select-none transition-opacity duration-150 absolute flex items-center justify-center rounded z-[4] w-[16px] h-[26px] p-[4px_2px];
+  background-color: var(--paper-2);
+  top: calc(50% - 13px);
+  left: -8px;
+  fill: rgba(55, 53, 47, 0.35);
+  box-shadow: hsla(0, 0%, 6%, 0.1) 0px 0px 0px 1px, hsla(0, 0%, 6%, 0.1) 0px 2px 4px;
+}
+.dark .yoopta-table-row-button { fill: rgba(255, 255, 255, 0.5); }
+
+/* Drag Icon */
+.yoopta-table-drag-icon {
+  @apply w-[12px] h-[12px];
+  color: rgba(55, 53, 47, 0.5);
+}
+.dark .yoopta-table-drag-icon { color: rgba(255, 255, 255, 0.5); }
+
+/* Resize Handle - an 8px hit area centred on the column's right border */
+.yoopta-table-resize-handle { @apply select-none absolute -right-[4px] w-[8px] top-0 flex-grow-0 h-full z-[10] cursor-col-resize; }
+
+.yoopta-table-resize-handle-inner {
+  @apply select-none absolute w-[3px] left-[3px] top-0 h-full transition-[background] duration-150 delay-[50ms];
+  background-color: transparent;
+}
+.yoopta-table-resize-handle:hover .yoopta-table-resize-handle-inner { background-color: var(--color-accent-primary); }
+
+/* ============ Alternating Rows ============ */
+/* Without header row: even rows get alternating color */
+.yoopta-table-alternating .yoopta-table-row:nth-child(even) .yoopta-table-data-cell:not([data-has-bg="true"]) { background-color: #f5f5f4; }
+.dark .yoopta-table-alternating .yoopta-table-row:nth-child(even) .yoopta-table-data-cell:not([data-has-bg="true"]) { background-color: #292929; }
+
+/* With header row: skip first row, odd rows (2nd, 4th, etc data rows) get alternating color */
+.yoopta-table-alternating.yoopta-table-has-header .yoopta-table-row:nth-child(even) .yoopta-table-data-cell:not([data-has-bg="true"]) { background-color: transparent; }
+.yoopta-table-alternating.yoopta-table-has-header .yoopta-table-row:nth-child(odd):not(:first-child) .yoopta-table-data-cell:not([data-has-bg="true"]) { background-color: #f5f5f4; }
+.dark .yoopta-table-alternating.yoopta-table-has-header .yoopta-table-row:nth-child(odd):not(:first-child) .yoopta-table-data-cell:not([data-has-bg="true"]) { background-color: #292929; }
+
+/* ============ Frozen first column ============ */
+.yoopta-table-freeze-first tbody tr > td:first-child,
+.yoopta-table-freeze-first tbody tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  box-shadow: 1px 0 0 var(--color-border-default);
+}

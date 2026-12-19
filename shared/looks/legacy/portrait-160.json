@@ -1,0 +1,82 @@
+{
+  "order": 1,
+  "id": "portrait-160",
+  "name": "Portrait 160",
+  "group": "negative",
+  "note": "Low contrast, long highlight roll-off, true skin.",
+  "curve": {
+    "contrast": 0.92,
+    "toeStart": 4.5,
+    "toeRange": 3,
+    "shoulderStart": 1.8,
+    "blackLift": 0.012,
+    "white": 0.98
+  },
+  "bands": [
+    {
+      "h": 0,
+      "c": -0.025,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": -0.015,
+      "l": 0.005
+    },
+    {
+      "h": -3,
+      "c": -0.04,
+      "l": 0
+    },
+    {
+      "h": 4,
+      "c": -0.06,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": -0.05,
+      "l": 0
+    },
+    {
+      "h": -3,
+      "c": -0.04,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": -0.05,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": -0.05,
+      "l": 0
+    }
+  ],
+  "chroma": {
+    "scale": 0.98,
+    "knee": 0.16,
+    "range": 0.12
+  },
+  "warmth": {
+    "a": 0.1,
+    "b": 0.4
+  },
+  "split": {
+    "shadows": {
+      "h": 230,
+      "c": 1
+    },
+    "highlights": {
+      "h": 70,
+      "c": 1
+    }
+  },
+  "grain": {
+    "amount": 0.04,
+    "size": 2400
+  },
+  "halation": null,
+  "mono": null
+}

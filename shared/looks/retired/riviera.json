@@ -1,0 +1,383 @@
+{
+  "id": "riviera",
+  "order": 31,
+  "name": "Riviera",
+  "group": "creative",
+  "note": "Sunny Mediterranean warmth and rich blues.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Geographic/Italian Riviera.xmp",
+    "name": "Italian Riviera"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "WhiteBalance": "Custom",
+    "Temperature": 5600,
+    "Tint": 0,
+    "Exposure2012": 0.15,
+    "Contrast2012": 15,
+    "Highlights2012": -45,
+    "Shadows2012": 25,
+    "Whites2012": 10,
+    "Blacks2012": -5,
+    "Vibrance": 5,
+    "Saturation": 5,
+    "Clarity2012": 0,
+    "Texture": 0,
+    "Dehaze": 0,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 15,
+    "GrainSize": 25,
+    "GrainRoughness": 40,
+    "ColorGradeBlending": 75,
+    "SaturationAdjustmentRed": 10,
+    "LuminanceAdjustmentRed": 5,
+    "SaturationAdjustmentOrange": 0,
+    "LuminanceAdjustmentOrange": 10,
+    "SaturationAdjustmentYellow": 10,
+    "HueAdjustmentGreen": 15,
+    "SaturationAdjustmentGreen": -15,
+    "SaturationAdjustmentAqua": 5,
+    "SaturationAdjustmentBlue": 10,
+    "ColorGradeShadowHue": 35,
+    "ColorGradeShadowSat": 8,
+    "ColorGradeHighlightHue": 40,
+    "ColorGradeHighlightSat": 8,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "adapted": {
+    "Temperature": [
+      6100,
+      5600
+    ],
+    "SaturationAdjustmentOrange": [
+      10,
+      0
+    ],
+    "ColorGradeHighlightSat": [
+      12,
+      8
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        [
+          0,
+          20
+        ],
+        [
+          64,
+          55
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          192,
+          196
+        ],
+        [
+          255,
+          235
+        ]
+      ],
+      null
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        [
+          0,
+          20
+        ],
+        [
+          64,
+          55
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          192,
+          196
+        ],
+        [
+          255,
+          235
+        ]
+      ],
+      null
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        [
+          0,
+          20
+        ],
+        [
+          64,
+          55
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          192,
+          196
+        ],
+        [
+          255,
+          235
+        ]
+      ],
+      null
+    ]
+  },
+  "notes": "Adapted from EmulsionPresets' Italian Riviera: Mediterranean warmth, richer reds, yellows and blues, a little grain; the light at 5600 K instead of 6100 K, orange saturation left as it is (not +10) and the highlights' warm grading at 8 (not 12); and its fade curve, which the preset repeats on the red, green and blue curves (so Lightroom applies it twice, raising midtone saturation), kept on the master curve only. Unchanged, the preset makes skin orange on the fixtures. A faint warm bloom for bright stone and sea. Retired: it renders within mean ΔE2000 2.8 of Kodak ColorPlus 200 on the fixtures, effects and grain included, and no tone region differs by 4 or more (2.1), so the picker offers Kodak ColorPlus 200 instead.",
+  "overlay": {
+    "bloom": 6,
+    "bloomRadius": 50,
+    "bloomWarmth": 30,
+    "grainColor": 20
+  },
+  "retired": "kodak-colorplus-200",
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": 0.15,
+      "contrast": 15,
+      "highlights": -45,
+      "shadows": 25,
+      "whites": 10,
+      "blacks": -5
+    },
+    "color": {
+      "vibrance": 5,
+      "saturation": 5
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0.9944
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0.9855
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 0,
+        "s": 10,
+        "l": 5
+      },
+      "orange": {
+        "h": 0,
+        "s": 0,
+        "l": 10
+      },
+      "yellow": {
+        "h": 0,
+        "s": 10,
+        "l": 0
+      },
+      "green": {
+        "h": 15,
+        "s": -15,
+        "l": 0
+      },
+      "aqua": {
+        "h": 0,
+        "s": 5,
+        "l": 0
+      },
+      "blue": {
+        "h": 0,
+        "s": 10,
+        "l": 0
+      },
+      "purple": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 62.5,
+        "c": 8,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 73.3,
+        "c": 8,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 75
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 15,
+      "grainSize": 25,
+      "grainRoughness": 40,
+      "grainColor": 20,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 6,
+      "bloomRadius": 50,
+      "bloomWarmth": 30,
+      "sharpen": 10
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "order": 2,
+  "id": "portrait-400",
+  "name": "Portrait 400",
+  "group": "negative",
+  "note": "Warmer and a little richer, open shadows, fine grain.",
+  "curve": {
+    "contrast": 0.96,
+    "toeStart": 4,
+    "toeRange": 3,
+    "shoulderStart": 1.6,
+    "blackLift": 0.015,
+    "white": 0.98
+  },
+  "bands": [
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0.02,
+      "l": 0.005
+    },
+    {
+      "h": -4,
+      "c": -0.04,
+      "l": 0
+    },
+    {
+      "h": 5,
+      "c": -0.08,
+      "l": -0.01
+    },
+    {
+      "h": 0,
+      "c": -0.05,
+      "l": 0
+    },
+    {
+      "h": -4,
+      "c": -0.04,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": -0.06,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": -0.06,
+      "l": 0
+    }
+  ],
+  "chroma": {
+    "scale": 1.0,
+    "knee": 0.16,
+    "range": 0.12
+  },
+  "warmth": {
+    "a": 0.2,
+    "b": 0.4
+  },
+  "split": {
+    "shadows": {
+      "h": 220,
+      "c": 1
+    },
+    "highlights": {
+      "h": 65,
+      "c": 1
+    }
+  },
+  "grain": {
+    "amount": 0.07,
+    "size": 1800
+  },
+  "halation": null,
+  "mono": null
+}

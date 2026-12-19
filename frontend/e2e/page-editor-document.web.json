@@ -1,0 +1,301 @@
+[
+  {
+    "type": "HeadingOne",
+    "depth": 0,
+    "value": [
+      {
+        "type": "heading-one",
+        "children": [
+          {
+            "text": "Title line"
+          }
+        ],
+        "props": {
+          "nodeType": "block"
+        }
+      }
+    ]
+  },
+  {
+    "type": "HeadingThree",
+    "depth": 0,
+    "value": [
+      {
+        "type": "heading-three",
+        "children": [
+          {
+            "text": "Smaller"
+          }
+        ],
+        "props": {
+          "nodeType": "block",
+          "withAnchor": false
+        }
+      }
+    ]
+  },
+  {
+    "type": "Paragraph",
+    "depth": 0,
+    "value": [
+      {
+        "type": "paragraph",
+        "children": [
+          {
+            "text": "Text with "
+          },
+          {
+            "text": "bold",
+            "bold": true
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "italic",
+            "italic": true
+          },
+          {
+            "text": ", "
+          },
+          {
+            "code": true,
+            "text": "code"
+          },
+          {
+            "text": " and "
+          },
+          {
+            "children": [
+              {
+                "text": "a link"
+              }
+            ],
+            "type": "link",
+            "props": {
+              "nodeType": "inline",
+              "url": "https://example.org/x",
+              "target": "_self",
+              "rel": "noopener noreferrer",
+              "title": "a link"
+            }
+          },
+          {
+            "text": "."
+          }
+        ],
+        "props": {
+          "nodeType": "block"
+        }
+      }
+    ]
+  },
+  {
+    "type": "BulletedList",
+    "depth": 0,
+    "value": [
+      {
+        "type": "bulleted-list",
+        "children": [
+          {
+            "text": "First"
+          }
+        ],
+        "props": {
+          "nodeType": "block"
+        }
+      }
+    ]
+  },
+  {
+    "type": "BulletedList",
+    "depth": 0,
+    "value": [
+      {
+        "children": [
+          {
+            "text": "Second"
+          }
+        ],
+        "props": {
+          "nodeType": "block"
+        },
+        "type": "bulleted-list"
+      }
+    ]
+  },
+  {
+    "type": "NumberedList",
+    "depth": 0,
+    "value": [
+      {
+        "type": "numbered-list",
+        "children": [
+          {
+            "text": "Step"
+          }
+        ],
+        "props": {
+          "nodeType": "block"
+        }
+      }
+    ]
+  },
+  {
+    "type": "Blockquote",
+    "depth": 0,
+    "value": [
+      {
+        "type": "blockquote",
+        "children": [
+          {
+            "text": "Quoted words"
+          }
+        ],
+        "props": {
+          "nodeType": "block"
+        }
+      }
+    ]
+  },
+  {
+    "type": "Code",
+    "depth": 0,
+    "value": [
+      {
+        "type": "code",
+        "children": [
+          {
+            "text": "x = 1\n  y = 2"
+          }
+        ],
+        "props": {
+          "nodeType": "block",
+          "language": "py"
+        }
+      }
+    ]
+  },
+  {
+    "type": "AdvancedTable",
+    "depth": 0,
+    "value": [
+      {
+        "props": {
+          "columnBackgroundColors": {},
+          "headerColumn": false,
+          "headerRow": true
+        },
+        "type": "table",
+        "children": [
+          {
+            "children": [
+              {
+                "type": "table-data-cell",
+                "children": [
+                  {
+                    "text": "Year"
+                  }
+                ],
+                "props": {
+                  "asHeader": true,
+                  "backgroundColor": null,
+                  "width": 398
+                }
+              },
+              {
+                "children": [
+                  {
+                    "text": "Event"
+                  }
+                ],
+                "props": {
+                  "width": 398,
+                  "asHeader": true,
+                  "backgroundColor": null
+                },
+                "type": "table-data-cell"
+              }
+            ],
+            "props": {
+              "backgroundColor": null
+            },
+            "type": "table-row"
+          },
+          {
+            "props": {
+              "backgroundColor": null
+            },
+            "type": "table-row",
+            "children": [
+              {
+                "children": [
+                  {
+                    "text": "1945"
+                  }
+                ],
+                "props": {
+                  "backgroundColor": null,
+                  "width": 398,
+                  "asHeader": false
+                },
+                "type": "table-data-cell"
+              },
+              {
+                "children": [
+                  {
+                    "text": "Memex"
+                  }
+                ],
+                "props": {
+                  "backgroundColor": null,
+                  "width": 398,
+                  "asHeader": false
+                },
+                "type": "table-data-cell"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "Image",
+    "depth": 0,
+    "value": [
+      {
+        "type": "image",
+        "children": [],
+        "props": {
+          "nodeType": "void",
+          "src": "https://example.org/pic.png",
+          "alt": "a picture",
+          "srcSet": "",
+          "fit": "contain",
+          "sizes": {
+            "width": 300,
+            "height": 200
+          }
+        }
+      }
+    ]
+  },
+  {
+    "type": "Paragraph",
+    "depth": 0,
+    "value": [
+      {
+        "props": {
+          "nodeType": "block"
+        },
+        "type": "paragraph",
+        "children": [
+          {
+            "text": "After"
+          }
+        ]
+      }
+    ]
+  }
+]

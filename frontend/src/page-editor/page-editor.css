@@ -1,0 +1,60 @@
+/**
+ * @file page-editor.css
+ * @description The page's typography, on Frameer tokens: the sizes and spacing at
+ * desktop and phone widths, the blocks' margins, which add up, list markers (the browser's disc; numbers from the CSS counters the
+ * block wrappers set: 1., a., i. by depth), to-dos (a 20 px box), quote and code, and links (the accent colour, a pointer); the callout, the code block's panel and
+ * the toggle: blocks/blocks.css.
+ * Used by: BlockEditor.
+ */
+.en-page { outline: none; color: var(--color-text-primary); font-size: 1rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
+/* A block holds its own margins and they add up with the next block's, so two blocks are never closer than both ask; a block deeper than the page's edge is indented by its depth (--en-depth, render.tsx), a list item by its own rule below. */
+.en-page .en-block { display: flow-root; padding-left: calc(var(--en-depth, 0) * 1.5rem); }
+.en-page .en-block:is([data-block-type="BulletedList"], [data-block-type="NumberedList"], [data-block-type="TodoList"]) { padding-left: 0; }
+.en-page p { margin: 0 0 0.25rem; line-height: 1.75; }
+.en-page h1 { font-size: 2.25rem; line-height: 2.5rem; font-weight: 800; letter-spacing: -0.025em; margin: 0 0 0.5rem; }
+.en-page h2 { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 0.25rem; }
+.en-page h3 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 0.25rem; }
+@media (min-width: 1024px) {
+  .en-page h1 { font-size: 2.5rem; line-height: 1.1; }
+}
+@media (max-width: 640px) {
+  .en-page h1 { font-size: 1.875rem; line-height: 2.25rem; }
+  .en-page h2 { font-size: 1.5rem; line-height: 2rem; }
+  .en-page h3 { font-size: 1.25rem; line-height: 1.75rem; }
+}
+/* List items step in 1rem a level from 0.75rem; a bullet is the browser's disc, a number is drawn in a 1.25rem column before the text. */
+.en-page .en-li { line-height: 1.75; }
+.en-page .en-bullet { display: list-item; list-style: disc outside; margin-left: calc(1.75rem + var(--en-depth, 0) * 1rem); padding-left: 0.35rem; }
+.en-page .en-number { display: flex; align-items: flex-start; gap: 0.5rem; margin-left: calc(0.75rem + var(--en-depth, 0) * 1rem); }
+.en-page .en-number::before { flex: none; min-width: 1.25rem; opacity: 0.75; user-select: none; }
+.en-page .en-number-text { flex: 1; min-width: 0; }
+.en-page .en-todo { display: flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0 0.25rem calc(0.75rem + var(--en-depth, 0) * 1rem); padding-left: 0.25rem; }
+.en-page .en-check { display: flex; flex: none; user-select: none; }
+.en-page .en-check-box { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 1.25rem; height: 1.25rem; padding: 0; border: 2px solid color-mix(in srgb, var(--line-2) 55%, var(--ink-3)); border-radius: 0.25rem; background: var(--paper-2); color: var(--color-text-inverse); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 150ms, border-color 150ms; }
+.en-page .en-done .en-check-box { border-color: var(--color-accent-primary); background: var(--color-accent-primary); }
+.en-page[contenteditable="false"] .en-check-box { cursor: default; }
+/* The box stays 20 px to look at; on a touch screen its hit area is 44 px (the lines are 33 px apart, so it stops short of the next box). */
+@media (pointer: coarse) {
+  .en-page .en-check-box::after { content: ''; position: absolute; inset: -12px -12px -11px -12px; }
+}
+.en-page .en-todo-text { flex: 1; min-width: 0; min-height: 1.25rem; line-height: 1.25rem; }
+.en-page .en-done .en-todo-text { color: var(--color-text-tertiary); text-decoration: line-through; }
+.en-page blockquote { margin: 0 0 0.75rem; border-left: 3px solid var(--color-border-emphasis); padding-left: 1rem; font-style: italic; color: var(--color-text-secondary); }
+.en-page pre { margin: 0; border-radius: var(--radius-glyph); border: 1px solid var(--color-border-default); background: var(--color-surface-inset); padding: 0.75rem 1rem; font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.6; white-space: pre-wrap; }
+.en-page code { border-radius: calc(var(--radius-glyph) / 2); background: var(--color-surface-inset); padding: 0.1em 0.3em; font-family: var(--font-mono); font-size: 0.875em; }
+.en-page pre code { background: none; padding: 0; font-size: inherit; }
+.en-page a { color: var(--color-accent-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; transition: color var(--dur-quick, 0.15s) ease; }
+.en-page a:hover { color: var(--color-accent-hover, var(--color-accent-primary)); }
+.en-page a[href^='/i/'] { text-decoration-color: var(--line-2); text-decoration-thickness: 1px; }
+.en-page a[href^='/i/']:hover { text-decoration-color: currentColor; }
+.en-page .en-block[data-depth="0"] > .en-number::before { content: counter(en-n0) "."; }
+.en-page .en-block[data-depth="1"] > .en-number::before { content: counter(en-n1, lower-alpha) "."; }
+.en-page .en-block[data-depth="2"] > .en-number::before { content: counter(en-n2, lower-roman) "."; }
+.en-page .en-block[data-depth="3"] > .en-number::before { content: counter(en-n3) "."; }
+.en-page .en-block[data-depth="4"] > .en-number::before { content: counter(en-n4, lower-alpha) "."; }
+.en-page .en-block[data-depth="5"] > .en-number::before { content: counter(en-n5, lower-roman) "."; }
+.en-page .en-block[data-depth="6"] > .en-number::before { content: counter(en-n6) "."; }
+/* A page whose text is not empty (a word still being composed on Android is not in Slate's text yet) hides its placeholder: KeyboardCatch marks it. Slate draws the placeholder with an inline `display`, hence the !important; it keeps its room, so the height does not jump. */
+.en-page[data-has-text] [data-slate-placeholder] { visibility: hidden !important; }
+/* A picture, divider or embed inside a selection across blocks is tinted in the browser's selection colour: render.tsx marks it. */
+.en-page [data-range-whole="true"] { background-color: color-mix(in srgb, Highlight 45%, transparent); border-radius: 4px; }

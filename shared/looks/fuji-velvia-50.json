@@ -1,0 +1,423 @@
+{
+  "id": "fuji-velvia-50",
+  "order": 15,
+  "name": "Fuji Velvia 50",
+  "group": "slide",
+  "note": "Intense landscape colour, deep blacks.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Slide/Fuji Velvia 50.xmp",
+    "name": "Fuji Velvia 50"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Vivid",
+    "Contrast2012": 40,
+    "Highlights2012": -65,
+    "Shadows2012": -30,
+    "Whites2012": 15,
+    "Blacks2012": -30,
+    "Saturation": -5,
+    "Clarity2012": 0,
+    "Texture": 0,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 5,
+    "GrainSize": 25,
+    "GrainRoughness": 50,
+    "ColorGradeBlending": 75,
+    "ColorGradeBalance": -5,
+    "HueAdjustmentRed": 15,
+    "SaturationAdjustmentRed": 22.5,
+    "HueAdjustmentOrange": -10,
+    "SaturationAdjustmentOrange": 20,
+    "LuminanceAdjustmentOrange": 7.5,
+    "HueAdjustmentYellow": -17.5,
+    "SaturationAdjustmentYellow": 12.5,
+    "LuminanceAdjustmentYellow": 7.5,
+    "HueAdjustmentGreen": -22.5,
+    "SaturationAdjustmentGreen": 35,
+    "LuminanceAdjustmentGreen": -15,
+    "HueAdjustmentAqua": 15,
+    "SaturationAdjustmentAqua": -15,
+    "LuminanceAdjustmentAqua": -15,
+    "HueAdjustmentBlue": -7.5,
+    "SaturationAdjustmentBlue": 26.3,
+    "LuminanceAdjustmentBlue": -22.5,
+    "HueAdjustmentPurple": 15,
+    "SaturationAdjustmentPurple": 15,
+    "HueAdjustmentMagenta": 10,
+    "SaturationAdjustmentMagenta": 20,
+    "ColorGradeShadowHue": 230,
+    "ColorGradeShadowSat": 10,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 50,
+    "ColorGradeHighlightSat": 7.5,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        0
+      ],
+      [
+        42,
+        28
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        213,
+        230
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        0
+      ],
+      [
+        42,
+        28
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        213,
+        230
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        0
+      ],
+      [
+        42,
+        28
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        213,
+        230
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        0
+      ],
+      [
+        42,
+        28
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        213,
+        230
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "notes": "Highest resolving power of any slide film with edge enhancement (MTF over 100% at 10 lp/mm) and inky blacks (dossier): no glow, and its invisible grain gets little colour. Grain size 10: fine grain on the editor's size scale.",
+  "overlay": {
+    "grainColor": 15,
+    "grainSize": 10
+  },
+  "settings": {
+    "profile": "vivid",
+    "light": {
+      "exposure": 0,
+      "contrast": 40,
+      "highlights": -65,
+      "shadows": -30,
+      "whites": 15,
+      "blacks": -30
+    },
+    "color": {
+      "vibrance": 0,
+      "saturation": -5
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0824,
+          0.0501
+        ],
+        [
+          0.1647,
+          0.1098
+        ],
+        [
+          0.3333,
+          0.283
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6686,
+          0.7254
+        ],
+        [
+          0.8353,
+          0.902
+        ],
+        [
+          0.9176,
+          0.9574
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0824,
+          0.0501
+        ],
+        [
+          0.1647,
+          0.1098
+        ],
+        [
+          0.3333,
+          0.283
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6686,
+          0.7254
+        ],
+        [
+          0.8353,
+          0.902
+        ],
+        [
+          0.9176,
+          0.9574
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0824,
+          0.0501
+        ],
+        [
+          0.1647,
+          0.1098
+        ],
+        [
+          0.3333,
+          0.283
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6686,
+          0.7254
+        ],
+        [
+          0.8353,
+          0.902
+        ],
+        [
+          0.9176,
+          0.9574
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0824,
+          0.0501
+        ],
+        [
+          0.1647,
+          0.1098
+        ],
+        [
+          0.3333,
+          0.283
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6686,
+          0.7254
+        ],
+        [
+          0.8353,
+          0.902
+        ],
+        [
+          0.9176,
+          0.9574
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 15,
+        "s": 22.5,
+        "l": 0
+      },
+      "orange": {
+        "h": -10,
+        "s": 20,
+        "l": 7.5
+      },
+      "yellow": {
+        "h": -17.5,
+        "s": 12.5,
+        "l": 7.5
+      },
+      "green": {
+        "h": -22.5,
+        "s": 35,
+        "l": -15
+      },
+      "aqua": {
+        "h": 15,
+        "s": -15,
+        "l": -15
+      },
+      "blue": {
+        "h": -7.5,
+        "s": 26.3,
+        "l": -22.5
+      },
+      "purple": {
+        "h": 15,
+        "s": 15,
+        "l": 0
+      },
+      "magenta": {
+        "h": 10,
+        "s": 20,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 264.2,
+        "c": 10,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 94.2,
+        "c": 7.5,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": -5,
+      "blending": 75
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 5,
+      "grainSize": 10,
+      "grainRoughness": 50,
+      "grainColor": 15,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 0,
+      "bloomRadius": 50,
+      "bloomWarmth": 0,
+      "sharpen": 10
+    }
+  }
+}

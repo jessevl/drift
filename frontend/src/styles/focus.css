@@ -1,0 +1,40 @@
+/*
+ * @file focus.css
+ * @description The full-screen focus screen: a dark scene in both themes. It takes the dark token set (`.dark`: ink, muted ink, lines, coral) and adds one token of its own, the scene's background, plus the breathing glow behind the timer ring. The glow stands still under reduced motion.
+ * Used by: features/focus/FocusTimer.
+ */
+.focus-screen {
+  --focus-bg: #1b1817;
+  background: var(--focus-bg);
+  color: var(--ink);
+}
+
+.focus-glow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--coral) 30%, transparent) 0%, color-mix(in srgb, var(--coral) 8%, transparent) 45%, transparent 70%);
+  animation: focus-breathe 5s var(--ease-in-out) infinite;
+}
+
+@keyframes focus-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-glow {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
+/* The Focus Cabin fills the left two thirds and fades into the dark toward the timer's third, so the room glows in rather than ending at an edge. */
+.focus-cabin {
+  -webkit-mask-image: linear-gradient(to right, black 74%, transparent 100%);
+  mask-image: linear-gradient(to right, black 74%, transparent 100%);
+}

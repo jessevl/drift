@@ -1,0 +1,12 @@
+/**
+ * @file columns.css
+ * @description Column groups in the page: the columns side by
+ * side in a flex row 4 px above and below, a 24 px gap with the resize handle between each two, a column a flex column whose share is
+ * its stored width, and each block at least one line high. Blocks keep their own margins inside a column, and list numbers count
+ * per column.
+ * Used by: ColumnPlacement.
+ */
+.en-page .en-column-group { display: flex; margin: 4px 0; }
+.en-page .en-column-gap { display: flex; flex-shrink: 0; user-select: none; }
+.en-page .en-column { display: flex; flex-direction: column; min-width: 0; counter-reset: en-n0 en-n1 en-n2 en-n3 en-n4 en-n5 en-n6; }
+.en-page .en-column-block { min-height: 24px; }

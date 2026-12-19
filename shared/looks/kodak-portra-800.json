@@ -1,0 +1,267 @@
+{
+  "id": "kodak-portra-800",
+  "order": 3,
+  "name": "Kodak Portra 800",
+  "group": "negative",
+  "note": "Warm low-light portrait film, muted greens.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Color-Negative/Kodak Portra 800.xmp",
+    "name": "Kodak Portra 800"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "Exposure2012": 0.2,
+    "Contrast2012": -15,
+    "Highlights2012": -58,
+    "Shadows2012": 43,
+    "Whites2012": -15,
+    "Blacks2012": -18,
+    "Clarity2012": 0,
+    "Texture": 0,
+    "Dehaze": 0,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 38,
+    "GrainSize": 40,
+    "GrainRoughness": 53,
+    "ColorGradeBlending": 50,
+    "ColorGradeBalance": 50,
+    "HueAdjustmentRed": 5,
+    "SaturationAdjustmentRed": -15,
+    "HueAdjustmentOrange": 1,
+    "SaturationAdjustmentOrange": -10,
+    "LuminanceAdjustmentOrange": 24,
+    "HueAdjustmentYellow": -15,
+    "SaturationAdjustmentYellow": -23,
+    "HueAdjustmentGreen": -21,
+    "SaturationAdjustmentGreen": -33,
+    "HueAdjustmentAqua": 5,
+    "SaturationAdjustmentAqua": -18,
+    "HueAdjustmentBlue": -10,
+    "SaturationAdjustmentBlue": -10,
+    "LuminanceAdjustmentBlue": -15,
+    "SaturationAdjustmentPurple": -15,
+    "SaturationAdjustmentMagenta": -15,
+    "ColorGradeShadowHue": 240,
+    "ColorGradeShadowSat": 10,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 50,
+    "ColorGradeHighlightSat": 7,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "notes": "Organic grain most visible in the shadows (dossier), so more colour grain than Portra 400; highlights stay detailed without harsh clipping, so a slight warm bloom; faint halation as a fast, thick emulsion (not in the dossier). Grain size 55: coarse grain on the editor's size scale.",
+  "overlay": {
+    "grain": 45,
+    "halation": 7,
+    "halationRadius": 32,
+    "halationThreshold": 85,
+    "halationColor": 25,
+    "bloom": 5,
+    "bloomRadius": 45,
+    "bloomWarmth": 25,
+    "grainColor": 35,
+    "grainSize": 55
+  },
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": 0.2,
+      "contrast": -15,
+      "highlights": -58,
+      "shadows": 43,
+      "whites": -15,
+      "blacks": -18
+    },
+    "color": {
+      "vibrance": 0,
+      "saturation": 0
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 5,
+        "s": -15,
+        "l": 0
+      },
+      "orange": {
+        "h": 1,
+        "s": -10,
+        "l": 24
+      },
+      "yellow": {
+        "h": -15,
+        "s": -23,
+        "l": 0
+      },
+      "green": {
+        "h": -21,
+        "s": -33,
+        "l": 0
+      },
+      "aqua": {
+        "h": 5,
+        "s": -18,
+        "l": 0
+      },
+      "blue": {
+        "h": -10,
+        "s": -10,
+        "l": -15
+      },
+      "purple": {
+        "h": 0,
+        "s": -15,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": -15,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 264.1,
+        "c": 10,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 94.2,
+        "c": 7,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 50,
+      "blending": 50
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 45,
+      "grainSize": 55,
+      "grainRoughness": 53,
+      "grainColor": 35,
+      "halation": 7,
+      "halationRadius": 32,
+      "halationThreshold": 85,
+      "halationColor": 25,
+      "bloom": 5,
+      "bloomRadius": 45,
+      "bloomWarmth": 25,
+      "sharpen": 10
+    }
+  }
+}

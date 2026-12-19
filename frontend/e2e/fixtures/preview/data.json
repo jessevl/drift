@@ -1,0 +1,7 @@
+{
+  "name": "json-fixture",
+  "items": [1, 2, 3],
+  "nested": {
+    "ok": true
+  }
+}

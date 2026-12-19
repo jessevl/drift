@@ -1,0 +1,406 @@
+{
+  "id": "fuji-astia-100f",
+  "order": 17,
+  "name": "Fuji Astia 100F",
+  "group": "slide",
+  "note": "Soft-contrast slide film, kind to skin.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Slide/Fuji Astia 100F.xmp",
+    "name": "Fuji Astia 100F"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Vivid",
+    "Contrast2012": -17.5,
+    "Highlights2012": -35,
+    "Shadows2012": 16.3,
+    "Whites2012": -12.5,
+    "Blacks2012": -7.5,
+    "Saturation": -5,
+    "Clarity2012": 0,
+    "Texture": 0,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 10,
+    "GrainSize": 25,
+    "GrainRoughness": 50,
+    "ColorGradeBlending": 75,
+    "ColorGradeBalance": 0,
+    "LuminanceAdjustmentOrange": 15,
+    "SaturationAdjustmentYellow": -5,
+    "SaturationAdjustmentGreen": -7.5,
+    "SaturationAdjustmentBlue": -7.5,
+    "ColorGradeShadowHue": 0,
+    "ColorGradeShadowSat": 0,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 0,
+    "ColorGradeHighlightSat": 0,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        0
+      ],
+      [
+        42,
+        28
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        213,
+        230
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        0
+      ],
+      [
+        42,
+        28
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        213,
+        230
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        0
+      ],
+      [
+        42,
+        28
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        213,
+        230
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        0
+      ],
+      [
+        42,
+        28
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        213,
+        230
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "notes": "Soft contrast with a pronounced shoulder, but 'soft' is tonal: still 135 lp/mm and the finest-grained slide film (dossier). No glow; the tone sliders carry the softness. Grain size 15: fine grain on the editor's size scale.",
+  "overlay": {
+    "grainColor": 12,
+    "grainSize": 15
+  },
+  "settings": {
+    "profile": "vivid",
+    "light": {
+      "exposure": 0,
+      "contrast": -17.5,
+      "highlights": -35,
+      "shadows": 16.3,
+      "whites": -12.5,
+      "blacks": -7.5
+    },
+    "color": {
+      "vibrance": 0,
+      "saturation": -5
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0824,
+          0.0501
+        ],
+        [
+          0.1647,
+          0.1098
+        ],
+        [
+          0.3333,
+          0.283
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6686,
+          0.7254
+        ],
+        [
+          0.8353,
+          0.902
+        ],
+        [
+          0.9176,
+          0.9574
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0824,
+          0.0501
+        ],
+        [
+          0.1647,
+          0.1098
+        ],
+        [
+          0.3333,
+          0.283
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6686,
+          0.7254
+        ],
+        [
+          0.8353,
+          0.902
+        ],
+        [
+          0.9176,
+          0.9574
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0824,
+          0.0501
+        ],
+        [
+          0.1647,
+          0.1098
+        ],
+        [
+          0.3333,
+          0.283
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6686,
+          0.7254
+        ],
+        [
+          0.8353,
+          0.902
+        ],
+        [
+          0.9176,
+          0.9574
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0824,
+          0.0501
+        ],
+        [
+          0.1647,
+          0.1098
+        ],
+        [
+          0.3333,
+          0.283
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6686,
+          0.7254
+        ],
+        [
+          0.8353,
+          0.902
+        ],
+        [
+          0.9176,
+          0.9574
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "orange": {
+        "h": 0,
+        "s": 0,
+        "l": 15
+      },
+      "yellow": {
+        "h": 0,
+        "s": -5,
+        "l": 0
+      },
+      "green": {
+        "h": 0,
+        "s": -7.5,
+        "l": 0
+      },
+      "aqua": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "blue": {
+        "h": 0,
+        "s": -7.5,
+        "l": 0
+      },
+      "purple": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 75
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 10,
+      "grainSize": 15,
+      "grainRoughness": 50,
+      "grainColor": 12,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 0,
+      "bloomRadius": 50,
+      "bloomWarmth": 0,
+      "sharpen": 10
+    }
+  }
+}

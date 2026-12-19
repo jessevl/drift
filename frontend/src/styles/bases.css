@@ -1,0 +1,11 @@
+/*
+ * @file bases.css
+ * @description The base grid's careful details: the header row is glass over the rows as they pass under it, its frozen cells too, so the row reads as one pane. Unlayered, so it sits over the Tailwind background the row and its cells carry.
+ * Used by: the base grid's header row (`data-grid-header`).
+ */
+[data-grid-header],
+[data-grid-header] .sticky {
+  background: color-mix(in srgb, var(--paper-2) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}

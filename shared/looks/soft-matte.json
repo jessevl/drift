@@ -1,0 +1,407 @@
+{
+  "id": "soft-matte",
+  "order": 29,
+  "name": "Soft Matte",
+  "group": "creative",
+  "note": "Soft matte blacks with a gentle warm fade.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Creative/Matte Fade.xmp",
+    "name": "Matte Fade"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "Contrast2012": -20,
+    "Highlights2012": -25,
+    "Shadows2012": 15,
+    "Whites2012": -10,
+    "Blacks2012": 0,
+    "Vibrance": -5,
+    "Saturation": -8,
+    "Clarity2012": 0,
+    "Dehaze": -8,
+    "PostCropVignetteAmount": -8,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 20,
+    "GrainSize": 25,
+    "GrainRoughness": 55,
+    "ColorGradeBlending": 75,
+    "ColorGradeBalance": 0,
+    "ColorGradeShadowHue": 40,
+    "ColorGradeShadowSat": 20,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 0,
+    "ColorGradeHighlightSat": 0,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ]
+  },
+  "ignored": [
+    "PostCropVignetteFeather",
+    "PostCropVignetteMidpoint"
+  ],
+  "notes": "EmulsionPresets' Matte Fade: lifted, faded blacks with a warm shadow tint and light grain; its vignette's feather and midpoint have no editor control (the editor's vignette has one shape).",
+  "overlay": {
+    "grainColor": 25
+  },
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": 0,
+      "contrast": -20,
+      "highlights": -25,
+      "shadows": 15,
+      "whites": -10,
+      "blacks": 0
+    },
+    "color": {
+      "vibrance": -5,
+      "saturation": -8
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "orange": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "yellow": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "green": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "aqua": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "blue": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "purple": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 73.3,
+        "c": 20,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 75
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": -8,
+      "vignette": -8,
+      "grain": 20,
+      "grainSize": 25,
+      "grainRoughness": 55,
+      "grainColor": 25,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 0,
+      "bloomRadius": 50,
+      "bloomWarmth": 0,
+      "sharpen": 10
+    }
+  }
+}

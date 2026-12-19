@@ -1,0 +1,201 @@
+/**
+ * @file editorTheme.css
+ * @description Puts the built-in office editors' chrome (toolbars, formula bar, sheet tabs, slide strip, notes, menus and dialogs) on Frameer's tokens, in both themes; the document itself (the Word pages, the grid, the slide) keeps its own paper-white colours, like Word. The Word editor reads CSS variables (--doc-*), so they are set to tokens. The spreadsheet and slide editors read only --bo-toolbar-* and paint the rest with inline styles; those are remapped here by the colour they use (borders are matched loosely because the browser writes `border: none; border-bottom: …` back as `border-color: currentcolor … rgb(…)`) (BetterOffice 0.6.1 is pinned: re-check these colours when it is updated). Tokens switch with the theme, so the editors follow a theme change without a reload.
+ *
+ * Used by: BuiltinOfficeEditor (lazy chunk).
+ */
+
+/* Toolbars of all three editors. */
+[data-testid="builtin-office"] {
+  --bo-toolbar-ink: var(--ink);
+  --bo-toolbar-ink-muted: var(--ink-2);
+  --bo-toolbar-rail: var(--paper-2);
+  --bo-toolbar-surface: var(--paper);
+  --bo-toolbar-hover: var(--hover);
+  --bo-toolbar-selected: var(--active);
+  --bo-toolbar-line: var(--line-2);
+  --bo-toolbar-accent: var(--coral-strong);
+  --bo-toolbar-accent-ink: var(--color-button-primary-text);
+}
+
+/* The Word editor: its variables, on its root (also in dark mode) and on the body for its dialogs and menus, which it
+   portals there. */
+html body,
+html .oox-root,
+html .oox-root.dark,
+html .oox-root.dark .oox-root {
+  --doc-surface: var(--paper);
+  --doc-card: var(--paper-2);
+  --doc-bg: var(--paper-2);
+  --doc-bg-subtle: var(--paper-2);
+  --doc-bg-hover: var(--hover);
+  --doc-bg-input: var(--paper);
+  --doc-primary: var(--coral-strong);
+  --doc-primary-hover: var(--coral);
+  --doc-primary-light: var(--coral-soft);
+  --doc-accent: var(--coral-strong);
+  --doc-accent-bg: var(--coral-soft);
+  --doc-on-primary: var(--color-button-primary-text);
+  --doc-toggle-active-bg: var(--active);
+  --doc-toggle-active-fg: var(--ink);
+  --doc-toolbar-accent: var(--coral-strong);
+  --doc-toolbar-ink: var(--ink);
+  --doc-toolbar-ink-muted: var(--ink-2);
+  --doc-toolbar-rail: var(--paper-2);
+  --doc-toolbar-surface: var(--paper);
+  --doc-toolbar-hover: var(--hover);
+  --doc-toolbar-line: var(--line-2);
+  --doc-text: var(--ink);
+  --doc-text-muted: var(--ink-2);
+  --doc-text-subtle: var(--ink-3);
+  --doc-text-placeholder: var(--ink-3);
+  --doc-border: var(--line-2);
+  --doc-border-light: var(--line);
+  --doc-border-dark: var(--line-2);
+  --doc-border-input: var(--line-2);
+  --doc-link: var(--coral-ink);
+  --doc-focus-ring: var(--coral-line);
+}
+
+/* Spreadsheet and slide editors: inline colours of the chrome, remapped. */
+
+[data-testid="builtin-office"] [style*="background: rgb(255, 255, 255)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(255, 255, 255)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *) {
+  background-color: var(--paper) !important;
+}
+
+[data-testid="builtin-office"] [style*="background: rgb(250, 250, 250)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(250, 250, 250)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background: rgb(248, 249, 250)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(248, 249, 250)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background: rgb(243, 243, 243)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(243, 243, 243)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background: rgb(238, 241, 245)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(238, 241, 245)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background: rgb(243, 245, 248)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(243, 245, 248)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background: rgb(248, 250, 252)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(248, 250, 252)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *) {
+  background-color: var(--paper-2) !important;
+}
+
+[data-testid="builtin-office"] [style*="background: rgb(224, 224, 224)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(224, 224, 224)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background: rgb(226, 232, 240)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(226, 232, 240)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *) {
+  background-color: var(--paper-3) !important;
+}
+
+[data-testid="builtin-office"] [style^="color: rgb(32, 33, 36)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(32, 33, 36)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(31, 31, 31)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(31, 31, 31)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(23, 32, 51)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(23, 32, 51)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(51, 65, 85)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(51, 65, 85)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(60, 64, 67)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(60, 64, 67)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(57, 68, 90)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(57, 68, 90)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(17, 24, 39)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(17, 24, 39)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(32, 32, 32)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(32, 32, 32)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *) {
+  color: var(--ink) !important;
+}
+
+[data-testid="builtin-office"] [style^="color: rgb(95, 99, 104)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(95, 99, 104)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(68, 71, 70)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(68, 71, 70)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(100, 112, 135)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(100, 112, 135)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(100, 116, 139)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(100, 116, 139)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(107, 117, 135)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(107, 117, 135)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(71, 85, 105)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(71, 85, 105)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(112, 117, 122)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(112, 117, 122)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(112, 112, 112)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(112, 112, 112)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(64, 64, 64)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(64, 64, 64)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *) {
+  color: var(--ink-2) !important;
+}
+
+[data-testid="builtin-office"] [style*="border"][style*="rgb(224, 224, 224)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="border"][style*="rgb(218, 220, 224)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="border"][style*="rgb(226, 232, 240)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="border"][style*="rgb(203, 213, 225)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="border"][style*="rgb(216, 222, 233)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="border"][style*="rgb(219, 227, 238)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="border"][style*="rgb(238, 242, 247)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="border"][style*="rgb(208, 208, 208)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="border"][style*="rgb(199, 202, 207)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *) {
+  border-color: var(--line-2) !important;
+}
+
+/* Accents (the active sheet tab, the current slide, primary buttons) are coral, as everywhere in Drift. */
+[data-testid="builtin-office"] [style*="border"][style*="rgb(33, 115, 70)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="border"][style*="rgb(37, 99, 235)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="border"][style*="rgb(67, 56, 202)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="border"][style*="rgb(50, 94, 230)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="border"][style*="rgb(26, 115, 232)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *) {
+  border-color: var(--coral) !important;
+}
+
+[data-testid="builtin-office"] [style*="background: rgb(33, 115, 70)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(33, 115, 70)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background: rgb(37, 99, 235)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(37, 99, 235)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background: rgb(67, 56, 202)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(67, 56, 202)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background: rgb(50, 94, 230)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(50, 94, 230)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background: rgb(26, 115, 232)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(26, 115, 232)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background: rgb(31, 31, 31)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="background-color: rgb(31, 31, 31)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *) {
+  background-color: var(--coral-strong) !important;
+  color: var(--color-button-primary-text) !important;
+}
+
+[data-testid="builtin-office"] [style^="color: rgb(33, 115, 70)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(33, 115, 70)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(37, 99, 235)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(37, 99, 235)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(67, 56, 202)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(67, 56, 202)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(50, 94, 230)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(50, 94, 230)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style^="color: rgb(26, 115, 232)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *),
+[data-testid="builtin-office"] [style*="; color: rgb(26, 115, 232)"]:not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *) {
+  color: var(--coral-ink) !important;
+}
+
+/* The cell selection on the grid is Drift's selection colour. */
+[data-testid="builtin-office"] [data-testid="xlsx-selection"],
+[data-testid="builtin-office"] [data-testid="xlsx-active-cell"] {
+  border-color: var(--coral) !important;
+}
+[data-testid="builtin-office"] [data-testid="xlsx-selection"],
+[data-testid="builtin-office"] [data-testid="xlsx-selection-fill"] {
+  background-color: var(--coral-soft) !important;
+}
+
+/* Form fields in the chrome (name box, formula bar, notes, dialogs) take the app's input look. */
+[data-testid="builtin-office"] :is(input, textarea, select):not(canvas, [data-testid="xlsx-scroll"], [data-testid="xlsx-scroll"] *, [data-testid="xlsx-cell-editor"], [data-testid="pptx-slide-canvas"], [data-testid="pptx-slide-canvas"] *, [data-testid="pptx-slide-mirror"], [data-testid="pptx-slide-mirror"] *) {
+  background-color: var(--paper) !important;
+  color: var(--ink) !important;
+  border-color: var(--line-2) !important;
+}
+
+/* The Word editor's link bubble: Drift's link pill (DocxLinkPill) shows the link and its tools instead; the bubble stays
+   in the page, hidden, because the pill reads the link from it. */
+.oox-hyperlink-popup {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

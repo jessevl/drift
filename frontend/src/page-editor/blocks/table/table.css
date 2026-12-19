@@ -1,0 +1,12 @@
+/*
+ * @file table.css
+ * @description What the page editor needs on top of the table's stylesheet (plugins/table/styles.css). The cells are
+ * text of the page's editable, so they stay selectable (a selection across cells hides the browser's highlight and tints the cells
+ * instead: `.yoopta-table-selecting`, `data-cell-selected`).
+ */
+.en-table .yoopta-table,
+.en-table .yoopta-table tbody {
+  user-select: text;
+  -webkit-user-select: text;
+}
+

@@ -1,0 +1,412 @@
+{
+  "id": "kodachrome-64",
+  "order": 18,
+  "name": "Kodachrome 64",
+  "group": "slide",
+  "note": "Rich reds and blues, dense shadows.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Slide/Kodachrome 64.xmp",
+    "name": "Kodachrome 64"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Vivid",
+    "Exposure2012": 0.1,
+    "Contrast2012": 20,
+    "Highlights2012": -13.8,
+    "Shadows2012": 22.5,
+    "Whites2012": -10,
+    "Blacks2012": -25,
+    "Vibrance": -5,
+    "Saturation": -5,
+    "Clarity2012": 0,
+    "Texture": 0,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 8,
+    "GrainSize": 15,
+    "GrainRoughness": 50,
+    "ColorGradeBlending": 75,
+    "ColorGradeBalance": 0,
+    "HueAdjustmentRed": 10,
+    "SaturationAdjustmentRed": 20,
+    "LuminanceAdjustmentRed": -10,
+    "HueAdjustmentYellow": -5,
+    "HueAdjustmentGreen": -15,
+    "SaturationAdjustmentAqua": 15,
+    "HueAdjustmentBlue": -10,
+    "SaturationAdjustmentBlue": 17.5,
+    "LuminanceAdjustmentBlue": -15,
+    "ColorGradeShadowHue": 220,
+    "ColorGradeShadowSat": 11.3,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 50,
+    "ColorGradeHighlightSat": 7.5,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        0
+      ],
+      [
+        42,
+        28
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        213,
+        230
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        0
+      ],
+      [
+        42,
+        28
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        213,
+        230
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        0
+      ],
+      [
+        42,
+        28
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        213,
+        230
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        0
+      ],
+      [
+        42,
+        28
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        213,
+        230
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "notes": "Rem-jet anti-halation backing and thin layers give 'less light scatter, higher acutance' (dossier): no halation or bloom; extremely fine but organic grain.",
+  "overlay": {
+    "grainColor": 18
+  },
+  "settings": {
+    "profile": "vivid",
+    "light": {
+      "exposure": 0.1,
+      "contrast": 20,
+      "highlights": -13.8,
+      "shadows": 22.5,
+      "whites": -10,
+      "blacks": -25
+    },
+    "color": {
+      "vibrance": -5,
+      "saturation": -5
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0824,
+          0.0501
+        ],
+        [
+          0.1647,
+          0.1098
+        ],
+        [
+          0.3333,
+          0.283
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6686,
+          0.7254
+        ],
+        [
+          0.8353,
+          0.902
+        ],
+        [
+          0.9176,
+          0.9574
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0824,
+          0.0501
+        ],
+        [
+          0.1647,
+          0.1098
+        ],
+        [
+          0.3333,
+          0.283
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6686,
+          0.7254
+        ],
+        [
+          0.8353,
+          0.902
+        ],
+        [
+          0.9176,
+          0.9574
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0824,
+          0.0501
+        ],
+        [
+          0.1647,
+          0.1098
+        ],
+        [
+          0.3333,
+          0.283
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6686,
+          0.7254
+        ],
+        [
+          0.8353,
+          0.902
+        ],
+        [
+          0.9176,
+          0.9574
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0824,
+          0.0501
+        ],
+        [
+          0.1647,
+          0.1098
+        ],
+        [
+          0.3333,
+          0.283
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6686,
+          0.7254
+        ],
+        [
+          0.8353,
+          0.902
+        ],
+        [
+          0.9176,
+          0.9574
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 10,
+        "s": 20,
+        "l": -10
+      },
+      "orange": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "yellow": {
+        "h": -5,
+        "s": 0,
+        "l": 0
+      },
+      "green": {
+        "h": -15,
+        "s": 0,
+        "l": 0
+      },
+      "aqua": {
+        "h": 0,
+        "s": 15,
+        "l": 0
+      },
+      "blue": {
+        "h": -10,
+        "s": 17.5,
+        "l": -15
+      },
+      "purple": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 262.6,
+        "c": 11.3,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 94.2,
+        "c": 7.5,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 75
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 8,
+      "grainSize": 15,
+      "grainRoughness": 50,
+      "grainColor": 18,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 0,
+      "bloomRadius": 50,
+      "bloomWarmth": 0,
+      "sharpen": 10
+    }
+  }
+}

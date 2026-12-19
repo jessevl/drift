@@ -1,0 +1,35 @@
+# Drift for Yard (docs/api/suite.md in the Yard repository). Yard copies this file at release, fills the
+# variables below and deploys it; do not edit the values by hand. For a plain Docker install use docker-compose.yml.
+#
+# The image tag is the release this file shipped with; the release bump commit keeps it equal to VERSION.
+services:
+  drift:
+    image: ghcr.io/jessevl/drift:0.9.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:8090"
+    environment:
+      DRIFT_PUBLIC_URL: ${DRIFT_PUBLIC_URL}
+      DRIFT_SETUP_TOKEN: ${DRIFT_SETUP_TOKEN}
+      DRIFT_TRUSTED_PROXY_HEADERS: ${DRIFT_TRUSTED_PROXY_HEADERS}
+      # Both set by Yard make Drift managed by it; empty, Drift keeps its own accounts.
+      DRIFT_YARD_URL: ${DRIFT_YARD_URL}
+      DRIFT_SUITE_SECRET: ${DRIFT_SUITE_SECRET}
+    volumes:
+      - ./data:/app/pb_data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    labels:
+      yard.name: Drift
+      yard.web-port: "8090"
+      yard.health-url: /api/health
+      yard.backup.mode: stop
+      yard.files: /app/pb_data/storage
+      # The list of file names next to the stored files (docs/guides/BACKUPS.md): Yard reads it from a backup to restore by name.
+      yard.backup.index: /app/pb_data/storage/index
+      # The routes that take chosen files of a backup straight back in (docs/api/suite-restore.md): with this Yard offers "Back into Drift".
+      yard.backup.restore: /api/suite/restore

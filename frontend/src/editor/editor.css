@@ -1,0 +1,43 @@
+/**
+ * @file editor.css
+ * @description What a page's body needs around its editor: the hint of an empty page while the caret is not in it, the colours of Find in page, the marks of a snapshot, and the height of the installed app. The blocks' own looks are in page-editor (page-editor.css, blocks/, ui/) and plugins/table/styles.css.
+ * Used by: PageBody, SnapshotView.
+ */
+
+/* A new page (one empty paragraph) shows its hint line even while the caret is in the title; with the caret in the body the line's own hint (LinePlaceholder) shows the same text. */
+[data-empty-page='true']:not(:focus-within) [data-yoopta-block] [data-slate-node='element']::before {
+  content: 'Type / for blocks, @ to link';
+  color: var(--ink-3);
+  pointer-events: none;
+  position: absolute;
+  opacity: 0.7;
+}
+
+/* Find in page (features/pages/PageFind): every match tinted, the current one stronger; the tints are the coral wash tokens, text keeps its colour. */
+::highlight(page-find) {
+  background-color: var(--coral-soft);
+}
+::highlight(page-find-current) {
+  background-color: var(--coral-line);
+}
+
+/* A snapshot shown next to the current page: the blocks that differ get a soft fill (colour in the fill, never a
+   one-sided rule). Coral marks changed blocks, success green blocks that are no longer on the page. */
+.snapshot-view [data-version-mark='changed'] {
+  background: var(--coral-soft);
+  border-radius: var(--radius-tree);
+}
+.snapshot-view [data-version-mark='removed'] {
+  background: var(--color-success-bg);
+  border-radius: var(--radius-tree);
+}
+
+/* The installed app fills the whole screen height, under the phone's bars too. */
+@media screen and (display-mode: standalone) {
+  html,
+  body,
+  #root {
+    min-height: 100lvh;
+    height: 100lvh;
+  }
+}

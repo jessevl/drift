@@ -1,0 +1,65 @@
+/* Loaded by the task snapshots (toHaveScreenshot stylePath): text that changes with the date is removed, not masked, so
+   its width (weekday names differ) cannot move the rest of the layout from one day to the next. */
+[data-testid="group-date"],
+[data-testid="due-badge"],
+[data-testid="page-version-time"] {
+  display: none !important;
+}
+
+/* The week strip names the weekdays and marks today's position, and the overdue card says which weekday a task was due:
+   both move every day, as do the agenda's "now" line, its date heading and date line and the times in a task's activity. They keep their space (visibility, not display) so the cards beside them stay put. */
+[data-testid="week-strip"],
+[data-testid="overdue-was"],
+[data-testid="agenda-now"],
+[data-testid="agenda-date"],
+[data-testid="agenda-subline"],
+[data-testid="task-activity"] {
+  visibility: hidden !important;
+}
+
+/* The storage figure grows with every page snapshot the suite's edits leave behind (page history): the text keeps its space but is not drawn.
+   The figure is the meter's own text line (StorageMeter), not a span inside it. */
+[data-testid='storage-meter'] {
+  visibility: hidden !important;
+}
+
+/* The status line says how much space the items use, which grows with what earlier specs saved; the snapshots mask it, and a
+   fixed width keeps the mask the same size whatever the figure says. */
+[data-stage-status] > [role='status'] {
+  flex: none !important;
+  flex-wrap: nowrap !important;
+  width: 240px !important;
+  overflow: hidden !important;
+}
+
+/* An avatar's hue is a hash of the person's id, and a fresh e2e database gives the demo user a new id every run: the snapshots draw avatars in one neutral fill so the pick cannot move pixels. */
+[data-avatar] {
+  background: var(--paper-3) !important;
+  color: var(--ink-2) !important;
+}
+
+/* The Modified cell's width follows its text ("just now" or "Mila · 12 min ago"), which moves the mask drawn over it from one run to the next: it gets a fixed width. */
+[role="gridcell"] > span[data-testid="item-time"] {
+  display: inline-block !important;
+  width: 7.5rem !important;
+  max-width: 100% !important;
+  vertical-align: bottom;
+}
+
+/* The same for the time inside a line of text (the Whiteboards landing's recent boards: "Whiteboards · just now"). */
+p > span[data-testid="item-time"] {
+  display: inline-block !important;
+  width: 5.5rem !important;
+  vertical-align: bottom;
+}
+
+/* A folder's size and the storage figures grow with whatever the earlier specs edited (page versions, uploads): a run of only the snapshots must draw the same pixels as a full run, so they keep their space but are not drawn. */
+[data-testid="item-size"],
+[aria-label="Storage by kind"] .tabular-nums {
+  visibility: hidden !important;
+}
+
+/* The clay pictures follow the hour and move (see pictures-hidden.css). */
+[data-clay] {
+  visibility: hidden !important;
+}

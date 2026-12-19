@@ -1,0 +1,56 @@
+/**
+ * @file blocks.css
+ * @description The looks of the page's richer blocks, on Frameer tokens: the callout's themes (the colour is the fill), the code block's panel and its
+ * corner tools, and the toggle's chevron (44 px to hit on touch screens).
+ * Used by: BlockEditor.
+ */
+
+/* ---- Callout (blocks/callout) ---- */
+/* The callout box: 12 px and 14 px in, 8 px under it; the text starts 18 px in.
+   The theme menu floats 6 px from the top right corner: the first line ends short of it and the lines under it run the whole width. */
+.en-page .en-callout { position: relative; margin: 0 0 0.5rem; border-radius: var(--radius-glyph); background: var(--color-accent-muted); padding: 0.75rem 0.875rem 0.75rem 1.125rem; }
+.en-page .en-callout[data-theme="info"] { background: var(--color-info-bg); }
+.en-page .en-callout[data-theme="success"] { background: var(--color-success-bg); }
+.en-page .en-callout[data-theme="warning"] { background: var(--color-warning-bg); }
+.en-page .en-callout[data-theme="error"] { background: var(--color-danger-bg); }
+.en-page .en-callout-theme { float: right; margin: -0.375rem -0.5rem 0 0.5rem; font-style: normal; line-height: 1.4; white-space: normal; }
+
+/* ---- Code (blocks/code) ---- */
+.en-page .en-code { position: relative; margin: 0.5rem 0; border-radius: 12px; background: var(--paper-3); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+.en-page .en-code-text { margin: 0; border: 0; background: none; padding: 14px 16px; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.en-page .en-code-tools { position: absolute; top: 6px; right: 6px; z-index: 1; display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity 120ms ease; font-family: var(--font-sans, inherit); line-height: 1.4; white-space: normal; }
+.en-page .en-code:hover .en-code-tools,
+.en-page .en-code:focus-within .en-code-tools,
+.en-page .en-code-tools:focus-within { opacity: 1; }
+.en-page .en-code-language { box-sizing: border-box; width: 96px; min-height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); font-family: var(--font-mono); font-size: 12px; text-align: right; outline: none; }
+.en-page span.en-code-language { display: inline-flex; align-items: center; justify-content: flex-end; width: auto; }
+.en-page .en-code-language:hover,
+.en-page .en-code-language:focus { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2); }
+.en-page .en-code-copy { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); font-size: 12px; cursor: pointer; }
+.en-page .en-code-copy:hover,
+.en-page .en-code-copy:focus-visible { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); outline: none; }
+@media (hover: none) {
+  .en-page .en-code-tools { opacity: 1; }
+}
+@media (pointer: coarse) {
+  .en-page .en-code-language,
+  .en-page .en-code-copy { min-height: 44px; }
+}
+
+/* ---- Toggle (blocks/toggle) ---- */
+.en-page .en-toggle { display: flex; align-items: flex-start; gap: 2px; }
+.en-page .en-toggle-chevron { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-top: 1px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.en-page .en-toggle-chevron:hover,
+.en-page .en-toggle-chevron:focus-visible { background: var(--hover); color: var(--ink); outline: none; }
+.en-page .en-toggle-text { flex: 1; min-width: 0; }
+@media (pointer: coarse) {
+  .en-page .en-toggle-chevron { width: 44px; height: 44px; margin-top: -8px; }
+}
+
+/* ---- Cards of the void blocks (image placeholder, links, embeds, bookmarks): the shared views' `yoopta-plugin-card` class ---- */
+.en-page .yoopta-plugin-card { border-width: 1px; border-style: solid; border-radius: 0.75rem; background-color: var(--color-surface-base); border-color: var(--color-border-default); }
+.en-page .yoopta-plugin-card.yoopta-plugin-card--dashed { background-color: color-mix(in srgb, var(--color-surface-secondary) 55%, transparent); border-style: dashed; border-color: var(--color-border-secondary); }
+.en-page .yoopta-plugin-card:hover { background-color: var(--color-surface-secondary); border-color: var(--color-border-default); }
+
+/* ---- Void blocks take no part in the page's text layout ---- */
+.en-page [data-void-view] { white-space: normal; line-height: 1.5; }

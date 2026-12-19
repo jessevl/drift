@@ -1,0 +1,5 @@
+/* Loaded by every snapshot (playwright.config.ts, and the specs' own stylePath files repeat it): the clay pictures
+   (`[data-clay]` canvases) follow the hour and move, so they keep their space but are not drawn. */
+[data-clay] {
+  visibility: hidden !important;
+}

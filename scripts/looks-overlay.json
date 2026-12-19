@@ -1,0 +1,156 @@
+{
+  "$about": "Film character that EmulsionPresets' Lightroom presets cannot carry, merged by scripts/looks-import.mjs (make looks-import) into shared/looks/*.json. Each look's notes give the reason, from the EmulsionPresets research dossiers (research/<stock>/characteristics.md and datasheet.md, commit 0cdb71c) or from well-known traits of the stock where the dossier says nothing. Halation only where the film lacks an anti-halation layer or its dossier documents a red glow; bloom only where the stock is known for soft, glowing highlights; grain colour (dye-cloud grain) for colour film, more for fast and consumer stocks, none for black and white.",
+  "kodak-portra-160": {
+    "notes": "Finest-grained Kodak colour negative (RMS ~4) with an extremely gradual highlight roll-off and a midtone glow at +1 stop (dossier), but DIR couplers keep edge contrast: a faint warm bloom, a trace of halation, little colour grain. Grain size 15: fine grain on the editor's size scale.",
+    "effects": { "halation": 4, "halationRadius": 25, "halationThreshold": 90, "halationColor": 25, "bloom": 6, "bloomRadius": 45, "bloomWarmth": 10, "grainColor": 18, "grainSize": 15 }
+  },
+  "kodak-portra-400": {
+    "notes": "Long, gradual shoulder: highlights 'bloom rather than clip' (dossier), so a faint warm bloom; fine grain (RMS ~8) with modest colour grain; the standard C-41 anti-halation layer allows only a trace of halation. Grain size 35: medium grain on the editor's size scale.",
+    "effects": { "halation": 6, "halationRadius": 30, "halationThreshold": 88, "halationColor": 25, "bloom": 8, "bloomRadius": 45, "bloomWarmth": 30, "grainColor": 25, "grainSize": 35 }
+  },
+  "kodak-portra-800": {
+    "notes": "Organic grain most visible in the shadows (dossier), so more colour grain than Portra 400; highlights stay detailed without harsh clipping, so a slight warm bloom; faint halation as a fast, thick emulsion (not in the dossier). Grain size 55: coarse grain on the editor's size scale.",
+    "effects": { "grain": 45, "halation": 7, "halationRadius": 32, "halationThreshold": 85, "halationColor": 25, "bloom": 5, "bloomRadius": 45, "bloomWarmth": 25, "grainColor": 35, "grainSize": 55 }
+  },
+  "kodak-gold-200": {
+    "notes": "The dossier's recipes note 'mild halation in the red channel only. Don't overdo it.', and a gentle highlight roll-off; visible, organic consumer grain carries clear colour grain. Grain size 40: medium grain on the editor's size scale.",
+    "effects": { "grain": 40, "halation": 10, "halationRadius": 30, "halationThreshold": 85, "halationColor": 25, "grainColor": 35, "grainSize": 40 }
+  },
+  "kodak-ektar-100": {
+    "notes": "The sharpest colour negative (154 lp/mm, DIR edge enhancement, 'zero visible grain' in the dossier) and explicitly not soft: no halation or bloom, little colour grain. Grain size 5: fine grain on the editor's size scale.",
+    "effects": { "grainColor": 15, "grainSize": 5 }
+  },
+  "kodak-ultramax-400": {
+    "notes": "Strong lights 'blow out with a warm fringe' and the grain is coarse, irregular consumer grain, most visible in the shadows (dossier): faint orange halation and one of the highest colour-grain shares. Retired: it renders within mean ΔE2000 2.7 of Kodak Ektar 100 on the fixtures, effects and grain included, and no tone region differs by 4 or more (3.4), so the picker offers Kodak Ektar 100 instead.",
+    "retired": "kodak-ektar-100",
+    "effects": { "halation": 9, "halationRadius": 30, "halationThreshold": 85, "halationColor": 50, "grainColor": 42 }
+  },
+  "kodak-colorplus-200": {
+    "notes": "Gold 200's budget sibling with 'similar grain structure but slightly softer' rendering (dossier): the same faint red halation by inference, a very faint warm bloom and coarse colour grain. Grain size 40: medium grain on the editor's size scale.",
+    "effects": { "halation": 8, "halationRadius": 30, "halationThreshold": 85, "halationColor": 30, "bloom": 5, "bloomRadius": 40, "bloomWarmth": 30, "grainColor": 40, "grainSize": 40 }
+  },
+  "fuji-superia-x-tra-400": {
+    "notes": "An anti-halation layer and a cool, not red, fringe on strong lights (dossier), so no halation; gritty consumer grain whose fourth layer changes dye-cloud formation: strong colour grain. Retired: it renders within mean ΔE2000 2.1 of Fujicolor C200 on the fixtures, effects and grain included, and no tone region differs by 4 or more (3.2), so the picker offers Fujicolor C200 instead.",
+    "retired": "fujicolor-c200",
+    "effects": { "grainColor": 40 }
+  },
+  "fujifilm-pro-400h": {
+    "notes": "Pastel highlight roll-off and a cool 'pastel bloom' when overexposed (dossier): a faint cool bloom and a trace of halation; fine, even grain (RMS 4) keeps colour grain low. Retired: it renders within mean ΔE2000 1.4 of Kodak Portra 400 on the fixtures, effects and grain included, and no tone region differs by 4 or more (2.1), so the picker offers Kodak Portra 400 instead.",
+    "retired": "kodak-portra-400",
+    "effects": { "halation": 4, "halationRadius": 28, "halationThreshold": 90, "halationColor": 30, "bloom": 7, "bloomRadius": 45, "bloomWarmth": -20, "grainColor": 18 }
+  },
+  "fujicolor-c200": {
+    "notes": "Highlights blow out with a slight cyan fringe (dossier), so red halation would be wrong; slightly irregular consumer grain visible in skies and midtones: moderate colour grain. Grain size 38: medium grain on the editor's size scale.",
+    "effects": { "grainColor": 35, "grainSize": 38 }
+  },
+  "cinestill-50d": {
+    "notes": "Kodak Vision3 50D with the remjet removed: a red-orange glow around bright points, 'present, warm' where 800T's is strong red (dossier); a daylight stock exposed for daylight meets fewer lights brighter than its white, so half of 800T's halo, towards orange, from clipped light only. Grain nearly invisible.",
+    "effects": { "halation": 35, "halationRadius": 45, "halationThreshold": 80, "halationColor": 60, "grainColor": 20 }
+  },
+  "cinestill-800t": {
+    "notes": "The defining trait: remjet removed, so a red to red-orange halation around street lights, neon and specular highlights, strongest at the light's edge and spreading a few times its size (dossier); only lights brighter than the film's white (threshold 75), so lit windows and white walls get none, and its warning that overdone halation looks like a cheap filter keeps it at 60. Base fog adds a slight glow; organic grain at 800. Grain size 55: coarse grain on the editor's size scale.",
+    "effects": { "grain": 50, "halation": 60, "halationRadius": 50, "halationThreshold": 75, "halationColor": 40, "bloom": 10, "bloomRadius": 50, "bloomWarmth": 10, "grainColor": 40, "grainSize": 55 }
+  },
+  "fujifilm-classic-chrome": {
+    "notes": "A digital film simulation: no optical artefacts, so no glow; Fujifilm's grain effect is nearly monochrome, so little colour grain.",
+    "effects": { "grainColor": 10 }
+  },
+  "fujifilm-classic-negative": {
+    "notes": "Overexposed areas 'don't gracefully bloom, they hit a harder ceiling' (dossier): no glow. It imitates Superia, but Fujifilm's grain is luminance-based: moderate colour grain.",
+    "effects": { "grainColor": 22 }
+  },
+  "fuji-velvia-50": {
+    "notes": "Highest resolving power of any slide film with edge enhancement (MTF over 100% at 10 lp/mm) and inky blacks (dossier): no glow, and its invisible grain gets little colour. Grain size 10: fine grain on the editor's size scale.",
+    "effects": { "grainColor": 15, "grainSize": 10 }
+  },
+  "fuji-provia-100f": {
+    "notes": "A neutral, sharp reference slide (135 lp/mm, grain RMS 8 'essentially invisible', dossier): no glow, little colour grain. Retired: it renders within mean ΔE2000 1.6 of Kodak Ektachrome E100 on the fixtures, effects and grain included, and no tone region differs by 4 or more (2.1), so the picker offers Kodak Ektachrome E100 instead.",
+    "retired": "kodak-ektachrome-e100",
+    "effects": { "grainColor": 12 }
+  },
+  "fuji-astia-100f": {
+    "notes": "Soft contrast with a pronounced shoulder, but 'soft' is tonal: still 135 lp/mm and the finest-grained slide film (dossier). No glow; the tone sliders carry the softness. Grain size 15: fine grain on the editor's size scale.",
+    "effects": { "grainColor": 12, "grainSize": 15 }
+  },
+  "kodachrome-64": {
+    "notes": "Rem-jet anti-halation backing and thin layers give 'less light scatter, higher acutance' (dossier): no halation or bloom; extremely fine but organic grain.",
+    "effects": { "grainColor": 18 }
+  },
+  "kodak-ektachrome-e100": {
+    "notes": "Rem-jet backing in 35mm and crisp, 'digital' high acutance (dossier): no glow, little colour grain. Grain size 15: fine grain on the editor's size scale.",
+    "effects": { "grainColor": 12, "grainSize": 15 }
+  },
+  "kodak-tri-x-400": {
+    "notes": "Grey-dye anti-halation base and a sharp, biting edge (dossier): no glow. Its coarse, clumped salt-and-pepper grain (RMS 17) is the preset's own grain. Grain size 45: medium grain on the editor's size scale.",
+    "effects": { "grainSize": 45 }
+  },
+  "ilford-hp5-plus": {
+    "notes": "'HP5 bloom is moderate: less than older films, more than T-grain films' and slightly softer high frequencies than Tri-X (dossier): a small neutral bloom. Black and white has no colour grain. Retired: it renders within mean ΔE2000 1.2 of Fujifilm Acros on the fixtures, effects and grain included, and no tone region differs by 4 or more (1.5), so the picker offers Fujifilm Acros instead.",
+    "retired": "fujifilm-acros",
+    "effects": { "bloom": 6, "bloomRadius": 45, "bloomWarmth": 0 }
+  },
+  "kodak-t-max-100": {
+    "notes": "T-grain: exceptionally fine grain and excellent edge definition (dossier): no glow. Retired: it renders within mean ΔE2000 0.6 of Kodak Tri-X 400 on the fixtures, effects and grain included, and no tone region differs by 4 or more (0.7), so the picker offers Kodak Tri-X 400 instead, and Fujifilm Acros for its fine grain.",
+    "retired": "kodak-tri-x-400"
+  },
+  "ilford-delta-3200": {
+    "notes": "The one stock whose dossier documents low micro-contrast ('trades sharpness for texture') and highlights that melt into the midtones, a neon sign 'readable and glowing': the strongest bloom of the black-and-white films. Grain size 70: coarse grain on the editor's size scale.",
+    "effects": { "bloom": 15, "bloomRadius": 50, "bloomWarmth": 0, "grainSize": 70 }
+  },
+  "fujifilm-acros": {
+    "notes": "Fine grain that is 'not clumpy or sandy' (RMS ~7), deep blacks and a crisp signature (dossier): no glow, and smoother grain than the preset's default roughness. Grain size 15: fine grain on the editor's size scale.",
+    "effects": { "grainRoughness": 35, "grainSize": 15 }
+  },
+  "ilford-pan-f-plus-50": {
+    "notes": "Fine grain (RMS ~7–8) and deep blacks with highlights that block easily (dossier): no glow; the preset's tones carry it. Retired: it renders within mean ΔE2000 0.9 of Fujifilm Acros on the fixtures, effects and grain included, and no tone region differs by 4 or more (1.9), so the picker offers Fujifilm Acros instead.",
+    "retired": "fujifilm-acros"
+  },
+  "ilford-fp4-plus-125": {
+    "notes": "A conventional, sharp cubic-grain mid-speed film (RMS ~10, 'smooth, even distribution', dossier): no glow, grain a touch coarser than Acros and Pan F. Retired: it renders within mean ΔE2000 0.8 of Fujifilm Acros on the fixtures, effects and grain included, and no tone region differs by 4 or more (2.1), so the picker offers Fujifilm Acros instead.",
+    "retired": "fujifilm-acros"
+  },
+  "california": {
+    "notes": "Adapted from EmulsionPresets' Byron Bay Surf: warm coastal light (5700 K), lifted shadows, aqua and blue a little stronger without teal-orange; orange saturation left as it is, which keeps skin from turning orange in shade on the fixtures. A soft warm bloom for hazy sunlight and a little colour grain.",
+    "adapt": { "SaturationAdjustmentOrange": 0 },
+    "effects": { "bloom": 12, "bloomRadius": 60, "bloomWarmth": 40, "grainColor": 20 }
+  },
+  "golden-hour": {
+    "notes": "EmulsionPresets' Golden Hour Endless: warm highlights and shadows, glowing oranges. A warm bloom and a trace of orange halation for a low sun in the frame.",
+    "effects": { "halation": 8, "halationRadius": 45, "halationThreshold": 80, "halationColor": 70, "bloom": 15, "bloomRadius": 55, "bloomWarmth": 60, "grainColor": 20 }
+  },
+  "soft-matte": {
+    "notes": "EmulsionPresets' Matte Fade: lifted, faded blacks with a warm shadow tint and light grain; its vignette's feather and midpoint have no editor control (the editor's vignette has one shape).",
+    "effects": { "grainColor": 25 }
+  },
+  "nordic": {
+    "notes": "Adapted from EmulsionPresets' Nordic Minimal: muted colour and clean bright whites, its light cooled less (5200 K instead of 4900 K) because the preset's full shift with its desaturation turns skin grey-violet on the fixtures. No glow: crisp, quiet air.",
+    "adapt": { "Temperature": 5200 }
+  },
+  "riviera": {
+    "notes": "Adapted from EmulsionPresets' Italian Riviera: Mediterranean warmth, richer reds, yellows and blues, a little grain; the light at 5600 K instead of 6100 K, orange saturation left as it is (not +10) and the highlights' warm grading at 8 (not 12); and its fade curve, which the preset repeats on the red, green and blue curves (so Lightroom applies it twice, raising midtone saturation), kept on the master curve only. Unchanged, the preset makes skin orange on the fixtures. A faint warm bloom for bright stone and sea. Retired: it renders within mean ΔE2000 2.8 of Kodak ColorPlus 200 on the fixtures, effects and grain included, and no tone region differs by 4 or more (2.1), so the picker offers Kodak ColorPlus 200 instead.",
+    "retired": "kodak-colorplus-200",
+    "adapt": { "Temperature": 5600, "SaturationAdjustmentOrange": 0, "ColorGradeHighlightSat": 8, "ToneCurvePV2012Red": null, "ToneCurvePV2012Green": null, "ToneCurvePV2012Blue": null },
+    "effects": { "bloom": 6, "bloomRadius": 50, "bloomWarmth": 30, "grainColor": 20 }
+  },
+  "pastel": {
+    "notes": "EmulsionPresets' Fresh Pastel: bright, airy and low in contrast, greens softened. A faint bloom keeps the highlights soft.",
+    "effects": { "bloom": 10, "bloomRadius": 50, "bloomWarmth": 10 }
+  },
+  "seventies": {
+    "notes": "EmulsionPresets' Earth Tones (Decade): the warm, earthy palette of seventies colour prints, muted greens, a vignette and grain. Consumer film of the time: colour grain, a faint warm halation and bloom.",
+    "effects": { "halation": 10, "halationRadius": 40, "halationThreshold": 80, "halationColor": 60, "bloom": 5, "bloomRadius": 45, "bloomWarmth": 40, "grainColor": 35 }
+  },
+  "bleach-bypass": {
+    "notes": "Adapted from EmulsionPresets' Fujifilm Eterna Bleach Bypass, the milder of its two: silver kept in the print, so high contrast and low saturation; its cool shadow grading at 8 instead of 12, which turns muted deep skin pink on the fixtures. Crisp, no glow; its grain mostly silver, with little colour.",
+    "adapt": { "ColorGradeShadowSat": 8 },
+    "effects": { "grainColor": 15 }
+  },
+  "diffusion": {
+    "notes": "EmulsionPresets' Cinematic Dream Look (a Pro-Mist emulation: low clarity, negative dehaze, lifted shadows); the editor's bloom adds what the preset could only imitate, the filter's soft highlight glow and lower micro-contrast. Its vignette shape and sharpening detail have no editor control.",
+    "effects": { "bloom": 40, "bloomRadius": 55, "bloomWarmth": 10, "grainColor": 20 }
+  },
+  "moody": {
+    "notes": "EmulsionPresets' Deep Moody Shadow: darker, cooler and less saturated, with blue shadows and a vignette. No glow.",
+    "effects": { "grainColor": 20 }
+  }
+}

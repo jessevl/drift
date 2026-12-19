@@ -1,0 +1,17 @@
+{
+  "title": {"type": "HeadingOne", "value": [{"children": [{"text": "Quarterly plan"}]}], "meta": {"order": 0}},
+  "intro": {"type": "Paragraph", "value": [{"children": [{"text": "We "}, {"text": "must", "bold": true}, {"text": " ship the "}, {"text": "roadmap", "italic": true}, {"text": " and "}, {"text": "run()", "code": true}, {"text": " old ideas", "strikethrough": true}]}], "meta": {"order": 1}},
+  "h2": {"type": "HeadingTwo", "value": [{"children": [{"text": "Goals"}]}], "meta": {"order": 2}},
+  "b1": {"type": "BulletedList", "value": [{"children": [{"text": "Grow"}]}], "meta": {"order": 3, "depth": 0}},
+  "b2": {"type": "BulletedList", "value": [{"children": [{"text": "Nested"}]}], "meta": {"order": 4, "depth": 1}},
+  "n1": {"type": "NumberedList", "value": [{"children": [{"text": "First"}]}], "meta": {"order": 5, "depth": 0}},
+  "t1": {"type": "TodoList", "value": [{"props": {"checked": true}, "children": [{"text": "Done thing"}]}], "meta": {"order": 6, "depth": 0}},
+  "t2": {"type": "TodoList", "value": [{"children": [{"text": "Open thing"}]}], "meta": {"order": 7, "depth": 0}},
+  "q": {"type": "Blockquote", "value": [{"children": [{"text": "Make it simple"}]}], "meta": {"order": 8}},
+  "c": {"type": "Code", "value": [{"children": [{"text": "make check"}]}], "meta": {"order": 9}},
+  "d": {"type": "Divider", "value": [{"children": [{"text": ""}]}], "meta": {"order": 10}},
+  "h3": {"type": "HeadingThree", "value": [{"children": [{"text": "Unknown block"}]}], "meta": {"order": 11}},
+  "x": {"type": "Callout", "value": [{"children": [{"text": "Callouts export as text"}]}], "meta": {"order": 12}},
+  "tie-b": {"type": "Paragraph", "value": [{"children": [{"text": "Tie B"}]}], "meta": {"order": 13}},
+  "tie-a": {"type": "Paragraph", "value": [{"children": [{"text": "Tie A"}]}], "meta": {"order": 13}}
+}

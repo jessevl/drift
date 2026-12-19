@@ -1,0 +1,1311 @@
+[
+ {
+  "name": "empty document",
+  "doc": {
+   "version": 1,
+   "show": [],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": []
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Everything"
+ },
+ {
+  "name": "files modified in 14 days in a folder",
+  "doc": {
+   "version": 1,
+   "show": [
+    "file"
+   ],
+   "scope": {
+    "kind": "folder",
+    "folder": "fold1",
+    "subtree": true
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "modified",
+      "op": "in_next",
+      "value": {
+       "n": 14,
+       "unit": "days"
+      }
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {
+   "folders": {
+    "fold1": "House"
+   }
+  },
+  "sentence": "Files · modified in the next 14 days · in House"
+ },
+ {
+  "name": "folder without subfolders",
+  "doc": {
+   "version": 1,
+   "show": [
+    "page"
+   ],
+   "scope": {
+    "kind": "folder",
+    "folder": "fold1",
+    "subtree": false
+   },
+   "root": {
+    "op": "all",
+    "rules": []
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {
+   "folders": {
+    "fold1": "House"
+   }
+  },
+  "sentence": "Pages · directly in House"
+ },
+ {
+  "name": "scope on a deleted folder",
+  "doc": {
+   "version": 1,
+   "show": [
+    "page"
+   ],
+   "scope": {
+    "kind": "folder",
+    "folder": "gone1",
+    "subtree": true
+   },
+   "root": {
+    "op": "all",
+    "rules": []
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Pages · in a missing folder"
+ },
+ {
+  "name": "three kinds",
+  "doc": {
+   "version": 1,
+   "show": [
+    "file",
+    "photo",
+    "folder"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": []
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Files, photos and folders"
+ },
+ {
+  "name": "tags",
+  "doc": {
+   "version": 1,
+   "show": [
+    "file"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "tag",
+      "op": "has_any",
+      "value": [
+       "tax",
+       "2026"
+      ]
+     },
+     {
+      "field": "tag",
+      "op": "has_none",
+      "value": [
+       "draft"
+      ]
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Files · tagged tax or 2026 · not tagged draft"
+ },
+ {
+  "name": "all tags and untagged",
+  "doc": {
+   "version": 1,
+   "show": [],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "tag",
+      "op": "has_all",
+      "value": [
+       "a",
+       "b"
+      ]
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Everything · tagged a and b"
+ },
+ {
+  "name": "untagged",
+  "doc": {
+   "version": 1,
+   "show": [
+    "page"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "tag",
+      "op": "has_no_tags"
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Pages · untagged"
+ },
+ {
+  "name": "names",
+  "doc": {
+   "version": 1,
+   "show": [
+    "file"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "name",
+      "op": "contains",
+      "value": "invoice"
+     },
+     {
+      "field": "name",
+      "op": "starts_with",
+      "value": "IMG"
+     },
+     {
+      "field": "name",
+      "op": "is",
+      "value": "x"
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Files · name contains \"invoice\" · name starts with \"IMG\" · name is \"x\""
+ },
+ {
+  "name": "text and kind",
+  "doc": {
+   "version": 1,
+   "show": [
+    "file"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "text",
+      "op": "contains",
+      "value": "tax return"
+     },
+     {
+      "field": "kind",
+      "op": "is",
+      "value": [
+       "pdf",
+       "image"
+      ]
+     },
+     {
+      "field": "kind",
+      "op": "is_not",
+      "value": [
+       "archive"
+      ]
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Files · text contains \"tax return\" · kind is pdf or image · kind is not archive"
+ },
+ {
+  "name": "people",
+  "doc": {
+   "version": 1,
+   "show": [
+    "page"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "person",
+      "op": "created_by",
+      "value": [
+       "me"
+      ]
+     },
+     {
+      "field": "person",
+      "op": "not_created_by",
+      "value": [
+       "u2"
+      ]
+     },
+     {
+      "field": "person",
+      "op": "modified_by",
+      "value": [
+       "u2"
+      ]
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {
+   "users": {
+    "u2": "Sam"
+   }
+  },
+  "sentence": "Pages · created by you · not created by Sam · changed by Sam"
+ },
+ {
+  "name": "modified operators",
+  "doc": {
+   "version": 1,
+   "show": [
+    "page"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "modified",
+      "op": "is_today"
+     },
+     {
+      "field": "modified",
+      "op": "is_this_week"
+     },
+     {
+      "field": "modified",
+      "op": "is_this_month"
+     },
+     {
+      "field": "modified",
+      "op": "in_last",
+      "value": {
+       "n": 1,
+       "unit": "weeks"
+      }
+     },
+     {
+      "field": "modified",
+      "op": "older_than",
+      "value": {
+       "n": 3,
+       "unit": "months"
+      }
+     },
+     {
+      "field": "modified",
+      "op": "before",
+      "value": {
+       "date": "2026-12-01"
+      }
+     },
+     {
+      "field": "modified",
+      "op": "after",
+      "value": {
+       "date": "2026-01-01"
+      }
+     },
+     {
+      "field": "modified",
+      "op": "on",
+      "value": {
+       "date": "2026-05-05"
+      }
+     },
+     {
+      "field": "modified",
+      "op": "between",
+      "value": {
+       "from": "2026-02-01",
+       "to": "2026-02-28"
+      }
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Pages · modified today · modified this week · modified this month · modified in the last 1 week · modified more than 3 months ago · modified before 2026-12-01 · modified after 2026-01-01 · modified on 2026-05-05 · modified between 2026-02-01 and 2026-02-28"
+ },
+ {
+  "name": "modified created taken",
+  "doc": {
+   "version": 1,
+   "show": [
+    "photo"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "modified",
+      "op": "in_last",
+      "value": {
+       "n": 30,
+       "unit": "days"
+      }
+     },
+     {
+      "field": "created",
+      "op": "older_than",
+      "value": {
+       "n": 6,
+       "unit": "months"
+      }
+     },
+     {
+      "field": "taken",
+      "op": "is_this_month"
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Photos · modified in the last 30 days · created more than 6 months ago · taken this month"
+ },
+ {
+  "name": "opened",
+  "doc": {
+   "version": 1,
+   "show": [
+    "file"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "opened",
+      "op": "within",
+      "value": {
+       "n": 2,
+       "unit": "weeks"
+      }
+     },
+     {
+      "field": "opened",
+      "op": "older_than",
+      "value": {
+       "n": 6,
+       "unit": "months"
+      }
+     },
+     {
+      "field": "opened",
+      "op": "never"
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Files · opened in the last 2 weeks · not opened in 6 months · never opened"
+ },
+ {
+  "name": "starred",
+  "doc": {
+   "version": 1,
+   "show": [
+    "page"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "starred",
+      "op": "is",
+      "value": true
+     },
+     {
+      "field": "starred",
+      "op": "is",
+      "value": false
+     },
+     {
+      "field": "starred",
+      "op": "is_not",
+      "value": true
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Pages · starred · not starred · not starred"
+ },
+ {
+  "name": "location rules",
+  "doc": {
+   "version": 1,
+   "show": [],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "location",
+      "op": "in",
+      "value": {
+       "folder": "fold1",
+       "subtree": true
+      }
+     },
+     {
+      "field": "location",
+      "op": "not_in",
+      "value": {
+       "folder": "fold1",
+       "subtree": true
+      }
+     },
+     {
+      "field": "location",
+      "op": "in",
+      "value": {
+       "folder": "fold1",
+       "subtree": false
+      }
+     },
+     {
+      "field": "location",
+      "op": "not_in",
+      "value": {
+       "folder": "nope",
+       "subtree": false
+      }
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {
+   "folders": {
+    "fold1": "House"
+   }
+  },
+  "sentence": "Everything · in House · not in House · directly in House · not directly in a missing folder"
+ },
+ {
+  "name": "sizes",
+  "doc": {
+   "version": 1,
+   "show": [
+    "file"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "size",
+      "op": "greater_than",
+      "value": 104857600
+     },
+     {
+      "field": "size",
+      "op": "less_than",
+      "value": 1536
+     },
+     {
+      "field": "size",
+      "op": "between",
+      "value": {
+       "min": 1048576,
+       "max": 5242880
+      }
+     },
+     {
+      "field": "size",
+      "op": "greater_than",
+      "value": 0
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Files · bigger than 100 MB · smaller than 1.5 KB · between 1.0 MB and 5.0 MB · bigger than 0 B"
+ },
+ {
+  "name": "any group at the top",
+  "doc": {
+   "version": 1,
+   "show": [
+    "file"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "any",
+    "rules": [
+     {
+      "field": "tag",
+      "op": "has_any",
+      "value": [
+       "tax"
+      ]
+     },
+     {
+      "field": "person",
+      "op": "created_by",
+      "value": [
+       "me"
+      ]
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Files · any of: tagged tax or created by you"
+ },
+ {
+  "name": "nested any group",
+  "doc": {
+   "version": 1,
+   "show": [
+    "page"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "starred",
+      "op": "is",
+      "value": true
+     },
+     {
+      "op": "any",
+      "rules": [
+       {
+        "field": "modified",
+        "op": "is_today"
+       },
+       {
+        "field": "opened",
+        "op": "never"
+       }
+      ]
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Pages · starred · (modified today or never opened)"
+ },
+ {
+  "name": "nested all inside any",
+  "doc": {
+   "version": 1,
+   "show": [],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "any",
+    "rules": [
+     {
+      "op": "all",
+      "rules": [
+       {
+        "field": "starred",
+        "op": "is",
+        "value": true
+       },
+       {
+        "field": "tag",
+        "op": "has_any",
+        "value": [
+         "a"
+        ]
+       }
+      ]
+     },
+     {
+      "field": "name",
+      "op": "contains",
+      "value": "z"
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Everything · any of: (starred and tagged a) or name contains \"z\""
+ },
+ {
+  "name": "singular and plural durations",
+  "doc": {
+   "version": 1,
+   "show": [
+    "file"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "modified",
+      "op": "in_next",
+      "value": {
+       "n": 1,
+       "unit": "days"
+      }
+     },
+     {
+      "field": "modified",
+      "op": "in_next",
+      "value": {
+       "n": 2,
+       "unit": "months"
+      }
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Files · modified in the next 1 day · modified in the next 2 months"
+ },
+ {
+  "name": "empty groups say nothing",
+  "doc": {
+   "version": 1,
+   "show": [
+    "page"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "op": "any",
+      "rules": []
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Pages"
+ },
+ {
+  "name": "photos near a place",
+  "doc": {
+   "version": 1,
+   "show": [
+    "photo"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "place",
+      "op": "near",
+      "value": {
+       "lat": 38.72,
+       "lon": -9.14,
+       "radiusKm": 25,
+       "label": "Lisbon, Portugal"
+      }
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Photos · near Lisbon, Portugal (25 km)"
+ },
+ {
+  "name": "photos with a location",
+  "doc": {
+   "version": 1,
+   "show": [
+    "photo"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "place",
+      "op": "any"
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Photos · with a location"
+ },
+ {
+  "name": "photos that are screenshots",
+  "doc": {
+   "version": 1,
+   "show": [
+    "photo"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "screenshot",
+      "op": "is",
+      "value": true
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Photos · screenshots"
+ },
+ {
+  "name": "photos that are not screenshots",
+  "doc": {
+   "version": 1,
+   "show": [
+    "photo"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "screenshot",
+      "op": "is",
+      "value": false
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Photos · not screenshots"
+ },
+ {
+  "name": "people in photos",
+  "doc": {
+   "version": 1,
+   "show": [
+    "photo"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "person",
+      "op": "in_photo",
+      "value": "Ana"
+     },
+     {
+      "field": "person",
+      "op": "not_in_photo",
+      "value": "Ben"
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "modified",
+    "sortDir": "desc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {},
+  "sentence": "Photos · with Ana · without Ben"
+ },
+ {
+  "name": "records assigned to me due this week in a base",
+  "doc": {
+   "version": 1,
+   "show": [
+    "row"
+   ],
+   "scope": {
+    "kind": "workspace"
+   },
+   "root": {
+    "op": "all",
+    "rules": [
+     {
+      "field": "cell_person",
+      "column": "Assignee",
+      "op": "is",
+      "value": [
+       "me"
+      ]
+     },
+     {
+      "field": "cell_date",
+      "column": "Due",
+      "op": "is_this_week"
+     },
+     {
+      "field": "cell_option",
+      "column": "Status",
+      "op": "is_not",
+      "value": "Done"
+     },
+     {
+      "field": "cell_checkbox",
+      "column": "Approved",
+      "op": "is_unchecked"
+     },
+     {
+      "field": "base",
+      "op": "is",
+      "value": [
+       "base1"
+      ]
+     }
+    ]
+   },
+   "display": {
+    "view": "list",
+    "groupBy": "none",
+    "sortBy": "due",
+    "sortDir": "asc"
+   },
+   "placement": {
+    "sidebar": true,
+    "rail": false,
+    "home": false,
+    "today": false,
+    "badge": "quiet"
+   }
+  },
+  "names": {
+   "folders": {
+    "base1": "Launch"
+   }
+  },
+  "sentence": "Records · Assignee is you · Due this week · Status is not \"Done\" · Approved is not checked · in Launch"
+ }
+]

@@ -1,0 +1,246 @@
+{
+  "id": "ilford-fp4-plus-125",
+  "order": 26,
+  "name": "Ilford FP4 Plus 125",
+  "group": "mono",
+  "note": "Classic fine grain, creamy midtones.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Black-White/Ilford FP4 Plus 125.xmp",
+    "name": "Ilford FP4 Plus 125"
+  },
+  "lightroom": {
+    "Treatment": "Monochrome",
+    "Look": "Adobe Monochrome",
+    "Contrast2012": 20,
+    "Highlights2012": -20,
+    "Shadows2012": 12,
+    "Whites2012": 10,
+    "Blacks2012": -20,
+    "Clarity2012": 0,
+    "Texture": 0,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 20,
+    "GrainSize": 25,
+    "GrainRoughness": 50,
+    "ColorGradeBlending": 50,
+    "ColorGradeBalance": 0,
+    "GrayMixerRed": 15,
+    "GrayMixerOrange": 10,
+    "GrayMixerYellow": 5,
+    "GrayMixerGreen": -5,
+    "GrayMixerAqua": -10,
+    "GrayMixerBlue": -20,
+    "GrayMixerPurple": 0,
+    "GrayMixerMagenta": 0,
+    "ColorGradeShadowHue": 0,
+    "ColorGradeShadowSat": 0,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 0,
+    "ColorGradeHighlightSat": 0,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "notes": "A conventional, sharp cubic-grain mid-speed film (RMS ~10, 'smooth, even distribution', dossier): no glow, grain a touch coarser than Acros and Pan F. Retired: it renders within mean ΔE2000 0.8 of Fujifilm Acros on the fixtures, effects and grain included, and no tone region differs by 4 or more (2.1), so the picker offers Fujifilm Acros instead.",
+  "retired": "fujifilm-acros",
+  "settings": {
+    "profile": "mono",
+    "light": {
+      "exposure": 0,
+      "contrast": 20,
+      "highlights": -20,
+      "shadows": 12,
+      "whites": 10,
+      "blacks": -20
+    },
+    "color": {
+      "vibrance": 0,
+      "saturation": 0
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "orange": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "yellow": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "green": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "aqua": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "blue": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "purple": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 15,
+      "orange": 10,
+      "yellow": 5,
+      "green": -5,
+      "aqua": -10,
+      "blue": -20,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 50
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 20,
+      "grainSize": 25,
+      "grainRoughness": 50,
+      "grainColor": 0,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 0,
+      "bloomRadius": 50,
+      "bloomWarmth": 0,
+      "sharpen": 10
+    }
+  }
+}

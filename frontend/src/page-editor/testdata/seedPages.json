@@ -1,0 +1,1229 @@
+[
+ {
+  "source": "demo",
+  "name": "Everything is a file.dpage",
+  "doc": {
+   "b2": {
+    "id": "b2",
+    "meta": {
+     "order": 1,
+     "depth": 0
+    },
+    "type": "BulletedList",
+    "value": [
+     {
+      "children": [
+       {
+        "bold": true,
+        "text": "Move and copy "
+       },
+       {
+        "text": "them like any file."
+       }
+      ],
+      "id": "b2-text",
+      "type": "bulleted-list"
+     }
+    ]
+   },
+   "b3": {
+    "meta": {
+     "depth": 0,
+     "order": 2
+    },
+    "type": "BulletedList",
+    "value": [
+     {
+      "children": [
+       {
+        "bold": true,
+        "text": "Download "
+       },
+       {
+        "text": "them to get a single file. Upload it again and it becomes the same page, task list or whiteboard."
+       }
+      ],
+      "id": "b3-text",
+      "type": "bulleted-list"
+     }
+    ],
+    "id": "b3"
+   },
+   "b4": {
+    "meta": {
+     "depth": 0,
+     "order": 3
+    },
+    "type": "BulletedList",
+    "value": [
+     {
+      "children": [
+       {
+        "bold": true,
+        "text": "Pictures and PDFs "
+       },
+       {
+        "text": "you paste into a page are stored once, however many pages use them."
+       }
+      ],
+      "id": "b4-text",
+      "type": "bulleted-list"
+     }
+    ],
+    "id": "b4"
+   },
+   "b1": {
+    "id": "b1",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "text": "A page ends in "
+       },
+       {
+        "code": true,
+        "text": ".dpage"
+       },
+       {
+        "text": ", a task list in "
+       },
+       {
+        "code": true,
+        "text": ".dtasks"
+       },
+       {
+        "text": " and a whiteboard in "
+       },
+       {
+        "code": true,
+        "text": ".dboard"
+       },
+       {
+        "text": ". Drift hides the ending by default, but it is always there."
+       }
+      ],
+      "id": "b1-text"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "source": "demo",
+  "name": "Getting started.dpage",
+  "doc": {
+   "b2": {
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Everything is a file: how pages, tasks and whiteboards fit with the rest of your files."
+       }
+      ],
+      "id": "b2-text",
+      "type": "bulleted-list"
+     }
+    ],
+    "id": "b2",
+    "meta": {
+     "depth": 0,
+     "order": 1
+    },
+    "type": "BulletedList"
+   },
+   "b3": {
+    "id": "b3",
+    "meta": {
+     "depth": 0,
+     "order": 2
+    },
+    "type": "BulletedList",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Organize with folders: moving, copying and finding things."
+       }
+      ],
+      "id": "b3-text",
+      "type": "bulleted-list"
+     }
+    ]
+   },
+   "b4": {
+    "id": "b4",
+    "meta": {
+     "depth": 0,
+     "order": 3
+    },
+    "type": "BulletedList",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Keyboard shortcuts: work without the mouse."
+       }
+      ],
+      "id": "b4-text",
+      "type": "bulleted-list"
+     }
+    ]
+   },
+   "b1": {
+    "id": "b1",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "This page has subpages, so Drift shows it as a "
+       },
+       {
+        "bold": true,
+        "text": "page folder"
+       },
+       {
+        "text": ": the page itself and the pages below it are one place."
+       }
+      ],
+      "id": "b1-text",
+      "type": "paragraph"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "source": "demo",
+  "name": "Keyboard shortcuts.dpage",
+  "doc": {
+   "b1": {
+    "id": "b1",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Press "
+       },
+       {
+        "code": true,
+        "text": "/"
+       },
+       {
+        "text": " in a page to insert a block."
+       }
+      ],
+      "id": "b1-text",
+      "type": "paragraph"
+     }
+    ]
+   },
+   "b2": {
+    "id": "b2",
+    "meta": {
+     "depth": 0,
+     "order": 1
+    },
+    "type": "BulletedList",
+    "value": [
+     {
+      "children": [
+       {
+        "code": true,
+        "text": "/"
+       },
+       {
+        "text": "  insert a block while writing"
+       }
+      ],
+      "id": "b2-text",
+      "type": "bulleted-list"
+     }
+    ]
+   },
+   "b3": {
+    "meta": {
+     "order": 2,
+     "depth": 0
+    },
+    "type": "BulletedList",
+    "value": [
+     {
+      "children": [
+       {
+        "code": true,
+        "text": "Cmd/Ctrl + B"
+       },
+       {
+        "text": " and "
+       },
+       {
+        "text": "Cmd/Ctrl + I",
+        "code": true
+       },
+       {
+        "text": "  bold and italic"
+       }
+      ],
+      "id": "b3-text",
+      "type": "bulleted-list"
+     }
+    ],
+    "id": "b3"
+   }
+  }
+ },
+ {
+  "source": "demo",
+  "name": "Organize with folders.dpage",
+  "doc": {
+   "b2": {
+    "id": "b2",
+    "meta": {
+     "order": 1,
+     "depth": 0
+    },
+    "type": "BulletedList",
+    "value": [
+     {
+      "type": "bulleted-list",
+      "children": [
+       {
+        "text": "Drag an item onto a folder to move it."
+       }
+      ],
+      "id": "b2-text"
+     }
+    ]
+   },
+   "b3": {
+    "id": "b3",
+    "meta": {
+     "depth": 0,
+     "order": 2
+    },
+    "type": "BulletedList",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Deleted items wait in the trash for 30 days and come back to where they were."
+       }
+      ],
+      "id": "b3-text",
+      "type": "bulleted-list"
+     }
+    ]
+   },
+   "b4": {
+    "type": "BulletedList",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Search finds names anywhere in a word, and the text inside your pages and tasks."
+       }
+      ],
+      "id": "b4-text",
+      "type": "bulleted-list"
+     }
+    ],
+    "id": "b4",
+    "meta": {
+     "depth": 0,
+     "order": 3
+    }
+   },
+   "b1": {
+    "id": "b1",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "id": "b1-text",
+      "type": "paragraph",
+      "children": [
+       {
+        "text": "Folders can hold anything, and names only have to be unique inside one folder."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "source": "demo",
+  "name": "Welcome to Drift.dpage",
+  "doc": {
+   "b1": {
+    "id": "b1",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Drift is a workspace where "
+       },
+       {
+        "bold": true,
+        "text": "everything is a file"
+       },
+       {
+        "text": ". Pages, task lists and whiteboards live next to your photos, PDFs and folders, and you can move, copy, rename and download all of them the same way."
+       }
+      ],
+      "id": "b1-text",
+      "type": "paragraph"
+     }
+    ]
+   },
+   "b2": {
+    "id": "b2",
+    "meta": {
+     "depth": 0,
+     "order": 1
+    },
+    "type": "HeadingTwo",
+    "value": [
+     {
+      "type": "heading-two",
+      "children": [
+       {
+        "text": "Try this first"
+       }
+      ],
+      "id": "b2-text"
+     }
+    ]
+   },
+   "b4": {
+    "id": "b4",
+    "meta": {
+     "order": 3,
+     "depth": 0
+    },
+    "type": "BulletedList",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Check off a task in "
+       },
+       {
+        "bold": true,
+        "text": "Getting started.dtasks"
+       },
+       {
+        "text": "."
+       }
+      ],
+      "id": "b4-text",
+      "type": "bulleted-list"
+     }
+    ]
+   },
+   "b5": {
+    "id": "b5",
+    "meta": {
+     "depth": 0,
+     "order": 4
+    },
+    "type": "BulletedList",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Draw on "
+       },
+       {
+        "bold": true,
+        "text": "First board"
+       },
+       {
+        "text": " in the Whiteboards folder."
+       }
+      ],
+      "id": "b5-text",
+      "type": "bulleted-list"
+     }
+    ]
+   },
+   "b6": {
+    "meta": {
+     "depth": 0,
+     "order": 5
+    },
+    "type": "BulletedList",
+    "value": [
+     {
+      "type": "bulleted-list",
+      "children": [
+       {
+        "text": "Drop any file on the window to upload it."
+       }
+      ],
+      "id": "b6-text"
+     }
+    ],
+    "id": "b6"
+   },
+   "b7": {
+    "type": "HeadingTwo",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Your data stays yours"
+       }
+      ],
+      "id": "b7-text",
+      "type": "heading-two"
+     }
+    ],
+    "id": "b7",
+    "meta": {
+     "depth": 0,
+     "order": 6
+    }
+   },
+   "b9": {
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Delete this page whenever you like. It will not come back."
+       }
+      ],
+      "id": "b9-text",
+      "type": "blockquote"
+     }
+    ],
+    "id": "b9",
+    "meta": {
+     "depth": 0,
+     "order": 8
+    },
+    "type": "Blockquote"
+   },
+   "b3": {
+    "type": "BulletedList",
+    "value": [
+     {
+      "type": "bulleted-list",
+      "children": [
+       {
+        "text": "Open "
+       },
+       {
+        "bold": true,
+        "text": "Getting started"
+       },
+       {
+        "text": " in the Pages folder for a short tour."
+       }
+      ],
+      "id": "b3-text"
+     }
+    ],
+    "id": "b3",
+    "meta": {
+     "depth": 0,
+     "order": 2
+    }
+   },
+   "b8": {
+    "id": "b8",
+    "meta": {
+     "order": 7,
+     "depth": 0
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "text": "Drift runs on your own server and keeps working offline. Download a page and you get one file that opens again in Drift with nothing lost."
+       }
+      ],
+      "id": "b8-text"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "source": "import",
+  "name": "2026-01-05.dpage",
+  "doc": {
+   "b01": {
+    "id": "b01",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Journal entry one."
+       }
+      ],
+      "id": "e-b01",
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "source": "import",
+  "name": "2026-01-06.dpage",
+  "doc": {
+   "b01": {
+    "value": [
+     {
+      "id": "e-b01",
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph",
+      "children": [
+       {
+        "text": "Journal entry two."
+       }
+      ]
+     }
+    ],
+    "id": "b01",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "Paragraph"
+   }
+  }
+ },
+ {
+  "source": "import",
+  "name": "A-B tests.dpage",
+  "doc": {
+   "b01": {
+    "id": "b01",
+    "meta": {
+     "order": 0,
+     "depth": 0
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Variants."
+       }
+      ],
+      "id": "e-b01",
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "source": "import",
+  "name": "Broken content.dpage",
+  "doc": {}
+ },
+ {
+  "source": "import",
+  "name": "Getting started.dpage",
+  "doc": {
+   "b05": {
+    "type": "InternalLink",
+    "value": [
+     {
+      "id": "e-b05",
+      "props": {
+       "title": "Recipes",
+       "linkedId": "recipes00000001",
+       "nodeType": "void"
+      },
+      "type": "internal-link",
+      "children": [
+       {
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "id": "b05",
+    "meta": {
+     "depth": 0,
+     "order": 4
+    }
+   },
+   "b06": {
+    "meta": {
+     "depth": 0,
+     "order": 5
+    },
+    "type": "InternalLink",
+    "value": [
+     {
+      "children": [
+       {
+        "text": ""
+       }
+      ],
+      "id": "e-b06",
+      "props": {
+       "linkedId": "reno00000000001",
+       "nodeType": "void",
+       "title": "Strip wallpaper"
+      },
+      "type": "internal-link"
+     }
+    ],
+    "id": "b06"
+   },
+   "b01": {
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "HeadingOne",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Getting started"
+       }
+      ],
+      "id": "e-b01",
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "heading-one"
+     }
+    ],
+    "id": "b01"
+   },
+   "b02": {
+    "id": "b02",
+    "meta": {
+     "depth": 0,
+     "order": 1
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Read the install guide first."
+       }
+      ],
+      "id": "e-b02",
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph"
+     }
+    ]
+   },
+   "b03": {
+    "type": "Image",
+    "value": [
+     {
+      "type": "image",
+      "children": [
+       {
+        "text": ""
+       }
+      ],
+      "id": "e-b03",
+      "props": {
+       "sizes": {
+        "height": 6,
+        "width": 8
+       },
+       "src": "asset:609eb2e9b7a1d8060c0fd8a9a0b46753d5c4192db2a17da9329c1632b5b428fc",
+       "alt": "diagram",
+       "fit": "contain",
+       "name": "diagram.png",
+       "nodeType": "void",
+       "size": 78,
+       "width": 8,
+       "height": 6
+      }
+     }
+    ],
+    "id": "b03",
+    "meta": {
+     "depth": 0,
+     "order": 2
+    }
+   },
+   "b04": {
+    "id": "b04",
+    "meta": {
+     "depth": 0,
+     "order": 3
+    },
+    "type": "Image",
+    "value": [
+     {
+      "children": [
+       {
+        "text": ""
+       }
+      ],
+      "id": "e-b04",
+      "props": {
+       "sizes": {
+        "height": 6,
+        "width": 8
+       },
+       "src": "asset:609eb2e9b7a1d8060c0fd8a9a0b46753d5c4192db2a17da9329c1632b5b428fc",
+       "width": 8,
+       "alt": "same file, absolute url",
+       "height": 6,
+       "name": "diagram.png",
+       "nodeType": "void",
+       "size": 78
+      },
+      "type": "image"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "source": "import",
+  "name": "Install.dpage",
+  "doc": {
+   "b05": {
+    "id": "b05",
+    "meta": {
+     "depth": 0,
+     "order": 4
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph",
+      "children": [
+       {
+        "text": ""
+       }
+      ],
+      "id": "e-b05"
+     }
+    ]
+   },
+   "b01": {
+    "type": "Paragraph",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Install steps."
+       }
+      ],
+      "id": "e-b01",
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph"
+     }
+    ],
+    "id": "b01",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    }
+   },
+   "b02": {
+    "id": "b02",
+    "meta": {
+     "depth": 0,
+     "order": 1
+    },
+    "type": "Pdf",
+    "value": [
+     {
+      "children": [
+       {
+        "text": ""
+       }
+      ],
+      "id": "e-b02",
+      "props": {
+       "inlineHeight": 500,
+       "name": "spec.pdf",
+       "nodeType": "void",
+       "size": 193,
+       "src": "asset:794abaa4f6f06fc519895c22944a0ab43ad02b4fb32bdefa1952ce81613cb47b",
+       "viewMode": "inline"
+      },
+      "type": "pdf"
+     }
+    ]
+   },
+   "b04": {
+    "type": "Paragraph",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Hello from a recording."
+       }
+      ],
+      "id": "e-b04",
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph"
+     }
+    ],
+    "id": "b04",
+    "meta": {
+     "depth": 0,
+     "order": 3
+    }
+   }
+  }
+ },
+ {
+  "source": "import",
+  "name": "Meeting notes (2).dpage",
+  "doc": {
+   "b01": {
+    "id": "b01",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Second meeting."
+       }
+      ],
+      "id": "e-b01",
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "source": "import",
+  "name": "Meeting notes.dpage",
+  "doc": {
+   "b01": {
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph",
+      "children": [
+       {
+        "text": "First meeting."
+       }
+      ],
+      "id": "e-b01"
+     }
+    ],
+    "id": "b01"
+   }
+  }
+ },
+ {
+  "source": "import",
+  "name": "Orphaned page.dpage",
+  "doc": {
+   "b01": {
+    "id": "b01",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Its parent was deleted."
+       }
+      ],
+      "id": "e-b01",
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "source": "import",
+  "name": "Recipes.dpage",
+  "doc": {
+   "b01": {
+    "id": "b01",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "Paragraph",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Soup."
+       }
+      ],
+      "id": "e-b01",
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph"
+     }
+    ]
+   },
+   "b02": {
+    "id": "b02",
+    "meta": {
+     "depth": 0,
+     "order": 1
+    },
+    "type": "Image",
+    "value": [
+     {
+      "children": [
+       {
+        "text": ""
+       }
+      ],
+      "id": "e-b02",
+      "props": {
+       "height": 4,
+       "name": "soup.png",
+       "nodeType": "void",
+       "size": 122,
+       "sizes": {
+        "height": 4,
+        "width": 4
+       },
+       "src": "asset:e79de1bdc2da92b4d0e50182de72a8f7f651cf326d4042206c9521ff44ff4064",
+       "width": 4,
+       "alt": "soup"
+      },
+      "type": "image"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "source": "import",
+  "name": "Renovation notes.dpage",
+  "doc": {
+   "b01": {
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Everything for the flat renovation."
+       }
+      ],
+      "id": "e-b01",
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph"
+     }
+    ],
+    "id": "b01",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "Paragraph"
+   }
+  }
+ },
+ {
+  "source": "import",
+  "name": "Whiteboard ideas.dpage",
+  "doc": {
+   "b01": {
+    "type": "Paragraph",
+    "value": [
+     {
+      "children": [
+       {
+        "text": "Sketch below."
+       }
+      ],
+      "id": "e-b01",
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph"
+     }
+    ],
+    "id": "b01",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    }
+   },
+   "b02": {
+    "id": "b02",
+    "meta": {
+     "order": 1,
+     "depth": 0
+    },
+    "type": "ItemEmbed",
+    "value": [
+     {
+      "props": {
+       "display": "card",
+       "itemId": "cirbgg71inkl0i4",
+       "nodeType": "void"
+      },
+      "type": "item-embed",
+      "children": [
+       {
+        "text": ""
+       }
+      ],
+      "id": "e-b02"
+     }
+    ]
+   },
+   "b03": {
+    "id": "b03",
+    "meta": {
+     "depth": 0,
+     "order": 2
+    },
+    "type": "InternalLink",
+    "value": [
+     {
+      "id": "e-b03",
+      "props": {
+       "linkedId": "wiki00000000002",
+       "nodeType": "void",
+       "title": "Getting started"
+      },
+      "type": "internal-link",
+      "children": [
+       {
+        "text": ""
+       }
+      ]
+     }
+    ]
+   },
+   "b04": {
+    "id": "b04",
+    "meta": {
+     "depth": 0,
+     "order": 3
+    },
+    "type": "InternalLink",
+    "value": [
+     {
+      "props": {
+       "linkedId": "gone00000000002",
+       "nodeType": "void",
+       "title": "Deleted page"
+      },
+      "type": "internal-link",
+      "children": [
+       {
+        "text": ""
+       }
+      ],
+      "id": "e-b04"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "source": "import",
+  "name": "Wiki.dpage",
+  "doc": {
+   "b01": {
+    "value": [
+     {
+      "children": [
+       {
+        "text": "The team wiki."
+       }
+      ],
+      "id": "e-b01",
+      "props": {
+       "nodeType": "block"
+      },
+      "type": "paragraph"
+     }
+    ],
+    "id": "b01",
+    "meta": {
+     "depth": 0,
+     "order": 0
+    },
+    "type": "Paragraph"
+   }
+  }
+ }
+]

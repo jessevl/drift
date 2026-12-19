@@ -1,0 +1,408 @@
+{
+  "id": "nordic",
+  "order": 30,
+  "name": "Nordic",
+  "group": "creative",
+  "note": "Cool, quiet and muted, with clean whites.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Geographic/Nordic Minimal.xmp",
+    "name": "Nordic Minimal"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "WhiteBalance": "Custom",
+    "Temperature": 5200,
+    "Tint": 0,
+    "Exposure2012": 0.4,
+    "Contrast2012": -15,
+    "Highlights2012": -30,
+    "Shadows2012": 30,
+    "Whites2012": 25,
+    "Blacks2012": 10,
+    "Vibrance": -10,
+    "Saturation": -15,
+    "Clarity2012": 0,
+    "Texture": 0,
+    "Dehaze": 0,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "ColorGradeBlending": 60,
+    "SaturationAdjustmentRed": -10,
+    "SaturationAdjustmentOrange": -15,
+    "LuminanceAdjustmentOrange": 10,
+    "SaturationAdjustmentYellow": -15,
+    "HueAdjustmentGreen": 10,
+    "SaturationAdjustmentGreen": -30,
+    "SaturationAdjustmentBlue": -15,
+    "ColorGradeShadowHue": 200,
+    "ColorGradeShadowSat": 5,
+    "ColorGradeHighlightHue": 200,
+    "ColorGradeHighlightSat": 3,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ]
+  },
+  "adapted": {
+    "Temperature": [
+      4900,
+      5200
+    ]
+  },
+  "notes": "Adapted from EmulsionPresets' Nordic Minimal: muted colour and clean bright whites, its light cooled less (5200 K instead of 4900 K) because the preset's full shift with its desaturation turns skin grey-violet on the fixtures. No glow: crisp, quiet air.",
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": 0.4,
+      "contrast": -15,
+      "highlights": -30,
+      "shadows": 30,
+      "whites": 25,
+      "blacks": 10
+    },
+    "color": {
+      "vibrance": -10,
+      "saturation": -15
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0.0748
+        ],
+        [
+          0.1255,
+          0.1262
+        ],
+        [
+          0.251,
+          0.2057
+        ],
+        [
+          0.3765,
+          0.3311
+        ],
+        [
+          0.502,
+          0.4787
+        ],
+        [
+          0.6275,
+          0.618
+        ],
+        [
+          0.7529,
+          0.7329
+        ],
+        [
+          0.8765,
+          0.8149
+        ],
+        [
+          1,
+          0.8788
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0.0761
+        ],
+        [
+          0.1255,
+          0.1285
+        ],
+        [
+          0.251,
+          0.2095
+        ],
+        [
+          0.3765,
+          0.3372
+        ],
+        [
+          0.502,
+          0.4875
+        ],
+        [
+          0.6275,
+          0.6294
+        ],
+        [
+          0.7529,
+          0.7464
+        ],
+        [
+          0.8765,
+          0.8298
+        ],
+        [
+          1,
+          0.895
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 0,
+        "s": -10,
+        "l": 0
+      },
+      "orange": {
+        "h": 0,
+        "s": -15,
+        "l": 10
+      },
+      "yellow": {
+        "h": 0,
+        "s": -15,
+        "l": 0
+      },
+      "green": {
+        "h": 10,
+        "s": -30,
+        "l": 0
+      },
+      "aqua": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "blue": {
+        "h": 0,
+        "s": -15,
+        "l": 0
+      },
+      "purple": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 242,
+        "c": 5,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 242,
+        "c": 3,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 60
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 0,
+      "grainSize": 25,
+      "grainRoughness": 50,
+      "grainColor": 0,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 0,
+      "bloomRadius": 50,
+      "bloomWarmth": 0,
+      "sharpen": 10
+    }
+  }
+}

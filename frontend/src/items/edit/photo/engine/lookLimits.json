@@ -1,0 +1,272 @@
+{
+  "kodak-portra-160": {
+    "skinDeltaE": 9.3,
+    "skinHue": 2.4,
+    "clipped": 0.0068,
+    "chromaMin": -0.22,
+    "chromaMax": -0.1,
+    "bandRotation": 3.1,
+    "maxChroma": 99,
+    "vivid": false
+  },
+  "kodak-portra-400": {
+    "skinDeltaE": 8.6,
+    "skinHue": 3.8,
+    "clipped": 0.0214,
+    "chromaMin": -0.19,
+    "chromaMax": 0.1,
+    "bandRotation": 7.8,
+    "maxChroma": 114.8,
+    "vivid": false
+  },
+  "kodak-portra-800": {
+    "skinDeltaE": 5.9,
+    "skinHue": 4.8,
+    "clipped": 0.001,
+    "chromaMin": -0.32,
+    "chromaMax": -0.04,
+    "bandRotation": 7.6,
+    "maxChroma": 107.2,
+    "vivid": false
+  },
+  "kodak-gold-200": {
+    "skinDeltaE": 4.7,
+    "skinHue": 3.5,
+    "clipped": 0.0029,
+    "chromaMin": -0.16,
+    "chromaMax": 0.15,
+    "bandRotation": 9.3,
+    "maxChroma": 101.7,
+    "vivid": false
+  },
+  "kodak-ektar-100": {
+    "skinDeltaE": 4.3,
+    "skinHue": 2.9,
+    "clipped": 0.1242,
+    "chromaMin": 0.12,
+    "chromaMax": 0.38,
+    "bandRotation": 7.8,
+    "maxChroma": 133.1,
+    "vivid": true
+  },
+  "kodak-colorplus-200": {
+    "skinDeltaE": 4.5,
+    "skinHue": 2.6,
+    "clipped": 0.0029,
+    "chromaMin": 0.01,
+    "chromaMax": 0.28,
+    "bandRotation": 4,
+    "maxChroma": 126.4,
+    "vivid": false
+  },
+  "fujicolor-c200": {
+    "skinDeltaE": 2.5,
+    "skinHue": 1.9,
+    "clipped": 0.0371,
+    "chromaMin": -0.02,
+    "chromaMax": 0.12,
+    "bandRotation": 3.6,
+    "maxChroma": 126.9,
+    "vivid": false
+  },
+  "cinestill-50d": {
+    "skinDeltaE": 7,
+    "skinHue": 3.5,
+    "clipped": 0.0777,
+    "chromaMin": -0.3,
+    "chromaMax": -0.18,
+    "bandRotation": 6.1,
+    "maxChroma": 95.4,
+    "vivid": false
+  },
+  "cinestill-800t": {
+    "skinDeltaE": 15.2,
+    "skinHue": 16.5,
+    "clipped": 0.0036,
+    "chromaMin": -0.22,
+    "chromaMax": 0.53,
+    "bandRotation": 37.5,
+    "maxChroma": 117.4,
+    "vivid": true
+  },
+  "fujifilm-classic-chrome": {
+    "skinDeltaE": 6.4,
+    "skinHue": 3.6,
+    "clipped": 0.0029,
+    "chromaMin": -0.36,
+    "chromaMax": -0.16,
+    "bandRotation": 6.5,
+    "maxChroma": 74.6,
+    "vivid": false
+  },
+  "fujifilm-classic-negative": {
+    "skinDeltaE": 3.2,
+    "skinHue": 7.6,
+    "clipped": 0.0029,
+    "chromaMin": -0.33,
+    "chromaMax": -0.06,
+    "bandRotation": 8.2,
+    "maxChroma": 122.1,
+    "vivid": false
+  },
+  "fuji-velvia-50": {
+    "skinDeltaE": 14.4,
+    "skinHue": 26.8,
+    "clipped": 0.1379,
+    "chromaMin": 0.17,
+    "chromaMax": 1.17,
+    "bandRotation": 21.1,
+    "maxChroma": 130.3,
+    "vivid": true
+  },
+  "fuji-astia-100f": {
+    "skinDeltaE": 10.8,
+    "skinHue": 10.1,
+    "clipped": 0.1032,
+    "chromaMin": 0.12,
+    "chromaMax": 0.75,
+    "bandRotation": 20.6,
+    "maxChroma": 134.2,
+    "vivid": true
+  },
+  "kodachrome-64": {
+    "skinDeltaE": 13.3,
+    "skinHue": 19.7,
+    "clipped": 0.3008,
+    "chromaMin": 0.05,
+    "chromaMax": 0.89,
+    "bandRotation": 45.5,
+    "maxChroma": 134.3,
+    "vivid": true
+  },
+  "kodak-ektachrome-e100": {
+    "skinDeltaE": 13,
+    "skinHue": 20.6,
+    "clipped": 0.2112,
+    "chromaMin": 0.09,
+    "chromaMax": 0.97,
+    "bandRotation": 37.6,
+    "maxChroma": 129.4,
+    "vivid": true
+  },
+  "kodak-tri-x-400": {
+    "skinDeltaE": 20.2,
+    "skinHue": 104,
+    "clipped": 0.0437,
+    "chromaMin": -1.02,
+    "chromaMax": -0.97,
+    "bandRotation": 0.5,
+    "maxChroma": 0.9,
+    "vivid": false
+  },
+  "ilford-delta-3200": {
+    "skinDeltaE": 20,
+    "skinHue": 104,
+    "clipped": 0.0005,
+    "chromaMin": -1.02,
+    "chromaMax": -0.97,
+    "bandRotation": 0.5,
+    "maxChroma": 1.1,
+    "vivid": false
+  },
+  "fujifilm-acros": {
+    "skinDeltaE": 20,
+    "skinHue": 104,
+    "clipped": 0.0029,
+    "chromaMin": -1.02,
+    "chromaMax": -0.97,
+    "bandRotation": 0.5,
+    "maxChroma": 0.9,
+    "vivid": false
+  },
+  "california": {
+    "skinDeltaE": 14.6,
+    "skinHue": 13.9,
+    "clipped": 0.0005,
+    "chromaMin": -0.25,
+    "chromaMax": 0.41,
+    "bandRotation": 35.1,
+    "maxChroma": 112.4,
+    "vivid": false
+  },
+  "golden-hour": {
+    "skinDeltaE": 6.2,
+    "skinHue": 2.6,
+    "clipped": 0.0005,
+    "chromaMin": -0.16,
+    "chromaMax": 0.26,
+    "bandRotation": 10.7,
+    "maxChroma": 112.3,
+    "vivid": false
+  },
+  "soft-matte": {
+    "skinDeltaE": 4.1,
+    "skinHue": 9,
+    "clipped": 0.0005,
+    "chromaMin": -0.2,
+    "chromaMax": 0.15,
+    "bandRotation": 21.2,
+    "maxChroma": 98.6,
+    "vivid": false
+  },
+  "nordic": {
+    "skinDeltaE": 10.6,
+    "skinHue": 19.4,
+    "clipped": 0.0009,
+    "chromaMin": -0.26,
+    "chromaMax": 0.07,
+    "bandRotation": 23.3,
+    "maxChroma": 100.5,
+    "vivid": false
+  },
+  "pastel": {
+    "skinDeltaE": 14.4,
+    "skinHue": 3.5,
+    "clipped": 0.016,
+    "chromaMin": -0.27,
+    "chromaMax": -0.06,
+    "bandRotation": 9.3,
+    "maxChroma": 101.8,
+    "vivid": false
+  },
+  "seventies": {
+    "skinDeltaE": 5.3,
+    "skinHue": 3.8,
+    "clipped": 0.0029,
+    "chromaMin": -0.26,
+    "chromaMax": -0.03,
+    "bandRotation": 8.9,
+    "maxChroma": 101,
+    "vivid": false
+  },
+  "bleach-bypass": {
+    "skinDeltaE": 17.9,
+    "skinHue": 86.2,
+    "clipped": 0.0006,
+    "chromaMin": -0.64,
+    "chromaMax": -0.27,
+    "bandRotation": 20.3,
+    "maxChroma": 65.7,
+    "vivid": false
+  },
+  "diffusion": {
+    "skinDeltaE": 10,
+    "skinHue": 11.3,
+    "clipped": 0.0005,
+    "chromaMin": -0.35,
+    "chromaMax": 0.12,
+    "bandRotation": 28.1,
+    "maxChroma": 96.3,
+    "vivid": false
+  },
+  "moody": {
+    "skinDeltaE": 14.8,
+    "skinHue": 84,
+    "clipped": 0.0006,
+    "chromaMin": -0.31,
+    "chromaMax": -0.02,
+    "bandRotation": 22.6,
+    "maxChroma": 95.3,
+    "vivid": false
+  }
+}

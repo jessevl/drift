@@ -1,0 +1,411 @@
+{
+  "id": "cinestill-800t",
+  "order": 12,
+  "name": "CineStill 800T",
+  "group": "negative",
+  "note": "Tungsten cinema film: matte blacks, cold shadows.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Creative/Cinestill 800T.xmp",
+    "name": "Cinestill 800T"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "Exposure2012": 0.75,
+    "Contrast2012": 15,
+    "Highlights2012": -70,
+    "Shadows2012": 50,
+    "Whites2012": -30,
+    "Blacks2012": -15,
+    "Clarity2012": -7.5,
+    "Dehaze": -7.5,
+    "PostCropVignetteAmount": -7.5,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 40,
+    "GrainSize": 22.5,
+    "GrainRoughness": 50,
+    "ColorGradeBlending": 75,
+    "ColorGradeBalance": 0,
+    "ColorGradeShadowHue": 210,
+    "ColorGradeShadowSat": 25,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 50,
+    "ColorGradeHighlightSat": 12.5,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ]
+  },
+  "notes": "The defining trait: remjet removed, so a red to red-orange halation around street lights, neon and specular highlights, strongest at the light's edge and spreading a few times its size (dossier); only lights brighter than the film's white (threshold 75), so lit windows and white walls get none, and its warning that overdone halation looks like a cheap filter keeps it at 60. Base fog adds a slight glow; organic grain at 800. Grain size 55: coarse grain on the editor's size scale.",
+  "overlay": {
+    "grain": 50,
+    "halation": 60,
+    "halationRadius": 50,
+    "halationThreshold": 75,
+    "halationColor": 40,
+    "bloom": 10,
+    "bloomRadius": 50,
+    "bloomWarmth": 10,
+    "grainColor": 40,
+    "grainSize": 55
+  },
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": 0.75,
+      "contrast": 15,
+      "highlights": -70,
+      "shadows": 50,
+      "whites": -30,
+      "blacks": -15
+    },
+    "color": {
+      "vibrance": 0,
+      "saturation": 0
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "orange": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "yellow": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "green": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "aqua": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "blue": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "purple": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 256.2,
+        "c": 25,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 94.2,
+        "c": 12.5,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 75
+    },
+    "effects": {
+      "clarity": -7.5,
+      "texture": 0,
+      "dehaze": -7.5,
+      "vignette": -7.5,
+      "grain": 50,
+      "grainSize": 55,
+      "grainRoughness": 50,
+      "grainColor": 40,
+      "halation": 60,
+      "halationRadius": 50,
+      "halationThreshold": 75,
+      "halationColor": 40,
+      "bloom": 10,
+      "bloomRadius": 50,
+      "bloomWarmth": 10,
+      "sharpen": 10
+    }
+  }
+}

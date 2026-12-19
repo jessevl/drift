@@ -1,0 +1,36 @@
+/*
+ * @file whiteboard.css
+ * @description Makes Excalidraw's canvas fit Drift: its own interface (tool island, property panels, footer, menu) is hidden because the Drift toolbar replaces it, and the canvas sits on the stage's paper instead of Excalidraw's own surface color.
+ * Based on planneer@a73f6b2:frontend/src/plugins/yoopta/excalidraw/ExcalidrawFullscreen.tsx (the mobile footer pruning, now done in CSS)
+ *
+ * Only `.drift-board` descendants are touched, so nothing else that uses Excalidraw's classes changes.
+ * Used by: WhiteboardCanvas.
+ */
+/* The paper is the board's own, under Excalidraw, so the dot grid can lie between the two. */
+.drift-board {
+  background: var(--paper);
+}
+
+.drift-board .excalidraw {
+  --color-surface-lowest: var(--paper);
+  background: transparent;
+}
+
+/* The wrapper stays (it hosts the library sidebar); everything else in it that Drift replaces is hidden. */
+.drift-board .excalidraw .layer-ui__wrapper__footer,
+.drift-board .excalidraw .layer-ui__wrapper__top-right,
+.drift-board .excalidraw .main-menu-trigger,
+.drift-board .excalidraw .help-icon,
+.drift-board .excalidraw .welcome-screen-center,
+/* The narrow (mobile) form factor of an embed draws its own bars: the top island, the bottom bar and the side tools. */
+.drift-board .excalidraw .App-top-bar,
+.drift-board .excalidraw .App-bottom-bar,
+.drift-board .excalidraw .mobile-misc-tools-container,
+.drift-board .excalidraw .FixedSideContainer_side_top {
+  display: none !important;
+}
+
+/* A view-only embed shows the drawing, not a text cursor or the hand of the hand tool. */
+.drift-board[data-readonly='true'] .excalidraw canvas {
+  cursor: default;
+}

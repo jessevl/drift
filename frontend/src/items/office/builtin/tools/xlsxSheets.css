@@ -1,0 +1,39 @@
+/*
+ * @file xlsxSheets.css
+ * @description The spreadsheet's sheet tabs as the design draws them: pills on the bar's ground, the open sheet filled and bold. The tab bar is BetterOffice's and styled inline, hence !important.
+ * Used by: XlsxSheetBar.
+ */
+.drift-xlsx [data-testid='xlsx-sheet-tabs'] {
+  gap: 6px !important;
+  align-items: center;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+
+.drift-xlsx [data-testid='xlsx-sheet-tabs'] [role='tab'] {
+  border: 1px solid var(--line-2) !important;
+  border-radius: var(--radius-pill) !important;
+  padding: 3px 12px !important;
+  background: transparent !important;
+  color: var(--ink-2) !important;
+  font-size: 13px;
+  font-weight: 500 !important;
+  white-space: nowrap;
+}
+
+.drift-xlsx [data-testid='xlsx-sheet-tabs'] [role='tab']:hover {
+  background: var(--hover) !important;
+  color: var(--ink) !important;
+}
+
+.drift-xlsx [data-testid='xlsx-sheet-tabs'] [role='tab'][aria-selected='true'] {
+  border-color: transparent !important;
+  background: var(--paper-3) !important;
+  color: var(--ink) !important;
+  font-weight: 650 !important;
+}
+
+.drift-xlsx [data-testid='xlsx-sheet-tabs'] [role='tab']:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}

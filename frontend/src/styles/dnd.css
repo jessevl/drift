@@ -1,0 +1,108 @@
+/*
+ * @file dnd.css
+ * @description The states of the drag layer sources fade to 40% while they are dragged, a drop target shows its hint and, for a tile, grows 4% while the pocket tips open (the pocket rule is in motion.css), the target gulps once when the card sinks in, and the tree draws a line with a dot at the drop depth for a before or after drop. The lifted card and the sinking card are built in items/dnd/dragLayer.ts. Reduced motion keeps every state (ring, hint, line) and drops the movement.
+ * Used by: Drive's list, grid, visual and table modes, the tree rows, the task lists.
+ */
+[data-drag-source='true'] {
+  opacity: 0.4;
+}
+
+/* The hint names the move on the target itself; the pill at the bottom of the window says it in full. */
+[data-dropping='true'][data-drop-hint]::after {
+  content: attr(data-drop-hint);
+  position: absolute;
+  z-index: 2;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--coral-ink);
+  box-shadow: var(--shadow-pill);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 18px;
+  pointer-events: none;
+}
+[data-dropping='true'][data-drop-hint][role='row']::after {
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+[data-dropping='true'][data-drop-hint][role='treeitem']::after {
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+[data-dropping='true'][data-drop-hint][role='gridcell']::after {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Before or after a tree row: a line with a dot, starting at the depth the page would land at. */
+[role='treeitem'] {
+  position: relative;
+}
+[role='treeitem']:is([data-drop-zone='before'], [data-drop-zone='after'])::before {
+  content: '';
+  position: absolute;
+  left: var(--drop-left, 8px);
+  right: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--coral);
+  pointer-events: none;
+}
+[role='treeitem']:is([data-drop-zone='before'], [data-drop-zone='after'])::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--drop-left, 8px) - 4px);
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--coral);
+  background: var(--paper);
+  pointer-events: none;
+}
+[role='treeitem'][data-drop-zone='before']::before { top: -1px; }
+[role='treeitem'][data-drop-zone='before']::after { top: -4px; }
+[role='treeitem'][data-drop-zone='after']::before { bottom: -1px; }
+[role='treeitem'][data-drop-zone='after']::after { bottom: -4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [role='gridcell'][data-item-id] {
+    transition: transform var(--dur-gentle) var(--spring);
+  }
+  [role='gridcell'][data-item-id][data-dropping='true'] {
+    transform: scale(1.04);
+  }
+  [role='gridcell'][data-item-id][data-gulp='true'],
+  [role='treeitem'][data-gulp='true'] {
+    animation: dnd-gulp 0.9s var(--spring);
+  }
+  /* A board column gulps like a tile; a wide region (a day's section, the agenda timeline) is too big to scale and flashes like a row. */
+  [data-testid='board-column'][data-gulp='true'] {
+    animation: dnd-gulp 0.9s var(--spring);
+  }
+  /* Rows are placed with an inline transform, so they flash instead of scaling. */
+  [role='row'][data-gulp='true'],
+  [data-drop-region][data-gulp='true'] {
+    animation: dnd-flash 0.6s var(--ease-out);
+  }
+  [role='treeitem'][data-dropping='true'] > :first-child {
+    animation: dnd-tip 1.2s var(--spring) infinite;
+  }
+}
+
+@keyframes dnd-gulp {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.06); }
+  70% { transform: scale(0.97); }
+}
+@keyframes dnd-flash {
+  from { background-color: var(--coral-soft); }
+}
+@keyframes dnd-tip {
+  0%, 100% { transform: none; }
+  50% { transform: scale(1.04); }
+}

@@ -1,0 +1,220 @@
+name: CI
+
+# Pull requests run this directly; a release (release.yml) calls it first and publishes only when it passes. A push to
+# main runs only the quick check.yml. On a pull request the `changes` job reads the files it touches and each job runs
+# only when its part changed; a release's call or a run by hand skips `changes` and runs every check (the release's
+# call leaves out the Docker build, which the release does itself right after).
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      release:
+        description: Called by release.yml, which builds the image itself
+        type: boolean
+        default: false
+  # Started by hand: also runs the screenshot job.
+  workflow_dispatch:
+
+# A newer push to the same pull request cancels the older run; a release's call and a manual run are never cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# `make check` split into parallel jobs (the Makefile's check-* targets), so a run takes as long as its slowest part.
+jobs:
+  # Pull requests only: what to check, from the files the pull request changes. Docs-only changes run nothing heavy; a
+  # change under .github/workflows runs everything. Skipped jobs report as skipped, which counts as passed for a
+  # required check.
+  changes:
+    name: Changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.scope.outputs.backend }}
+      frontend: ${{ steps.scope.outputs.frontend }}
+      docker: ${{ steps.scope.outputs.docker }}
+      workflows: ${{ steps.scope.outputs.workflows }}
+    steps:
+      # The full history, only for a pull request: the diff needs the merge base. No submodules: this job runs no Go
+      # and builds nothing, and a moved pointer shows up as a changed path.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - id: scope
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          backend=false; frontend=false; docker=false; workflows=false
+          files=$(git diff --name-only "origin/$BASE_REF...HEAD")
+          echo "$files"
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            case "$f" in
+              .github/workflows/*) workflows=true ;;
+              frontend/e2e/__screenshots__/*) ;;
+              backend/go.mod|backend/go.sum) backend=true; docker=true ;;
+              backend/*) backend=true ;;
+              frontend/src/generated/*) backend=true; frontend=true ;;
+              frontend/package.json|frontend/package-lock.json|frontend/.npmrc) frontend=true; docker=true ;;
+              frontend/frameer) backend=true; frontend=true; docker=true ;; # Frameer: the UI and the Go kit (backend/go.mod replace)
+              frontend/*) frontend=true ;;
+              shared/*) backend=true; frontend=true ;;
+              *.md|docs/*|LICENSE|.gitignore|.github/ISSUE_TEMPLATE/*) ;;
+              Dockerfile|.dockerignore|deploy/*|scripts/container-entrypoint.sh) docker=true ;;
+              *) backend=true; frontend=true ;; # Makefile, scripts and anything not known
+            esac
+          done <<< "$files"
+          if [ "$workflows" = true ]; then backend=true; frontend=true; docker=true; fi
+          {
+            echo "backend=$backend"
+            echo "frontend=$frontend"
+            echo "docker=$docker"
+            echo "workflows=$workflows"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  frontend:
+    name: Typecheck, lint, knip, build
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || needs.changes.outputs.frontend == 'true') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: make check-frontend
+
+  frontend-test:
+    name: Vitest (${{ matrix.shard }}/2)
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || needs.changes.outputs.frontend == 'true') }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: make check-frontend-test VITEST_ARGS=--shard=${{ matrix.shard }}/2
+
+  backend:
+    name: Go (gofmt, vet, staticcheck, test), scripts and WebDAV compliance
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || needs.changes.outputs.backend == 'true') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - run: make check-backend check-scripts
+
+      # WebDAV compliance (litmus, rclone), in this job rather than its own so the Go setup and cache are shared.
+      # litmus 0.13 is the WebDAV compliance suite (it bundles neon). Its configure script predates C99, so the
+      # implicit-declaration warnings that newer compilers treat as errors are switched off.
+      - name: Build litmus
+        run: |
+          mkdir -p "$RUNNER_TEMP/litmus"
+          curl -sSfL -o "$RUNNER_TEMP/litmus.tar.gz" http://www.webdav.org/neon/litmus/litmus-0.13.tar.gz
+          echo "09d615958121706444db67e09c40df5f753ccf1fa14846fdeb439298aa9ac3ff  $RUNNER_TEMP/litmus.tar.gz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/litmus.tar.gz" -C "$RUNNER_TEMP/litmus" --strip-components=1
+          cd "$RUNNER_TEMP/litmus"
+          CFLAGS="-Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types" ./configure
+          make
+
+      - name: Install rclone
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfLO https://downloads.rclone.org/v1.68.2/rclone-v1.68.2-linux-amd64.zip
+          curl -sSfLO https://downloads.rclone.org/v1.68.2/SHA256SUMS
+          grep ' rclone-v1.68.2-linux-amd64.zip$' SHA256SUMS | sha256sum -c -
+          unzip -q rclone-v1.68.2-linux-amd64.zip
+          mv rclone-v1.68.2-linux-amd64/rclone "$RUNNER_TEMP/rclone"
+
+      # basic, copymove and props must pass; locks and http are logged (known locks results: docs/guides/WEBDAV.md).
+      - name: litmus and rclone
+        run: cd backend && go test -count=1 -v -timeout 10m -run 'TestLitmus|TestRclone' ./internal/webdav
+        env:
+          DRIFT_LITMUS_DIR: ${{ runner.temp }}/litmus
+          DRIFT_RCLONE: ${{ runner.temp }}/rclone
+
+  # Pull requests that change the Dockerfile, dependencies or the workflows, and runs by hand; a release builds the image itself.
+  docker:
+    name: Docker build
+    needs: changes
+    if: ${{ !cancelled() && ((needs.changes.result == 'skipped' && !inputs.release) || needs.changes.outputs.docker == 'true') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          build-args: VERSION=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # Screenshot tests (@visual): the browser runs in the pinned Playwright image (scripts/e2e-visual.sh), the servers on the runner.
+  visual:
+    name: Screenshots (Playwright container)
+    # Only when started by hand (Actions > CI > Run workflow): screenshots, like the full e2e suite, run on request, not on every change.
+    # (A manual release also runs this workflow with the dispatch event; it is not a request for screenshots.)
+    if: github.event_name == 'workflow_dispatch' && !inputs.release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: make e2e-visual
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          retention-days: 14

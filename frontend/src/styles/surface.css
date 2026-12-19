@@ -1,0 +1,135 @@
+/*
+ * @file surface.css
+ * @description The one material of floating chrome: Frameer's `--bar` fill and `--float-blur`, and one edge. `.float-surface` is for things that float (menus, sheets, the tab bar, the upload tray, pills): hairline all round and the float shadow. `.float-bar` is for bars that run edge to edge or stick inside a scroll area (the docked bar, the table's column header): the hairline only on the side that meets the content. Unlayered, so it wins over a Tailwind fill the element still carries. Exceptions are Quick Look's dark ground, edit mode and modal scrims.
+ * Used by: FloatingPanel, UploadTray, the table header, the docked bar and tab bar (selectors below); the Photos selection pill and day headers use the same classes.
+ */
+:root {
+  /* The material's first step, `--bar` (93% of the paper) and `--float-blur` (32 px, saturated 1.8), is Frameer's, the same in every suite app. */
+  /* The material's second step: whatever carries text or rows over the page (a phone sheet, a dialog, a menu or popover, a toast) is mostly empty or small, so a see-through bar lets the page read through as pale blobs and ghost text (a PDF's control bar, a sheet's text under a popover). It keeps the blur, the hairline and the shadow and takes 99% of the paper, so nothing reads through but the edge. Bars, pills and the tab bar stay at `--bar`: they are thin and scroll content is meant to pass visibly under them. Defined from --paper, so dark follows. */
+  --bar-sheet: color-mix(in srgb, var(--paper) 99%, transparent);
+}
+
+.float-surface,
+.float-bar,
+[data-docked-bar],
+[data-stage-status],
+.fr-phead,
+.fr-switch,
+.fr-switch-bar,
+.fr-drawer-head,
+.fr-tabs {
+  background: var(--bar);
+  -webkit-backdrop-filter: var(--float-blur);
+  backdrop-filter: var(--float-blur);
+}
+
+.float-surface,
+.fr-phead-space,
+.fr-switch,
+.fr-switch-bar {
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-float);
+}
+
+.float-bar,
+.fr-drawer-head {
+  border-bottom: 1px solid var(--line);
+}
+
+/* The status line floats over the foot of the stage on the same material, so a list scrolls under it instead of being cut at a hard edge; the stage rests clear of it (`--stage-bottom`). */
+[data-stage-status] {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+  border-top: 1px solid var(--line);
+}
+
+/* A view that scrolls on its own gets room at its foot for what floats over it: the status line on desktop, the tab bar on a phone. A view's own padding class wins (the base layer sits under utilities). */
+@layer base {
+  main [data-stage-scroll] {
+    padding-bottom: var(--stage-bottom, 0px);
+  }
+}
+
+/* Surfaces that carry text: the second step of the material. After the group above, so it wins at equal weight. A menu or popover (FloatingPanel's `data-floating-panel`) takes it too, so it does not ghost over a sheet or a photo; a toast is one more floating thing, on the same material with a plain hairline in place of its tint. */
+.float-surface.float-sheet,
+.float-surface[data-floating-panel],
+[data-testid='toast'] {
+  background: var(--bar-sheet);
+}
+[data-testid='toast'] {
+  -webkit-backdrop-filter: var(--float-blur);
+  backdrop-filter: var(--float-blur);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-float);
+}
+/* Frameer's dark Undo pill is on the same material: ink words in place of its inverted ones. */
+[data-testid='toast'][data-variant='pill'],
+[data-testid='toast'][data-variant='pill'] > button {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .float-surface,
+  .float-bar,
+  [data-docked-bar],
+  [data-stage-status],
+  .fr-phead,
+  .fr-switch,
+  .fr-switch-bar,
+  .fr-drawer-head,
+  .fr-tabs {
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* On touch the toast's action and dismiss buttons are really 44 px tall, not only an invisible hit box. The toast's own vertical padding gives way, so a one-line toast stays at Frameer's 48 px (44 and the hairline, within its min-height), as on the desktop; the labels keep their size. */
+@media (pointer: coarse) {
+  [data-testid="toast"] {
+    padding-block: 0;
+  }
+  [data-testid="toast"] > button {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+    padding-inline: 12px;
+  }
+  [data-testid="toast"] > button[aria-label="Dismiss"] {
+    padding: 0;
+    width: 44px;
+  }
+}
+
+/* The selection pill rests above the status line that floats over the stage's foot (32 px), not under it. */
+@media (min-width: 768px) {
+  main [data-testid='selection-pill'] {
+    bottom: calc(18px + 2rem);
+  }
+}
+
+/* The contract: a pill that rests at the foot of the stage marks `<html>` with `data-lifts-toasts` while it shows (Frameer's SelectionPill does by itself, through `useRootMark`); the toast stack then rises above it and the pill stays put. An attribute on the root and not `:root:has(...)`: a root `:has()` is checked again on every insertion and, as it sets custom properties, restyles the whole tree when it flips (Today at 4x). Its top edge on desktop (18 px + the status line + the pill's 46 px, in from the window's edge), its top edge above the tab bar on a phone (pill 12 px above the tab bar, 54 px tall). */
+:root[data-lifts-toasts] {
+  --toast-offset: 124px;
+}
+:root[data-phone-tabs][data-lifts-toasts] {
+  --toast-offset: 166px;
+  /* The list rests clear of the pill too (AppShell's `--stage-bottom`). */
+  --phone-bottom: 168px;
+}
+
+/* A row the user was shown (the upload tray's "Show"): a coral wash that fades out. */
+@keyframes reveal-flash {
+  0%,
+  35% {
+    background-color: var(--coral-soft);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.reveal-flash {
+  animation: reveal-flash 1.8s ease-out;
+}

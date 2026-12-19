@@ -1,0 +1,264 @@
+{
+  "id": "fujicolor-c200",
+  "order": 10,
+  "name": "Fujicolor C200",
+  "group": "negative",
+  "note": "Light and cheerful, cool green shadows.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Color-Negative/Fujicolor C200.xmp",
+    "name": "Fujicolor C200"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "Exposure2012": 0.15,
+    "Contrast2012": 15,
+    "Highlights2012": -25,
+    "Shadows2012": 12,
+    "Whites2012": 5,
+    "Blacks2012": -10,
+    "Vibrance": 3,
+    "Saturation": -2,
+    "Clarity2012": 0,
+    "Texture": 0,
+    "Dehaze": 0,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 30,
+    "GrainSize": 28,
+    "GrainRoughness": 50,
+    "ColorGradeBlending": 50,
+    "ColorGradeBalance": -15,
+    "HueAdjustmentRed": -5,
+    "SaturationAdjustmentRed": -5,
+    "HueAdjustmentOrange": -5,
+    "SaturationAdjustmentOrange": 5,
+    "HueAdjustmentYellow": 0,
+    "SaturationAdjustmentYellow": 5,
+    "HueAdjustmentGreen": 5,
+    "SaturationAdjustmentGreen": 10,
+    "LuminanceAdjustmentGreen": -5,
+    "HueAdjustmentAqua": 10,
+    "SaturationAdjustmentAqua": 5,
+    "LuminanceAdjustmentAqua": 5,
+    "HueAdjustmentBlue": 5,
+    "SaturationAdjustmentBlue": 8,
+    "LuminanceAdjustmentBlue": -5,
+    "HueAdjustmentPurple": 5,
+    "SaturationAdjustmentPurple": -5,
+    "HueAdjustmentMagenta": 0,
+    "SaturationAdjustmentMagenta": -5,
+    "ColorGradeShadowHue": 160,
+    "ColorGradeShadowSat": 12,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 40,
+    "ColorGradeHighlightSat": 5,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "notes": "Highlights blow out with a slight cyan fringe (dossier), so red halation would be wrong; slightly irregular consumer grain visible in skies and midtones: moderate colour grain. Grain size 38: medium grain on the editor's size scale.",
+  "overlay": {
+    "grainColor": 35,
+    "grainSize": 38
+  },
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": 0.15,
+      "contrast": 15,
+      "highlights": -25,
+      "shadows": 12,
+      "whites": 5,
+      "blacks": -10
+    },
+    "color": {
+      "vibrance": 3,
+      "saturation": -2
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": -5,
+        "s": -5,
+        "l": 0
+      },
+      "orange": {
+        "h": -5,
+        "s": 5,
+        "l": 0
+      },
+      "yellow": {
+        "h": 0,
+        "s": 5,
+        "l": 0
+      },
+      "green": {
+        "h": 5,
+        "s": 10,
+        "l": -5
+      },
+      "aqua": {
+        "h": 10,
+        "s": 5,
+        "l": 5
+      },
+      "blue": {
+        "h": 5,
+        "s": 8,
+        "l": -5
+      },
+      "purple": {
+        "h": 5,
+        "s": -5,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": -5,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 160.1,
+        "c": 12,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 73.3,
+        "c": 5,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": -15,
+      "blending": 50
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 30,
+      "grainSize": 38,
+      "grainRoughness": 50,
+      "grainColor": 35,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 0,
+      "bloomRadius": 50,
+      "bloomWarmth": 0,
+      "sharpen": 10
+    }
+  }
+}

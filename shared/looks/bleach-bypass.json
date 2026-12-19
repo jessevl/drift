@@ -1,0 +1,418 @@
+{
+  "id": "bleach-bypass",
+  "order": 34,
+  "name": "Bleach Bypass",
+  "group": "creative",
+  "note": "Silvery desaturated contrast, a cinema classic.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Creative/Fujifilm-Eterna-Bleach-Bypass.xmp",
+    "name": "Fujifilm-Eterna-Bleach-Bypass"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "Exposure2012": -0.5,
+    "Contrast2012": 55,
+    "Highlights2012": -60,
+    "Shadows2012": -20,
+    "Whites2012": 10,
+    "Blacks2012": 0,
+    "Vibrance": -15,
+    "Saturation": -20,
+    "Clarity2012": 0,
+    "Texture": 0,
+    "Dehaze": 0,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 40,
+    "GrainSize": 35,
+    "GrainRoughness": 60,
+    "ColorGradeBlending": 75,
+    "ColorGradeBalance": 0,
+    "SaturationAdjustmentRed": -25,
+    "SaturationAdjustmentOrange": -20,
+    "SaturationAdjustmentYellow": -30,
+    "SaturationAdjustmentGreen": -35,
+    "SaturationAdjustmentAqua": -40,
+    "SaturationAdjustmentBlue": -15,
+    "SaturationAdjustmentPurple": -30,
+    "SaturationAdjustmentMagenta": -35,
+    "ColorGradeShadowHue": 220,
+    "ColorGradeShadowSat": 8,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 50,
+    "ColorGradeHighlightSat": 5,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        20
+      ],
+      [
+        64,
+        55
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        192,
+        196
+      ],
+      [
+        255,
+        235
+      ]
+    ]
+  },
+  "adapted": {
+    "ColorGradeShadowSat": [
+      12,
+      8
+    ]
+  },
+  "notes": "Adapted from EmulsionPresets' Fujifilm Eterna Bleach Bypass, the milder of its two: silver kept in the print, so high contrast and low saturation; its cool shadow grading at 8 instead of 12, which turns muted deep skin pink on the fixtures. Crisp, no glow; its grain mostly silver, with little colour.",
+  "overlay": {
+    "grainColor": 15
+  },
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": -0.5,
+      "contrast": 55,
+      "highlights": -60,
+      "shadows": -20,
+      "whites": 10,
+      "blacks": 0
+    },
+    "color": {
+      "vibrance": -15,
+      "saturation": -20
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.0784
+        ],
+        [
+          0.1255,
+          0.1323
+        ],
+        [
+          0.251,
+          0.2157
+        ],
+        [
+          0.3765,
+          0.3472
+        ],
+        [
+          0.502,
+          0.502
+        ],
+        [
+          0.6275,
+          0.6481
+        ],
+        [
+          0.7529,
+          0.7686
+        ],
+        [
+          0.8765,
+          0.8545
+        ],
+        [
+          1,
+          0.9216
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 0,
+        "s": -25,
+        "l": 0
+      },
+      "orange": {
+        "h": 0,
+        "s": -20,
+        "l": 0
+      },
+      "yellow": {
+        "h": 0,
+        "s": -30,
+        "l": 0
+      },
+      "green": {
+        "h": 0,
+        "s": -35,
+        "l": 0
+      },
+      "aqua": {
+        "h": 0,
+        "s": -40,
+        "l": 0
+      },
+      "blue": {
+        "h": 0,
+        "s": -15,
+        "l": 0
+      },
+      "purple": {
+        "h": 0,
+        "s": -30,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": -35,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 262.6,
+        "c": 8,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 94.2,
+        "c": 5,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 75
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 40,
+      "grainSize": 35,
+      "grainRoughness": 60,
+      "grainColor": 15,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 0,
+      "bloomRadius": 50,
+      "bloomWarmth": 0,
+      "sharpen": 10
+    }
+  }
+}

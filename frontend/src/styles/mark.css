@@ -1,0 +1,20 @@
+/*
+ * @file mark.css
+ * @description What Drift adds to Frameer's motion kit (`@frameer/ui/styles/motion.css`): the Drift mark's lift, and the hover gesture of the `listTodo` chrome icon (Frameer's kit has `calendarRange` only). Skipped with reduced motion.
+ * Used by: DriftMark (the rail's inverted glass mark, the sign-in and share glass mark), the Tasks chrome icons.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.icon-hv, button, a, [role='menuitem'], [role='option'], [role='treeitem'], [role='tab']):is(:hover, :focus-visible) .gi-line[data-chrome='listTodo'] {
+    transform: translateY(-1px);
+  }
+}
+
+/* The Drift mark (the rail's flat card, the sign-in and share glass mark): the mark lifts on hover and focus of its link and press scales to .94; the lines slide by Frameer's suite-mark.css (and, while syncing, on their own). */
+.drift-mark { display: block; flex: none; }
+.drift-mark svg { display: block; transition: transform var(--dur-gentle) var(--spring); }
+:is(a, button, .icon-hv):is(:hover, :focus-visible) .drift-mark svg { transform: translateY(-1.5px); }
+:is(a, button, .icon-hv):active .drift-mark svg { transform: scale(0.94); }
+@media (prefers-reduced-motion: reduce) {
+  .drift-mark svg { transform: none !important; }
+}

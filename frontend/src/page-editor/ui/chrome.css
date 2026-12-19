@@ -1,0 +1,15 @@
+/**
+ * @file chrome.css
+ * @description How the page's insert and move chrome marks blocks: selected whole blocks are tinted in the text selection's blue
+ * (the text highlight and the caret are hidden meanwhile, since the selection is the blocks), dragged blocks fade, and the hint
+ * on an empty line (LinePlaceholder) is drawn at the start of its text.
+ * Used by: PageChrome.
+ */
+.en-page[data-block-selection] { caret-color: transparent; }
+.en-page[data-block-selection] ::selection { background: transparent; }
+.en-page [data-block-selected] { background: rgba(35, 131, 226, 0.14); border-radius: 4px; }
+.dark .en-page [data-block-selected] { background: rgba(56, 139, 253, 0.15); }
+.en-page [data-block-dragging] { opacity: 0.4; }
+.en-page [data-placeholder]::before { content: attr(data-placeholder); position: absolute; color: var(--color-text-tertiary); opacity: 0.5; pointer-events: none; user-select: none; }
+/* Selected whole blocks have their own fill: a picture among them is not tinted as in a text selection too (page-editor.css). */
+.en-page[data-block-selection] [data-range-whole="true"] { background-color: transparent; }

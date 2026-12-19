@@ -1,0 +1,245 @@
+{
+  "id": "pastel",
+  "order": 32,
+  "name": "Pastel",
+  "group": "creative",
+  "note": "Bright, airy pastels with softened greens.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Seasonal/Fresh Pastel.xmp",
+    "name": "Fresh Pastel"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "Exposure2012": 0.6,
+    "Contrast2012": -25,
+    "Highlights2012": -55,
+    "Shadows2012": 45,
+    "Whites2012": 20,
+    "Blacks2012": 18,
+    "Clarity2012": -15,
+    "Dehaze": -10,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "ColorGradeBlending": 75,
+    "ColorGradeBalance": 0,
+    "SaturationAdjustmentOrange": -10,
+    "LuminanceAdjustmentOrange": 12,
+    "HueAdjustmentGreen": 15,
+    "SaturationAdjustmentGreen": -25,
+    "SaturationAdjustmentBlue": -15,
+    "ColorGradeShadowHue": 200,
+    "ColorGradeShadowSat": 5,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 45,
+    "ColorGradeHighlightSat": 5,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "notes": "EmulsionPresets' Fresh Pastel: bright, airy and low in contrast, greens softened. A faint bloom keeps the highlights soft.",
+  "overlay": {
+    "bloom": 10,
+    "bloomRadius": 50,
+    "bloomWarmth": 10
+  },
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": 0.6,
+      "contrast": -25,
+      "highlights": -55,
+      "shadows": 45,
+      "whites": 20,
+      "blacks": 18
+    },
+    "color": {
+      "vibrance": 0,
+      "saturation": 0
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "orange": {
+        "h": 0,
+        "s": -10,
+        "l": 12
+      },
+      "yellow": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "green": {
+        "h": 15,
+        "s": -25,
+        "l": 0
+      },
+      "aqua": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "blue": {
+        "h": 0,
+        "s": -15,
+        "l": 0
+      },
+      "purple": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 242,
+        "c": 5,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 84.2,
+        "c": 5,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 75
+    },
+    "effects": {
+      "clarity": -15,
+      "texture": 0,
+      "dehaze": -10,
+      "vignette": 0,
+      "grain": 0,
+      "grainSize": 25,
+      "grainRoughness": 50,
+      "grainColor": 0,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 10,
+      "bloomRadius": 50,
+      "bloomWarmth": 10,
+      "sharpen": 10
+    }
+  }
+}

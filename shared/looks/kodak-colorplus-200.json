@@ -1,0 +1,254 @@
+{
+  "id": "kodak-colorplus-200",
+  "order": 7,
+  "name": "Kodak ColorPlus 200",
+  "group": "negative",
+  "note": "Budget warmth with a yellow-red lean.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Color-Negative/Kodak ColorPlus 200.xmp",
+    "name": "Kodak ColorPlus 200"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "Contrast2012": 10,
+    "Highlights2012": -30,
+    "Shadows2012": 20,
+    "Blacks2012": -5,
+    "Vibrance": 12,
+    "Saturation": 10,
+    "Sharpness": 10,
+    "LuminanceSmoothing": 0,
+    "GrainAmount": 35,
+    "GrainSize": 35,
+    "GrainRoughness": 50,
+    "ColorGradeBlending": 50,
+    "ColorGradeBalance": 0,
+    "SaturationAdjustmentRed": 8,
+    "SaturationAdjustmentOrange": 5,
+    "HueAdjustmentYellow": -5,
+    "SaturationAdjustmentYellow": 8,
+    "HueAdjustmentGreen": 5,
+    "SaturationAdjustmentGreen": -5,
+    "SaturationAdjustmentBlue": -8,
+    "ColorGradeShadowHue": 40,
+    "ColorGradeShadowSat": 8,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 45,
+    "ColorGradeHighlightSat": 10,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "notes": "Gold 200's budget sibling with 'similar grain structure but slightly softer' rendering (dossier): the same faint red halation by inference, a very faint warm bloom and coarse colour grain. Grain size 40: medium grain on the editor's size scale.",
+  "overlay": {
+    "halation": 8,
+    "halationRadius": 30,
+    "halationThreshold": 85,
+    "halationColor": 30,
+    "bloom": 5,
+    "bloomRadius": 40,
+    "bloomWarmth": 30,
+    "grainColor": 40,
+    "grainSize": 40
+  },
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": 0,
+      "contrast": 10,
+      "highlights": -30,
+      "shadows": 20,
+      "whites": 0,
+      "blacks": -5
+    },
+    "color": {
+      "vibrance": 12,
+      "saturation": 10
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": 0,
+        "s": 8,
+        "l": 0
+      },
+      "orange": {
+        "h": 0,
+        "s": 5,
+        "l": 0
+      },
+      "yellow": {
+        "h": -5,
+        "s": 8,
+        "l": 0
+      },
+      "green": {
+        "h": 5,
+        "s": -5,
+        "l": 0
+      },
+      "aqua": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "blue": {
+        "h": 0,
+        "s": -8,
+        "l": 0
+      },
+      "purple": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 73.3,
+        "c": 8,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 84.2,
+        "c": 10,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 50
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 35,
+      "grainSize": 40,
+      "grainRoughness": 50,
+      "grainColor": 40,
+      "halation": 8,
+      "halationRadius": 30,
+      "halationThreshold": 85,
+      "halationColor": 30,
+      "bloom": 5,
+      "bloomRadius": 40,
+      "bloomWarmth": 30,
+      "sharpen": 10
+    }
+  }
+}

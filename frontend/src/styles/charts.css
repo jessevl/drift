@@ -1,0 +1,17 @@
+/*
+ * @file charts.css
+ * @description The ten series colors of base charts: the stroke step of each named hue (styles/hues.css) in a fixed order, so light and dark follow the theme. Series are also told apart by pattern and marker, so color is never the only cue; labels are drawn in --ink and --ink-2, never in these colors.
+ * Used by: the chart renderer (features/bases/charts).
+ */
+:root {
+  --chart-1: var(--hue-blue-stroke);
+  --chart-2: var(--hue-orange-stroke);
+  --chart-3: var(--hue-green-stroke);
+  --chart-4: var(--hue-purple-stroke);
+  --chart-5: var(--hue-teal-stroke);
+  --chart-6: var(--hue-pink-stroke);
+  --chart-7: var(--hue-yellow-stroke);
+  --chart-8: var(--hue-brown-stroke);
+  --chart-9: var(--hue-red-stroke);
+  --chart-10: var(--hue-gray-stroke);
+}

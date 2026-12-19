@@ -1,0 +1,34 @@
+# Drift alone: the documented default. One container, one volume.
+#
+#   docker compose -f deploy/docker-compose.yml up -d
+#
+# Every variable below is passed through from your shell or a .env file beside this one, and is empty unless you set it:
+# Drift then uses its own default (docs/configuration.md). Set DRIFT_PUBLIC_URL to the address people reach Drift at.
+services:
+  drift:
+    image: ${DRIFT_IMAGE:-drift:latest}
+    build:
+      context: ..
+    ports:
+      - "8090:8090"
+    environment:
+      DRIFT_PUBLIC_URL: ${DRIFT_PUBLIC_URL:-}
+      DRIFT_SERVER_NAME: ${DRIFT_SERVER_NAME:-}
+      DRIFT_CONTACT: ${DRIFT_CONTACT:-}
+      DRIFT_TRUSTED_PROXY_HEADERS: ${DRIFT_TRUSTED_PROXY_HEADERS:-}
+      DRIFT_REGISTRATION_CLOSED: ${DRIFT_REGISTRATION_CLOSED:-}
+      DRIFT_ADMIN_EMAIL: ${DRIFT_ADMIN_EMAIL:-}
+      DRIFT_ADMIN_PASSWORD: ${DRIFT_ADMIN_PASSWORD:-}
+      DRIFT_RESET_ADMIN_PASSWORD: ${DRIFT_RESET_ADMIN_PASSWORD:-}
+      DRIFT_RESET_ADMIN_EMAIL: ${DRIFT_RESET_ADMIN_EMAIL:-}
+      DRIFT_ALLOW_ADMIN_UI: ${DRIFT_ALLOW_ADMIN_UI:-}
+      DRIFT_DEFAULT_QUOTA_GB: ${DRIFT_DEFAULT_QUOTA_GB:-}
+      DRIFT_UNSPLASH_ACCESS_KEY: ${DRIFT_UNSPLASH_ACCESS_KEY:-}
+      DRIFT_COMPASS_URL: ${DRIFT_COMPASS_URL:-}
+      DRIFT_COMPASS_TOKEN: ${DRIFT_COMPASS_TOKEN:-}
+    volumes:
+      - drift-data:/app/pb_data
+    restart: unless-stopped
+
+volumes:
+  drift-data:

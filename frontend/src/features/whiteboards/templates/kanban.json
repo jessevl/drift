@@ -1,0 +1,12 @@
+[
+  { "type": "rectangle", "x": 0, "y": 0, "width": 250, "height": 460, "backgroundColor": "#EEECE6", "fillStyle": "solid", "strokeColor": "#C9C3BA", "roundness": { "type": 3 } },
+  { "type": "rectangle", "x": 290, "y": 0, "width": 250, "height": 460, "backgroundColor": "#EEECE6", "fillStyle": "solid", "strokeColor": "#C9C3BA", "roundness": { "type": 3 } },
+  { "type": "rectangle", "x": 580, "y": 0, "width": 250, "height": 460, "backgroundColor": "#EEECE6", "fillStyle": "solid", "strokeColor": "#C9C3BA", "roundness": { "type": 3 } },
+  { "type": "text", "x": 20, "y": 16, "text": "To do", "fontSize": 24 },
+  { "type": "text", "x": 310, "y": 16, "text": "Doing", "fontSize": 24 },
+  { "type": "text", "x": 600, "y": 16, "text": "Done", "fontSize": 24 },
+  { "type": "rectangle", "x": 20, "y": 70, "width": 210, "height": 80, "backgroundColor": "#F6E3B4", "fillStyle": "solid", "strokeColor": "#B97A12", "roundness": { "type": 3 }, "label": { "text": "First task", "fontSize": 18 } },
+  { "type": "rectangle", "x": 20, "y": 170, "width": 210, "height": 80, "backgroundColor": "#F7D6CF", "fillStyle": "solid", "strokeColor": "#C24F3B", "roundness": { "type": 3 }, "label": { "text": "Second task", "fontSize": 18 } },
+  { "type": "rectangle", "x": 310, "y": 70, "width": 210, "height": 80, "backgroundColor": "#E6E9FB", "fillStyle": "solid", "strokeColor": "#6D4FD0", "roundness": { "type": 3 }, "label": { "text": "In progress", "fontSize": 18 } },
+  { "type": "rectangle", "x": 600, "y": 70, "width": 210, "height": 80, "backgroundColor": "#DCEFE3", "fillStyle": "solid", "strokeColor": "#23895A", "roundness": { "type": 3 }, "label": { "text": "Finished", "fontSize": 18 } }
+]

@@ -1,0 +1,22 @@
+name: Nightly
+
+# Slow tests that `make check` skips: the 2 GB streaming ingest (heap must stay under 64 MB) and the 5 GB upload that resumes after a server restart.
+# Run by hand only (Actions, Nightly, Run workflow); there is no schedule.
+on:
+  workflow_dispatch:
+
+jobs:
+  long:
+    name: Long tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - run: cd backend && go test -tags long -timeout 30m ./internal/blobs ./internal/uploads

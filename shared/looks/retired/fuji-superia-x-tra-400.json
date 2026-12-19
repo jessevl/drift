@@ -1,0 +1,244 @@
+{
+  "id": "fuji-superia-x-tra-400",
+  "order": 8,
+  "name": "Fuji Superia X-TRA 400",
+  "group": "negative",
+  "note": "Punchy greens, green-tinged shadows.",
+  "source": {
+    "project": "EmulsionPresets",
+    "url": "https://github.com/peva3/EmulsionPresets",
+    "commit": "0cdb71c60603867a046bc92c63617feec7894dd1",
+    "license": "MIT",
+    "file": "Presets/Color-Negative/Fuji Superia X-TRA 400.xmp",
+    "name": "Fuji Superia X-TRA 400"
+  },
+  "lightroom": {
+    "Treatment": "Color",
+    "Look": "Adobe Color",
+    "Contrast2012": 15,
+    "Highlights2012": -20,
+    "Shadows2012": 10,
+    "Blacks2012": 5,
+    "Vibrance": 15,
+    "Saturation": 10,
+    "Sharpness": 10,
+    "GrainAmount": 31,
+    "GrainSize": 28,
+    "GrainRoughness": 51,
+    "ColorGradeBlending": 50,
+    "ColorGradeBalance": 0,
+    "HueAdjustmentRed": -10,
+    "SaturationAdjustmentRed": 13,
+    "SaturationAdjustmentGreen": 5,
+    "HueAdjustmentBlue": -5,
+    "SaturationAdjustmentBlue": -5,
+    "ColorGradeShadowHue": 130,
+    "ColorGradeShadowSat": 16,
+    "ColorGradeShadowLum": 0,
+    "ColorGradeMidtoneHue": 0,
+    "ColorGradeMidtoneSat": 0,
+    "ColorGradeMidtoneLum": 0,
+    "ColorGradeHighlightHue": 40,
+    "ColorGradeHighlightSat": 5,
+    "ColorGradeHighlightLum": 0,
+    "ColorGradeGlobalHue": 0,
+    "ColorGradeGlobalSat": 0,
+    "ColorGradeGlobalLum": 0,
+    "ToneCurvePV2012": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Red": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Green": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "ToneCurvePV2012Blue": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        255
+      ]
+    ]
+  },
+  "notes": "An anti-halation layer and a cool, not red, fringe on strong lights (dossier), so no halation; gritty consumer grain whose fourth layer changes dye-cloud formation: strong colour grain. Retired: it renders within mean ΔE2000 2.1 of Fujicolor C200 on the fixtures, effects and grain included, and no tone region differs by 4 or more (3.2), so the picker offers Fujicolor C200 instead.",
+  "overlay": {
+    "grainColor": 40
+  },
+  "retired": "fujicolor-c200",
+  "settings": {
+    "profile": "color",
+    "light": {
+      "exposure": 0,
+      "contrast": 15,
+      "highlights": -20,
+      "shadows": 10,
+      "whites": 0,
+      "blacks": 5
+    },
+    "color": {
+      "vibrance": 15,
+      "saturation": 10
+    },
+    "curve": {
+      "rgb": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mixer": {
+      "red": {
+        "h": -10,
+        "s": 13,
+        "l": 0
+      },
+      "orange": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "yellow": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "green": {
+        "h": 0,
+        "s": 5,
+        "l": 0
+      },
+      "aqua": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "blue": {
+        "h": -5,
+        "s": -5,
+        "l": 0
+      },
+      "purple": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      },
+      "magenta": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+      }
+    },
+    "bw": {
+      "red": 0,
+      "orange": 0,
+      "yellow": 0,
+      "green": 0,
+      "aqua": 0,
+      "blue": 0,
+      "purple": 0,
+      "magenta": 0
+    },
+    "grading": {
+      "shadows": {
+        "h": 143.4,
+        "c": 16,
+        "l": 0
+      },
+      "midtones": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "highlights": {
+        "h": 73.3,
+        "c": 5,
+        "l": 0
+      },
+      "global": {
+        "h": 0,
+        "c": 0,
+        "l": 0
+      },
+      "balance": 0,
+      "blending": 50
+    },
+    "effects": {
+      "clarity": 0,
+      "texture": 0,
+      "dehaze": 0,
+      "vignette": 0,
+      "grain": 31,
+      "grainSize": 28,
+      "grainRoughness": 51,
+      "grainColor": 40,
+      "halation": 0,
+      "halationRadius": 50,
+      "halationThreshold": 60,
+      "halationColor": 30,
+      "bloom": 0,
+      "bloomRadius": 50,
+      "bloomWarmth": 0,
+      "sharpen": 10
+    }
+  }
+}

@@ -1,0 +1,62 @@
+/*
+ * @file tasks.css
+ * @description The four priority colors of the task circles: high, medium, low and none, with lighter variants in dark mode so the rings stay visible on the dark paper.
+ * Used by: the task checkbox, the priority property, the priority groups.
+ */
+:root {
+  --priority-high: #E0503F;
+  --priority-medium: #E39A2D;
+  --priority-low: #3B78D8;
+  --priority-none: var(--line-2);
+  /* A task done on time: the check in "Saved". */
+  --state-saved: #2E9B6A;
+}
+
+.dark {
+  --priority-high: #F0705F;
+  --priority-medium: #EBAE55;
+  --priority-low: #6B9BE8;
+  --state-saved: #4DBB8A;
+}
+
+/*
+ * The completion animation of a task row (the "Completion" strip of the Today board): the circle fills green, the check
+ * draws, the title is struck, and after a hold the row folds away. Reduced motion never mounts these classes' frames:
+ * `useCompletionFlow` commits at once, and the rules below also drop the transitions as a second guard.
+ */
+@keyframes task-check-draw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes task-fill-in {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.task-check-fill {
+  background: var(--state-saved);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--state-saved) 16%, transparent);
+  animation: task-fill-in 180ms ease-out both;
+}
+
+.task-check-mark {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: task-check-draw 180ms ease-out both;
+}
+
+.task-row-fold {
+  overflow: hidden;
+  transition: height 220ms ease-in, padding 220ms ease-in, opacity 220ms ease-in, border-width 220ms ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-check-fill,
+  .task-check-mark {
+    animation: none;
+  }
+  .task-row-fold {
+    transition: none;
+  }
+}

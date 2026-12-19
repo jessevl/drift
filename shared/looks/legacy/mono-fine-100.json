@@ -1,0 +1,86 @@
+{
+  "order": 7,
+  "id": "mono-fine-100",
+  "name": "Mono Fine 100",
+  "group": "mono",
+  "note": "Smooth tones, fine grain.",
+  "mono": [
+    0.25,
+    0.65,
+    0.1
+  ],
+  "curve": {
+    "contrast": 1.04,
+    "toeStart": 4.5,
+    "toeRange": 5,
+    "shoulderStart": 2,
+    "blackLift": 0.005,
+    "white": 0.98
+  },
+  "split": {
+    "shadows": {
+      "h": 0,
+      "c": 0
+    },
+    "highlights": {
+      "h": 0,
+      "c": 0
+    }
+  },
+  "grain": {
+    "amount": 0.04,
+    "size": 2600
+  },
+  "halation": null,
+  "bands": [
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    },
+    {
+      "h": 0,
+      "c": 0,
+      "l": 0
+    }
+  ],
+  "chroma": {
+    "scale": 1,
+    "knee": 0.2,
+    "range": 0.1
+  },
+  "warmth": {
+    "a": 0,
+    "b": 0
+  }
+}

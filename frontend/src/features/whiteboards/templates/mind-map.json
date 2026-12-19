@@ -1,0 +1,11 @@
+[
+  {"type": "ellipse", "id": "center", "x": 280, "y": 200, "width": 240, "height": 110, "backgroundColor": "#F7D6CF", "fillStyle": "solid", "strokeColor": "#C24F3B", "label": {"text": "Main idea", "fontSize": 26}},
+  {"type": "rectangle", "id": "a", "x": 0, "y": 20, "width": 190, "height": 70, "roundness": {"type": 3}, "backgroundColor": "#F6E3B4", "fillStyle": "solid", "strokeColor": "#B97A12", "label": {"text": "Branch one", "fontSize": 20}},
+  {"type": "rectangle", "id": "b", "x": 610, "y": 20, "width": 190, "height": 70, "roundness": {"type": 3}, "backgroundColor": "#DCEFE3", "fillStyle": "solid", "strokeColor": "#23895A", "label": {"text": "Branch two", "fontSize": 20}},
+  {"type": "rectangle", "id": "c", "x": 0, "y": 420, "width": 190, "height": 70, "roundness": {"type": 3}, "backgroundColor": "#E6E9FB", "fillStyle": "solid", "strokeColor": "#6D4FD0", "label": {"text": "Branch three", "fontSize": 20}},
+  {"type": "rectangle", "id": "d", "x": 610, "y": 420, "width": 190, "height": 70, "roundness": {"type": 3}, "backgroundColor": "#EEECE6", "fillStyle": "solid", "strokeColor": "#6F6A64", "label": {"text": "Branch four", "fontSize": 20}},
+  {"type": "arrow", "x": 320, "y": 215, "start": {"id": "center"}, "end": {"id": "a"}, "points": [[0, 0], [-125, -135]]},
+  {"type": "arrow", "x": 480, "y": 215, "start": {"id": "center"}, "end": {"id": "b"}, "points": [[0, 0], [125, -135]]},
+  {"type": "arrow", "x": 320, "y": 295, "start": {"id": "center"}, "end": {"id": "c"}, "points": [[0, 0], [-125, 130]]},
+  {"type": "arrow", "x": 480, "y": 295, "start": {"id": "center"}, "end": {"id": "d"}, "points": [[0, 0], [125, 130]]}
+]
