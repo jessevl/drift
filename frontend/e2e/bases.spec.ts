@@ -241,3 +241,30 @@ test('an edit is kept when another cell is clicked', async ({ page }) => {
   await expect(options).toBeHidden();
   await expect.poll(async () => (await first())?.f_tags).toEqual(['o_red']);
 });
+
+test('a number typed into a cell is kept by Tab and by a click on the next column, even one digit', async ({ page }) => {
+  await openSignedIn(page, '/bases');
+  const fields = { f_name: { name: 'Name', type: 'text' }, f_qty: { name: 'Qty', type: 'number' }, f_cost: { name: 'Cost', type: 'number' } };
+  const id = await makeBase(page, `Numbers ${Date.now()}`, docOf('f_name', fields), created);
+  await batch(page, id, [{ op: 'create', id: 'numrow000000001', order: 'a0', cells: { f_name: cell('One') } }]);
+  await open(page, id);
+  const data = async () => (await serverRows(page, id))[0]?.data;
+
+  // Several digits, then Tab to the next column.
+  await cellAt(page, 0, 1).click();
+  await page.keyboard.type('42');
+  await page.keyboard.press('Tab');
+  await expect.poll(async () => (await data())?.f_qty).toBe(42);
+
+  // One digit, then a click on the next column.
+  await cellAt(page, 0, 1).click();
+  await page.keyboard.type('7');
+  await cellAt(page, 0, 2).click();
+  await expect.poll(async () => (await data())?.f_qty).toBe(7);
+
+  // One digit, then Tab.
+  await cellAt(page, 0, 2).click();
+  await page.keyboard.type('5');
+  await page.keyboard.press('Tab');
+  await expect.poll(async () => (await data())?.f_cost).toBe(5);
+});

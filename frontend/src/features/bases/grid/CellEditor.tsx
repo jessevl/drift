@@ -48,8 +48,8 @@ function useCommitOnUnmount(finish: (commit: boolean) => void): void {
 
 /** The typed editor: text, long text, number, url, email, phone, rating and progress. */
 function TextEditor({ field, value, seed, onCommit, onCancel }: EditorProps) {
-  const initial = seed ?? (field.type === 'number' && typeof value === 'number' ? String(value) : cellText(field, value));
-  const [text, setText] = useState(initial);
+  const original = field.type === 'number' && typeof value === 'number' ? String(value) : cellText(field, value);
+  const [text, setText] = useState(seed ?? original);
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const done = useRef(false);
   useEffect(() => {
@@ -66,7 +66,8 @@ function TextEditor({ field, value, seed, onCommit, onCancel }: EditorProps) {
     if (done.current) return;
     done.current = true;
     if (!commit) return onCancel();
-    if (text === initial) return onCancel(); // nothing changed: nothing to write
+    // Nothing changed, nothing to write. Compared with the cell, not the seed: a value typed with one key is the seed.
+    if (text === original) return onCancel();
     const parsed = parseCellText(field, text);
     if (parsed.ok) onCommit(parsed.value);
     else onCancel(); // text that does not fit the field is dropped
