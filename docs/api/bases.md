@@ -79,7 +79,7 @@ The rules, one table in `bases/convert_rules.go` (the target type's own limits a
 
 | From \ to | Text kinds | Number kinds | Checkbox | Select, status | Multi-select | Date |
 | --- | --- | --- | --- | --- | --- | --- |
-| Text kinds (text, long text, URL, email, phone) | same text | parsed number (grouping commas, currency signs and `%` are ignored) | yes, true, y, 1, x, checked or no, false, n, 0, unchecked | option by name, created if missing | options by name, split at `,` and `;` | ISO date or datetime, `3/1/2026`, `1 Mar 2026`, `Mar 1, 2026` |
+| Text kinds (text, long text, URL, email, phone) | same text | parsed number (grouping commas, currency signs and `%` are ignored) | yes, true, y, 1, x, checked or no, false, n, 0, unchecked | option by name, created if missing | options by name, split at `,` and `;` | ISO date or datetime, `3/1/2026`, `1 Mar 2026`, `Mar 1, 2026`; `start to end` (also `start – end`) reads as a range, a reversed one swapped and an equal one a single date |
 | Number kinds (number, rating, progress) | digits | range checked | non-zero is checked | no | no | no |
 | Checkbox | Yes or No | 1 or 0 | | no | no | no |
 | Select, status | option name | no | no | same option (by id, else by name) | one option | no |

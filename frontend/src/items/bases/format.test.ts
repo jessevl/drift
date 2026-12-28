@@ -3,7 +3,7 @@
  * @description Cell text: display and parsing are inverses for every typable field type, numbers honor their format, and text that does not fit a field is refused (so a paste can report it).
  */
 import { describe, expect, it } from 'vitest';
-import { cellText, dateParts, formatNumber, parseCellText, toIsoDate, withDatePart } from './format';
+import { buildDate, cellText, dateParts, formatNumber, parseCellText, toIsoDate, withDatePart } from './format';
 import type { FieldDef } from './types';
 
 const field = (type: FieldDef['type'], config: FieldDef['config'] = {}): FieldDef => ({ id: 'f_x', name: 'X', type, config });
@@ -104,5 +104,46 @@ describe('date cells keep their time and range', () => {
     expect(withDatePart(range, 'end', '2026-03-09')).toEqual({ start: '2026-03-01', end: '2026-03-09' });
     expect(withDatePart('2026-03-01', 'start', '2026-03-04')).toBe('2026-03-04');
     expect(withDatePart(range, 'start', null)).toBeNull();
+  });
+});
+
+describe('buildDate', () => {
+  const day = field('date');
+  const timed = field('date', { time: true });
+  it('clears on an empty start and keeps a single date plain', () => {
+    expect(buildDate(day, '', '2026-03-05')).toBeNull();
+    expect(buildDate(day, '2026-03-01', null)).toBe('2026-03-01');
+    expect(buildDate(day, '2026-03-01', '')).toBe('2026-03-01');
+    expect(buildDate(day, '2026-03-01', '2026-03-01')).toBe('2026-03-01');
+  });
+  it('swaps a reversed range and trims to the field precision', () => {
+    expect(buildDate(day, '2026-03-05', '2026-03-01')).toEqual({ start: '2026-03-01', end: '2026-03-05' });
+    expect(buildDate(day, '2026-03-01T10:30', '2026-03-05T09:00')).toEqual({ start: '2026-03-01', end: '2026-03-05' });
+    expect(buildDate(timed, '2026-03-01T10:30:15', '2026-03-01T09:00')).toEqual({ start: '2026-03-01T09:00', end: '2026-03-01T10:30' });
+    expect(buildDate(day, '2026-03-01T10:30', '2026-03-01T18:00')).toBe('2026-03-01');
+  });
+});
+
+describe('typed and pasted date ranges', () => {
+  const day = field('date');
+  const range = { start: '2026-03-01', end: '2026-03-05' };
+  it('reads "to", dashes and the copy format', () => {
+    for (const text of ['2026-03-01 to 2026-03-05', '2026-03-01 – 2026-03-05', '2026-03-01 — 2026-03-05', '2026-03-01 - 2026-03-05']) {
+      expect(parseCellText(day, text)).toEqual({ ok: true, value: range });
+    }
+  });
+  it('swaps a reversed range, collapses an equal one and refuses unreadable ends', () => {
+    expect(parseCellText(day, '2026-03-05 to 2026-03-01')).toEqual({ ok: true, value: range });
+    expect(parseCellText(day, '2026-03-01 to 2026-03-01')).toEqual({ ok: true, value: '2026-03-01' });
+    expect(parseCellText(day, '2026-03-01 to soon')).toEqual({ ok: false });
+  });
+  it('round-trips a range through copy and paste, in a locale and with time', () => {
+    for (const [f, value, locale] of [
+      [day, range, undefined],
+      [day, range, 'de-DE'],
+      [field('date', { time: true }), { start: '2026-03-01T09:00', end: '2026-03-05T17:30' }, 'en-US'],
+    ] as const) {
+      expect(parseCellText(f, cellText(f, value, { locale }), { locale })).toEqual({ ok: true, value });
+    }
   });
 });
