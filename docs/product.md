@@ -94,7 +94,7 @@ A workspace has an owner, admins and members; every member sees everything in it
 
 `.dbase` files are record databases of up to 100,000 rows.
 
-- **Fields.** Text, number, currency, percent, checkbox, select, status, multi-select, date and range, rating, progress, URL, e-mail, phone, member, attachment, relation, lookup, rollup, formula (about 95 functions), auto-number, created and edited time and person, page and item links. Changing a field's type shows a preview first, and cells that do not fit keep their text.
+- **Fields.** Text, number, currency, percent, checkbox, select, status, multi-select, date (one day or a from–to range, set with the End date toggle in the grid and the record panel; `A to B` typed or pasted reads as a range), rating, progress, URL, e-mail, phone, member, attachment, relation, lookup, rollup, formula (about 95 functions), auto-number, created and edited time and person, page and item links. Changing a field's type shows a preview first, and cells that do not fit keep their text.
 - **Views.** Grid, kanban, gallery, calendar, timeline, form, chart, pivot and dashboard, each with its own filters, sorts, groups and colors. A view can be locked.
 - **Grid.** Works like a spreadsheet: ranges, copy and paste with Excel, fill handle, find and replace, grouped rows with sums, sub-rows, frozen columns, conditional colors. Undo never overwrites a collaborator's later change.
 - **Calendar and kanban.** Several date fields as layers with an hour grid; columns by option, person or date bucket, swimlanes and WIP limits.

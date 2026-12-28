@@ -1,6 +1,6 @@
 /**
  * @file CellEditor.tsx
- * @description The editors of a cell: a text field for typed types (Enter or blur commits, Escape cancels, a typed character replaces the content), a date field, a searchable option picker for select, status and multi-select with create-on-type, the member picker, the record picker and the link menu.
+ * @description The editors of a cell: a text field for typed types (Enter or blur commits, Escape cancels, a typed character replaces the content), a date panel (start, End date, end), a searchable option picker for select, status and multi-select with create-on-type, the member picker, the record picker and the link menu.
  * Used by: the grid and the expand panel.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -9,8 +9,9 @@ import { anchorOf, type PanelAnchor } from '@/items/ui/anchor';
 import { FloatingPanel } from '@/items/ui/FloatingPanel';
 import { TagBadge } from '@/items/ui/TagBadge';
 import { toHue } from '@frameer/lib/hues';
-import { cellText, dateParts, optionsOf, parseCellText, withDatePart } from '@/items/bases/format';
+import { buildDate, cellText, dateParts, optionsOf, parseCellText } from '@/items/bases/format';
 import type { BaseRow, CellValue, FieldDef } from '@/items/bases/types';
+import { DateRangeFields } from '../fields/DateRangeFields';
 import { RelationPicker } from '../fields/RelationPicker';
 import { usePickedCommit } from '../fields/usePickedCommit';
 import { MemberPicker } from '../fields/MemberCells';
@@ -113,38 +114,60 @@ function TextEditor({ field, value, seed, onCommit, onCancel }: EditorProps) {
   );
 }
 
+/** The cell value as the editor compares it: both ends cut to the field's precision, so an untouched cell is not a change. */
+function normalDate(field: FieldDef, value: CellValue): string {
+  const { start, end } = dateParts(value);
+  return JSON.stringify(buildDate(field, start, end));
+}
+
+/**
+ * The date editor: a small panel on the cell with the start, the End date checkbox and the end. Enter, a click outside
+ * and focus leaving the panel save; Escape cancels; a click on another cell unmounts it, which saves too. Nothing
+ * changed is a cancel, not a write.
+ */
 function DateEditor({ field, value, onCommit, onCancel }: EditorProps) {
-  const withTime = field.config.time === true;
-  const { start } = dateParts(value);
-  const shownStart = withTime ? start.slice(0, 16) : start.slice(0, 10);
-  const [text, setText] = useState(shownStart);
-  const ref = useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = useState<CellValue>(() => {
+    const { start, end } = dateParts(value);
+    return buildDate(field, start, end);
+  });
+  const [anchor, setAnchor] = useState<PanelAnchor | null>(null);
+  const holder = useRef<HTMLDivElement>(null);
   const done = useRef(false);
-  useEffect(() => ref.current?.focus(), []);
+  useEffect(() => {
+    if (holder.current) setAnchor(anchorOf(holder.current));
+  }, []);
   const finish = (commit: boolean) => {
     if (done.current) return;
     done.current = true;
-    // A range keeps its end; editing the start of a range must not turn it into a single date.
-    if (commit && text !== shownStart) onCommit(withDatePart(value, 'start', text === '' ? null : text));
+    if (commit && JSON.stringify(draft) !== normalDate(field, value)) onCommit(draft);
     else onCancel();
   };
   useCommitOnUnmount(finish);
   return (
-    <input
-      ref={ref}
-      type={withTime ? 'datetime-local' : 'date'}
-      value={text}
-      aria-label={field.name}
-      className={INPUT}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={() => finish(true)}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          e.stopPropagation();
-          finish(false);
-        } else if (e.key === 'Enter') finish(true);
-      }}
-    />
+    <div ref={holder} className="h-full w-full">
+      {anchor ? (
+        <FloatingPanel anchor={anchor} onClose={() => finish(true)} onEscape={() => finish(false)} label={`${field.name} date`} className="w-60 p-2">
+          <div
+            onBlur={(e) => {
+              // Focus moves between the inputs; only leaving the panel saves.
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) finish(true);
+            }}
+            onMouseDown={(e) => {
+              // A press on the panel's padding or a label must not blur the inputs (that would save).
+              const target = e.target as HTMLElement;
+              if (!(target instanceof HTMLInputElement) || target.type === 'checkbox') e.preventDefault();
+            }}
+            onKeyDown={(e) => {
+              // Tab walks the panel's controls; the grid must not step to the next cell.
+              if (e.key === 'Tab') e.stopPropagation();
+              else if (e.key === 'Enter') finish(true);
+            }}
+          >
+            <DateRangeFields field={field} value={draft} onChange={setDraft} />
+          </div>
+        </FloatingPanel>
+      ) : null}
+    </div>
   );
 }
 

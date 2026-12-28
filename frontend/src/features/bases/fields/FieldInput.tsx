@@ -4,13 +4,14 @@
  * Used by: the expand panel and the form view.
  */
 import { useState } from 'react';
-import { cellText, dateParts, optionsOf, parseCellText, withDatePart } from '@/items/bases/format';
+import { cellText, optionsOf, parseCellText } from '@/items/bases/format';
 import type { BaseRow, CellValue, FieldDef } from '@/items/bases/types';
 import { CellView } from '../grid/Cell';
 import { LinkCellView, LinkEditor } from '../grid/LinkCells';
 import { RelationPicker } from './RelationPicker';
 import { MemberChips, MemberPicker } from './MemberCells';
 import { AttachmentInput } from './AttachmentInput';
+import { DateRangeFields } from './DateRangeFields';
 import { CONTROL } from './controls';
 import { Select } from '@frameer/components/ui';
 
@@ -126,29 +127,8 @@ export function FieldInput({ field, value, row, onChange }: { field: FieldDef; v
         </div>
       );
     }
-    case 'date': {
-      // Time and the end of a range are kept: the input type follows the field, and a range edits both ends.
-      const withTime = field.config.time === true;
-      const parts = dateParts(value);
-      const cut = (iso: string | undefined) => (iso ? (withTime ? iso.slice(0, 16) : iso.slice(0, 10)) : '');
-      const input = (part: 'start' | 'end', label: string) => (
-        <input
-          type={withTime ? 'datetime-local' : 'date'}
-          aria-label={label}
-          value={cut(parts[part])}
-          onChange={(e) => onChange(withDatePart(value, part, e.target.value === '' ? null : e.target.value))}
-          className={`${CONTROL} h-8`}
-        />
-      );
-      if (parts.end === undefined) return input('start', field.name);
-      return (
-        <div className="flex items-center gap-2">
-          {input('start', `${field.name}, start`)}
-          <span className="text-[var(--ink-2)]">to</span>
-          {input('end', `${field.name}, end`)}
-        </div>
-      );
-    }
+    case 'date':
+      return <DateRangeFields field={field} value={value} onChange={onChange} />;
     case 'longText':
       return <textarea aria-label={field.name} rows={4} value={text} onChange={(e) => setText(e.target.value)} onBlur={commitText} className={`${CONTROL} py-1`} />;
     case 'text':
