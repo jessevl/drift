@@ -188,6 +188,22 @@ func TestConvertDates(t *testing.T) {
 	}
 }
 
+func TestConvertDateRanges(t *testing.T) {
+	w := newWorld(t)
+	w.seed()
+	w.apply(bases_set(row1, "f_url", "2026-05-04 to 2026-05-09"), bases_set(row2, "f_url", "9 May 2026 – 4 May 2026"), bases_set(row3, "f_url", "2026-05-04 to 2026-05-04"))
+	code, res := w.convert(w.member, "f_url", `{"type":"date","apply":true}`)
+	if code != http.StatusOK || res.Converted != 3 || res.Failed != 0 {
+		t.Fatalf("convert = %d %+v", code, res)
+	}
+	want := map[string]string{row1: `{"end":"2026-05-09","start":"2026-05-04"}`, row2: `{"end":"2026-05-09","start":"2026-05-04"}`, row3: `"2026-05-04"`}
+	for id, v := range want {
+		if got := string(w.row(id).Data["f_url"]); got != v {
+			t.Errorf("row %s = %s, want %s", id, got, v)
+		}
+	}
+}
+
 func TestConvertRejectsWhatItCannotDo(t *testing.T) {
 	w := newWorld(t)
 	w.seed()

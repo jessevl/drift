@@ -205,15 +205,15 @@ export function parseCellText(field: FieldDef, text: string, options: TextOption
     }
     case 'date': {
       if (trimmed === '') return clear;
-      // A range reads back from the text a copy writes: "start – end".
-      const ends = trimmed.split(/\s+[–—-]\s+/);
+      // A range reads back from the text a copy writes ("start – end") and from "start to end"; the spaces keep ISO hyphens whole.
+      const ends = trimmed.split(/\s+(?:to|[–—-])\s+/i);
       if (ends.length === 2) {
         const start = toIsoDate(ends[0] ?? '', locale);
         const end = toIsoDate(ends[1] ?? '', locale);
-        return start !== null && end !== null ? { ok: true, value: { start, end } } : { ok: false };
+        return start !== null && end !== null ? { ok: true, value: buildDate(field, start, end) } : { ok: false };
       }
       const iso = toIsoDate(trimmed, locale);
-      return iso === null ? { ok: false } : { ok: true, value: iso };
+      return iso === null ? { ok: false } : { ok: true, value: buildDate(field, iso, null) };
     }
     case 'url':
     case 'email':
@@ -278,4 +278,18 @@ export function withDatePart(value: unknown, part: 'start' | 'end', next: string
   const e = part === 'end' ? next ?? undefined : end;
   if (s === '') return null;
   return e ? { start: s, end: e } : s;
+}
+
+/**
+ * The cell value for a start and an optional end, the one rule the grid editor, the panel control and typed text share
+ * with the server's conversion: an empty start clears, no or an equal end is a plain date, a reversed range is swapped,
+ * and both ends are cut to the field's precision (a day, or a minute with `config.time`).
+ */
+export function buildDate(field: FieldDef, start: string, end: string | null | undefined): CellValue {
+  const size = field.config.time === true ? 16 : 10;
+  const from = start.slice(0, size);
+  if (from === '') return null;
+  const to = (end ?? '').slice(0, size);
+  if (to === '' || to === from) return from;
+  return to < from ? { start: to, end: from } : { start: from, end: to };
 }

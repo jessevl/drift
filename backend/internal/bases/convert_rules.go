@@ -152,6 +152,35 @@ func parseISODate(text string) (string, bool) {
 	return "", false
 }
 
+// rangeSeparator splits "A to B" and "A – B" (also the em dash and a spaced hyphen); the spaces keep ISO hyphens whole.
+var rangeSeparator = regexp.MustCompile(`\s+(?:to|[–—-])\s+`)
+
+// parseDateText reads a single date or a range of two. A reversed range is swapped and an equal one is a plain date,
+// the same rules the grid applies to a range it builds.
+func parseDateText(text string) (json.RawMessage, bool) {
+	sides := rangeSeparator.Split(text, -1)
+	if len(sides) != 2 {
+		iso, ok := parseISODate(text)
+		if !ok {
+			return nil, false
+		}
+		return quote(iso), true
+	}
+	from, ok1 := parseISODate(strings.TrimSpace(sides[0]))
+	to, ok2 := parseISODate(strings.TrimSpace(sides[1]))
+	if !ok1 || !ok2 {
+		return nil, false
+	}
+	if to < from {
+		from, to = to, from
+	}
+	if from == to {
+		return quote(from), true
+	}
+	b, err := json.Marshal(map[string]string{"start": from, "end": to})
+	return b, err == nil
+}
+
 var (
 	isoDateTime = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$`)
 	numberJunk  = regexp.MustCompile(`[\s,$€£¥%]`)
@@ -307,11 +336,10 @@ var rules = map[[2]family]rule{
 	},
 	{famText, famDate}: func(c *converter, v json.RawMessage) (json.RawMessage, bool) {
 		s, ok := c.textOf(v)
-		iso, good := parseISODate(strings.TrimSpace(s))
-		if !ok || !good {
+		if !ok {
 			return nil, false
 		}
-		return quote(iso), true
+		return parseDateText(strings.TrimSpace(s))
 	},
 
 	{famNumber, famText}: func(c *converter, v json.RawMessage) (json.RawMessage, bool) {

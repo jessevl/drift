@@ -7,6 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { session } from './page-helpers';
 import { TIMEOUTS, openSignedIn } from './test-config';
 import { pickOption } from './select-helpers';
+import { batch, cell, docOf, makeBase, open } from './bases-helpers';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -171,4 +172,72 @@ test('the toolbar is keyboard reachable, labelled, and keeps the rest in More', 
   // A narrow window wraps the pills instead of hiding them.
   await page.setViewportSize({ width: 640, height: 900 });
   await expect(page.getByTestId('filter')).toBeVisible();
+});
+
+test('a date cell takes a from-to range in the grid editor and keeps its end', async ({ page }) => {
+  await openSignedIn(page, '/bases');
+  const id = await makeBase(page, `Ranges ${Date.now()}`, docOf('f_name', { f_name: { name: 'Name', type: 'text' }, f_due: { name: 'Due', type: 'date' } }), created);
+  await batch(page, id, [{ op: 'create', id: 'rangerow0000001', order: 'a0', cells: { f_name: cell('Trip') } }]);
+  await open(page, id);
+
+  await cellAt(page, 0, 1).click();
+  await page.keyboard.press('F2');
+  const panel = page.getByRole('dialog', { name: 'Due date' });
+  await expect(panel).toBeVisible();
+  await expect(panel.getByLabel('Due', { exact: true })).toBeFocused();
+  await panel.getByLabel('Due', { exact: true }).fill('2026-03-01');
+  await panel.getByLabel('End date').check();
+  await panel.getByLabel('Due, end').fill('2026-03-05');
+  await page.keyboard.press('Enter');
+  await expect(panel).toBeHidden();
+  await expect(cellAt(page, 0, 1)).toContainText('–');
+  await expect.poll(async () => (await serverRows(page, id))[0]?.data.f_due).toEqual({ start: '2026-03-01', end: '2026-03-05' });
+
+  // Reopened, the toggle is on and the end is kept; Escape closes without a change.
+  await cellAt(page, 0, 1).click();
+  await page.keyboard.press('F2');
+  await expect(panel.getByLabel('End date')).toBeChecked();
+  await expect(panel.getByLabel('Due, end')).toHaveValue('2026-03-05');
+  await panel.getByLabel('Due, end').fill('2026-03-09');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(cellAt(page, 0, 1)).toContainText('–');
+  expect((await serverRows(page, id))[0]?.data.f_due).toEqual({ start: '2026-03-01', end: '2026-03-05' });
+});
+
+test('an edit is kept when another cell is clicked', async ({ page }) => {
+  await openSignedIn(page, '/bases');
+  const fields = {
+    f_name: { name: 'Name', type: 'text' },
+    f_due: { name: 'Due', type: 'date' },
+    f_tags: { name: 'Tags', type: 'multiSelect', config: { options: [{ id: 'o_red', name: 'Red' }, { id: 'o_blue', name: 'Blue' }] } },
+  };
+  const id = await makeBase(page, `Leave ${Date.now()}`, docOf('f_name', fields), created);
+  await batch(page, id, [
+    { op: 'create', id: 'leaverow0000001', order: 'a0', cells: { f_name: cell('One') } },
+    { op: 'create', id: 'leaverow0000002', order: 'a1', cells: { f_name: cell('Two') } },
+  ]);
+  await open(page, id);
+  const first = async () => (await serverRows(page, id)).find((r) => r.data.f_name !== 'Two')?.data;
+
+  // Text: type, then click another cell without pressing Enter.
+  await cellAt(page, 0, 0).click();
+  await page.keyboard.type('Renamed');
+  await cellAt(page, 1, 1).click();
+  await expect(cellAt(page, 0, 0)).toContainText('Renamed');
+  await expect.poll(async () => (await first())?.f_name).toBe('Renamed');
+
+  // Date: pick a day in the panel, then click another cell.
+  await cellAt(page, 0, 1).dblclick();
+  await page.getByRole('dialog', { name: 'Due date' }).getByLabel('Due', { exact: true }).fill('2026-03-01');
+  await cellAt(page, 1, 0).click();
+  await expect.poll(async () => (await first())?.f_due).toBe('2026-03-01');
+
+  // Multi-select: choose an option, then click another cell.
+  await cellAt(page, 0, 2).dblclick();
+  const options = page.getByRole('dialog', { name: 'Tags options' });
+  await options.getByRole('option', { name: 'Red' }).click();
+  await cellAt(page, 1, 0).click();
+  await expect(options).toBeHidden();
+  await expect.poll(async () => (await first())?.f_tags).toEqual(['o_red']);
 });

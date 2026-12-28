@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import * as XLSX from 'xlsx';
 import { emptyBaseDoc, type BaseDoc } from '@/items/bases/types';
 import { addField } from '../docOps';
+import { sheetValue } from './exportXlsx';
 import { buildPlan, issuesCsv, matchField } from './convert';
 import { detectColumn, importConfig } from './detect';
 import { ImportSession } from './session';
@@ -212,5 +213,15 @@ describe('import keeps formats', () => {
     const { read } = readSheet(workbookBytes({ S: ws }), 'S');
     expect(read.preview[0]).toEqual(['12.5%']);
     expect(read.columns[0]?.hints.number).toEqual({ style: 'percent', decimals: 1 });
+  });
+});
+
+describe('sheetValue dates', () => {
+  const due = { id: 'f_due', name: 'Due', type: 'date' as const, config: {} };
+  it('keeps a single date as a date and writes a range as its text', () => {
+    expect(sheetValue(due, '2026-03-01')).toEqual(new Date(2026, 2, 1));
+    const text = sheetValue(due, { start: '2026-03-01', end: '2026-03-05' });
+    expect(typeof text).toBe('string');
+    expect(text).toContain('–');
   });
 });

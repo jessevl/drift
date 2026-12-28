@@ -5,6 +5,7 @@
  *
  * It focuses the control marked `data-autofocus` when it has one (the add menu's main action, so Enter runs it), else its first control. It grows from its trigger on its solid material without fading (`motion-pop-solid`): a fade from 0 showed the page through it while it played.
  * On a phone a menu can ask for `sheet`: the same panel docked to the bottom edge over a scrim, with a grab handle and an optional header (the item's name and meta line), so every menu is reachable by thumb and by screen reader. Dragging the handle or the header down puts the sheet away; a sheet with a text field takes `bottomInset` to ride above the on-screen keyboard.
+ * `onEscape` (default `onClose`) lets a panel that saves on close cancel on Escape instead, such as the grid's date editor. The document listeners call the latest `onClose` and `onEscape`, not those of the render the panel opened in, so a panel that saves its state on close sees what was picked since.
  * Used by: every menu and picker of the item UI kit.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
@@ -16,6 +17,8 @@ const MARGIN = 8;
 interface FloatingPanelProps {
   anchor: PanelAnchor;
   onClose: () => void;
+  /** Called on Escape instead of `onClose`. */
+  onEscape?: () => void;
   /** The accessible name of the panel. */
   label: string;
   children: ReactNode;
@@ -64,9 +67,14 @@ function useSwipeDown(onClose: () => void) {
   };
 }
 
-export function FloatingPanel({ anchor, onClose, label, children, className = '', role = 'dialog', autoFocus = true, sheet = false, header, bottomInset = 0 }: FloatingPanelProps) {
+export function FloatingPanel({ anchor, onClose, onEscape, label, children, className = '', role = 'dialog', autoFocus = true, sheet = false, header, bottomInset = 0 }: FloatingPanelProps) {
   const ref = useRef<HTMLDivElement>(null);
   const swipe = useSwipeDown(onClose);
+  // The listeners below are added once per opening; they read the handlers through this ref so they never run a stale one.
+  const handlers = useRef({ onClose, onEscape });
+  useEffect(() => {
+    handlers.current = { onClose, onEscape };
+  });
   const [position, setPosition] = useState<{ left: number; top: number; bottom?: number } | null>(null);
 
   // Keep the panel inside the window: flip above the anchor and to its left when there is no room.
@@ -108,12 +116,12 @@ export function FloatingPanel({ anchor, onClose, label, children, className = ''
 
     const onMouseDown = (event: MouseEvent) => {
       // A press inside another panel (a menu opened from this one) is not a press outside.
-      if (el && !el.contains(event.target as Node) && !(event.target as Element).closest('[data-floating-panel]')) onClose();
+      if (el && !el.contains(event.target as Node) && !(event.target as Element).closest('[data-floating-panel]')) handlers.current.onClose();
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
-        onClose();
+        (handlers.current.onEscape ?? handlers.current.onClose)();
       }
     };
     document.addEventListener('mousedown', onMouseDown);

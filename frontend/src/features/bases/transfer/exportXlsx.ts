@@ -8,7 +8,7 @@
  */
 import { queryRows, toBaseRow } from '@/api/baseRowsApi';
 import { cellOf } from '@/items/bases/evaluate';
-import { cellText } from '@/items/bases/format';
+import { cellText, dateParts } from '@/items/bases/format';
 import { liveFields, type BaseDoc, type BaseRow, type FieldDef, type ViewDef } from '@/items/bases/types';
 import type { PivotModel } from '../pivot/pivotModel';
 import type { PivotSpec } from '../pivot/pivotSpec';
@@ -33,7 +33,8 @@ export function sheetValue(field: FieldDef, value: unknown): string | number | b
     case 'date':
     case 'createdTime':
     case 'lastEditedTime': {
-      const start = typeof value === 'string' ? value : typeof value === 'object' && value !== null && 'start' in value ? String((value as { start: unknown }).start) : '';
+      const { start, end } = dateParts(value);
+      if (end !== undefined && end !== '') return cellText(field, value); // a range keeps both ends as its text
       if (!/^\d{4}-\d{2}-\d{2}/.test(start)) return cellText(field, value);
       const [y, m, d] = start.slice(0, 10).split('-').map(Number);
       const time = /[T ](\d{2}):(\d{2})/.exec(start);
