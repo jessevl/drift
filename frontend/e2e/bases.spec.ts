@@ -241,3 +241,66 @@ test('an edit is kept when another cell is clicked', async ({ page }) => {
   await expect(options).toBeHidden();
   await expect.poll(async () => (await first())?.f_tags).toEqual(['o_red']);
 });
+
+test('a number typed into a cell is kept by Tab and by a click on the next column, even one digit', async ({ page }) => {
+  await openSignedIn(page, '/bases');
+  const fields = { f_name: { name: 'Name', type: 'text' }, f_qty: { name: 'Qty', type: 'number' }, f_cost: { name: 'Cost', type: 'number' } };
+  const id = await makeBase(page, `Numbers ${Date.now()}`, docOf('f_name', fields), created);
+  await batch(page, id, [{ op: 'create', id: 'numrow000000001', order: 'a0', cells: { f_name: cell('One') } }]);
+  await open(page, id);
+  const data = async () => (await serverRows(page, id))[0]?.data;
+
+  // Several digits, then Tab to the next column.
+  await cellAt(page, 0, 1).click();
+  await page.keyboard.type('42');
+  await page.keyboard.press('Tab');
+  await expect.poll(async () => (await data())?.f_qty).toBe(42);
+
+  // One digit, then a click on the next column.
+  await cellAt(page, 0, 1).click();
+  await page.keyboard.type('7');
+  await cellAt(page, 0, 2).click();
+  await expect.poll(async () => (await data())?.f_qty).toBe(7);
+
+  // One digit, then Tab.
+  await cellAt(page, 0, 2).click();
+  await page.keyboard.type('5');
+  await page.keyboard.press('Tab');
+  await expect.poll(async () => (await data())?.f_cost).toBe(5);
+});
+
+test('the table extends from the keyboard and the empty lines, and typed cells save on Tab and arrows', async ({ page }) => {
+  await openSignedIn(page, '/bases');
+  const fields = { f_name: { name: 'Name', type: 'text' }, f_qty: { name: 'Qty', type: 'number' } };
+  const id = await makeBase(page, `Extend ${Date.now()}`, docOf('f_name', fields), created);
+  await batch(page, id, [{ op: 'create', id: 'extrow000000001', order: 'a0', cells: { f_name: cell('One') } }]);
+  await open(page, id);
+  const server = () => serverRows(page, id);
+
+  // One digit and Tab saves it; Tab on the last cell of the last row adds a row and lands on its first cell.
+  await cellAt(page, 0, 1).click();
+  await page.keyboard.type('2');
+  await page.keyboard.press('Tab');
+  await expect.poll(async () => (await server())[0]?.data.f_qty).toBe(2);
+  await expect(rowsOf(page)).toHaveCount(2);
+  await expect(cellAt(page, 1, 0)).toHaveAttribute('aria-selected', 'true');
+
+  // Typing then an arrow saves and steps: right to Qty, then up to the first row.
+  await page.keyboard.type('Two');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.type('3');
+  await page.keyboard.press('ArrowUp');
+  await expect(cellAt(page, 0, 1)).toHaveAttribute('aria-selected', 'true');
+  await expect.poll(async () => (await server()).find((r) => r.data.f_name === 'Two')?.data.f_qty).toBe(3);
+
+  // A click on the empty lines under the rows adds a record with the clicked column selected.
+  const filler = page.getByTestId('grid-filler');
+  const qtyColumn = filler.locator('[data-col="1"]');
+  await qtyColumn.click({ position: { x: 20, y: 10 } });
+  await expect(rowsOf(page)).toHaveCount(3);
+  await expect(cellAt(page, 2, 1)).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.type('9');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await server()).length).toBe(3);
+  await expect.poll(async () => (await server()).some((r) => r.data.f_qty === 9)).toBe(true);
+});

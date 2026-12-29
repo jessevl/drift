@@ -1,6 +1,6 @@
 /**
  * @file gridKeys.ts
- * @description The grid's keyboard, as a spreadsheet's: arrows move (Shift extends, ⌘ jumps to the edge of the filled block), Tab and Enter step, Enter or F2 opens the editor (editable.ts has the rule), Escape lets go of the selection, Delete clears, ⌘Z and ⇧⌘Z undo and redo, ⌘A selects all, ⌘D and ⌘R fill down and right, ⌘F opens find, Space toggles a checkbox, the Menu key opens the row menu, and typing starts editing.
+ * @description The grid's keyboard, as a spreadsheet's: arrows move (Shift extends, ⌘ jumps to the edge of the filled block), Tab and Enter step (Tab on the last cell adds a row), an arrow in an editor opened by typing saves and steps, Enter or F2 opens the editor (editable.ts has the rule), Escape lets go of the selection, Delete clears, ⌘Z and ⇧⌘Z undo and redo, ⌘A selects all, ⌘D and ⌘R fill down and right, ⌘F opens find, Space toggles a checkbox, the Menu key opens the row menu, and typing starts editing.
  * Used by: the grid.
  */
 import type { KeyboardEvent } from 'react';
@@ -13,6 +13,7 @@ import type { Editing } from './GridRow';
 import { escape, move, rangeOf, rangesOf, type MoveKey, type Selection } from './selection';
 import type { RowActions } from './useRowActions';
 
+const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter', 'Home', 'End', 'PageUp', 'PageDown']);
 
 export interface KeyContext {
@@ -29,6 +30,8 @@ export interface KeyContext {
   clear: () => void;
   startEdit: (row: number, col: number, seed?: string) => void;
   stopEdit: () => void;
+  /** Adds a row after the last one and selects it in that column; absent where the grid cannot (read-only, windowed). */
+  appendRow?: (col: number) => void;
   focusGrid: () => void;
   openRowMenu: (ids: string[]) => void;
   openFind: () => void;
@@ -51,17 +54,26 @@ export function onGridKey(event: KeyboardEvent<HTMLElement>, k: KeyContext): voi
     k.openRowMenu(rows.slice(range.top, range.bottom + 1).map((row) => row.id));
     return;
   }
+  // Tab on the last cell of the last row adds a row, as in a spreadsheet's table.
+  const appends = event.key === 'Tab' && !event.shiftKey && k.appendRow !== undefined && sel.focus.row === rows.length - 1 && sel.focus.col === fields.length - 1;
   if (editing) {
-    if (event.key === 'Enter' || event.key === 'Tab') {
-      // The editor commits on this key; the selection then steps on.
+    // The editor commits on Enter and Tab, and on an arrow when it was opened by typing (it then prevents the arrow's
+    // default, which tells the two apart); the selection then steps on.
+    if (event.key === 'Enter' || event.key === 'Tab' || (ARROWS.has(event.key) && event.defaultPrevented)) {
       const next = move(sel, event.key as MoveKey, { shift: event.shiftKey, rows: rows.length, cols: fields.length });
       queueMicrotask(() => {
         k.stopEdit();
-        k.select(next);
+        if (appends) k.appendRow?.(0);
+        else k.select(next);
         k.focusGrid();
       });
       if (event.key === 'Tab') event.preventDefault();
     }
+    return;
+  }
+  if (appends) {
+    event.preventDefault();
+    k.appendRow?.(0);
     return;
   }
   const { row, col } = sel.focus;

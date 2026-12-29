@@ -177,6 +177,26 @@ export function Grid(props: GridProps) {
     setEditing({ row, col, seed });
   };
 
+  // A row added from the grid (a click on the empty lines, Tab on the last cell) is selected once it shows: a sort or a
+  // group may place it anywhere, so it is found by id. A base read in windows has no last row on the device to add after.
+  const [added, setAdded] = useState<{ id: string; col: number } | null>(null);
+  const canAppend = !readOnly && !hasMore && windowed === undefined;
+  const appendRow = (col: number) => {
+    if (!canAppend) return;
+    void actions.addRow().then((row) => {
+      if (row) setAdded({ id: row.id, col });
+    });
+  };
+  const addedAt = added ? rows.findIndex((r) => r.id === added.id) : -1;
+  useEffect(() => {
+    if (!added || addedAt < 0) return;
+    select(single(addedAt, Math.min(added.col, Math.max(0, fields.length - 1))));
+    focusGrid();
+    setAdded(null); // the row is selected once, when it first shows
+    // Runs when the added row shows up in the rows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addedAt]);
+
   // Drag to extend the selection, and the end of a fill handle drag.
   const fillRef = useRef(fill);
   fillRef.current = fill;
@@ -330,6 +350,7 @@ export function Grid(props: GridProps) {
             clear: () => onSelectionChange(null),
             startEdit,
             stopEdit: () => setEditing(null),
+            appendRow: canAppend ? appendRow : undefined,
             focusGrid,
             openRowMenu: (ids) => {
               const box = scroller.current?.getBoundingClientRect();
@@ -404,10 +425,11 @@ export function Grid(props: GridProps) {
           })}
         </div>
         {/* Empty grid lines carry on to the footer, so a short table still fills the stage. */}
-        <div aria-hidden="true" data-testid="grid-filler" style={{ minWidth: total, backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${rowHeight - 1}px, var(--line) ${rowHeight - 1}px, var(--line) ${rowHeight}px)` }} className="flex min-h-0 flex-1">
+        {/* A click on them adds a record, as on a spreadsheet's next empty line (the keyboard has Tab on the last cell and "+ Record"). */}
+        <div aria-hidden="true" data-testid="grid-filler" onMouseDown={canAppend ? (e) => e.button === 0 && appendRow(Number((e.target as HTMLElement).closest<HTMLElement>('[data-col]')?.dataset.col ?? 0)) : undefined} style={{ minWidth: total, backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${rowHeight - 1}px, var(--line) ${rowHeight - 1}px, var(--line) ${rowHeight}px)` }} className="flex min-h-0 flex-1">
           <div style={{ width: NUMBER_COL }} className="sticky left-0 z-10 flex-shrink-0 border-r border-[var(--line)] bg-[var(--paper-2)]" />
-          {columns.map((column) => (
-            <div key={column.field.id} style={{ width: column.width, ...frozenStyle(column) }} className={`flex-shrink-0 border-r border-[var(--line)] ${column.pinned ? 'z-10 bg-[var(--paper)] [background-image:inherit]' : ''}`} />
+          {columns.map((column, col) => (
+            <div key={column.field.id} data-col={col} style={{ width: column.width, ...frozenStyle(column) }} className={`flex-shrink-0 border-r border-[var(--line)] ${column.pinned ? 'z-10 bg-[var(--paper)] [background-image:inherit]' : ''}`} />
           ))}
           <div style={{ width: GHOST_COL }} className="sticky right-0 z-10 flex-shrink-0 border-l border-dashed border-[var(--line-2)] bg-[var(--paper-2)]" />
         </div>
