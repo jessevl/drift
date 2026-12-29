@@ -1,6 +1,6 @@
 /**
  * @file CellEditor.tsx
- * @description The editors of a cell: a text field for typed types (Enter or blur commits, Escape cancels, a typed character replaces the content), a date panel (start, End date, end), a searchable option picker for select, status and multi-select with create-on-type, the member picker, the record picker and the link menu.
+ * @description The editors of a cell: a text field for typed types (Enter, Tab or blur commits, Escape cancels, a typed character replaces the content and then an arrow commits too), a date panel (start, End date, end), a searchable option picker for select, status and multi-select with create-on-type, the member picker, the record picker and the link menu.
  * Used by: the grid and the expand panel.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -109,6 +109,11 @@ function TextEditor({ field, value, seed, onCommit, onCancel }: EditorProps) {
           finish(false);
         } else if (e.key === 'Enter' || e.key === 'Tab') {
           finish(true); // the grid moves the selection on the same key
+        } else if (seed !== undefined && e.key.startsWith('Arrow') && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          // Opened by typing, the editor is a spreadsheet's entry: an arrow saves and the grid steps on (prevented, so the
+          // grid can tell it from an arrow that moves the caret in an editor opened with Enter, F2 or a double click).
+          e.preventDefault();
+          finish(true);
         }
       }}
     />

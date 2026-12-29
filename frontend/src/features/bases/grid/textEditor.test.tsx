@@ -1,6 +1,6 @@
 /**
  * @file textEditor.test.tsx
- * @description The grid's typed editor: a value typed into a selected cell (the first key opens the editor and seeds it) is saved by Enter, Tab, a blur and a click on another cell (unmount), even when it is that one key; an untouched cell is not written.
+ * @description The grid's typed editor: a value typed into a selected cell (the first key opens the editor and seeds it) is saved by Enter, Tab, a blur and a click on another cell (unmount), even when it is that one key; opened by typing, an arrow saves too; an untouched cell is not written.
  */
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -45,6 +45,17 @@ describe('the typed editor', () => {
     fireEvent.change(input, { target: { value: '42' } });
     fireEvent.keyDown(input, { key: 'Tab' });
     expect(onCommit).toHaveBeenCalledWith(42);
+  });
+
+  it('saves on an arrow when it was opened by typing, and leaves the arrow to the caret otherwise', () => {
+    const typed = open(qty, null, '2');
+    fireEvent.keyDown(typed.input, { key: 'ArrowRight' });
+    expect(typed.onCommit).toHaveBeenCalledWith(2);
+    typed.view.unmount();
+    const opened = open(name, 'Old');
+    fireEvent.change(opened.input, { target: { value: 'Older' } });
+    fireEvent.keyDown(opened.input, { key: 'ArrowLeft' });
+    expect(opened.onCommit).not.toHaveBeenCalled();
   });
 
   it('writes nothing when the cell is left as it was', () => {
