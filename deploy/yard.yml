@@ -4,7 +4,7 @@
 # The image tag is the release this file shipped with; the release bump commit keeps it equal to VERSION.
 services:
   drift:
-    image: ghcr.io/jessevl/drift:0.9.5
+    image: ghcr.io/jessevl/drift:0.9.6
     restart: unless-stopped
     ports:
       - "127.0.0.1:8090:8090"
