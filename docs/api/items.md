@@ -114,7 +114,7 @@ Photos and videos of a workspace, newest capture first. Query:
 | `nolocation=1` | Only files without a GPS position (`lat = 0 AND lon = 0`); the client sends `kind=photo` with it. Not with `places=1` (`400`). `GET /api/media/summary` counts its months as the month counters minus the located photos, so no query scans the photos that have none; `bytes` and `videos` are left out, as for `places=1`. |
 | `person=<id>` | Only photos with a face of that person (People, see [people.md](people.md)); also accepted by the summary. |
 
-Response `200`: `{"items": [Item (tiles shape)…], "nextCursor": …, "prevCursor": …}`, ordered by `takenLocal` (the local capture time: the EXIF or container date plus the offset where the photo was taken, the upload time, or the uploader's `modified` hint, until the extraction job has read the file), then id; each tile carries `takenLocal`. `nextCursor` continues toward older photos; `prevCursor` toward newer ones and is set for an `at` page (and a `newer` page) when there are newer photos. Served by `idx_items_media_local` in both directions. Day and month boundaries (`at`, the summary months) are the photographer's local ones, so a photo taken at 00:30+01:00 sits under its own day. A photo whose offset is unknown is placed by its wall clock.
+Response `200`: `{"items": [Item (tiles shape)…], "nextCursor": …, "prevCursor": …}`, ordered by `takenLocal` (the local capture time: the EXIF, XMP or container date plus the offset where the photo was taken, else the date in the file's name, the uploader's `modified` hint or the upload time), then id; each tile carries `takenLocal`. `nextCursor` continues toward older photos; `prevCursor` toward newer ones and is set for an `at` page (and a `newer` page) when there are newer photos. Served by `idx_items_media_local` in both directions. Day and month boundaries (`at`, the summary months) are the photographer's local ones, so a photo taken at 00:30+01:00 sits under its own day. A photo whose offset is unknown is placed by its wall clock.
 
 `meta.screenshot` is written by the extraction job (and by the `media-screenshots` backfill for older photos): a file name that starts with `Screenshot`, `Screen Shot`, `Schermafbeelding`, `Bildschirmfoto`, `Capture d'écran` or `Captura de pantalla` (any case), or a PNG without an EXIF `Make`. `meta.width` and `meta.height` are the upright size (after EXIF orientation).
 
@@ -152,6 +152,10 @@ Body `{"workspace", "ids": [..], "lat", "lon"}` (1 to 1,000 photos or videos). S
 ## `GET /api/media/summary`
 
 Months with photo counts, newest first, for the Photos scrubber and the Years and Months zoom levels. Query `workspace`, `kind`, `starred`, `screenshot` (as above) and `months=2026-10,2026-09` (the months to attach a `cover` to). Response `200`: `{"months": [{"month": "2026-10", "count": 412, "cover": Item (tiles shape)}], "total": 8728, "bytes": 51539607552, "videos": 820}`; `bytes` is the total size of the counted files and `videos` how many of `total` are videos (both read from the counters; omitted when 0 and for the favourites and places filters); `cover` is the newest photo of the month and is present only for the months asked for. Counts and covers are read from the per-month counters (`media_months`), which are kept by deltas on every write, so the answer takes a fraction of a millisecond whatever the number of photos (the favourites filter reads the user's starred rows). The answer is cached in memory per request and workspace and carries an `ETag`; a request with a matching `If-None-Match` is answered `304` without touching the database. The cache is dropped by uploads, edits, trashing, restoring, moves, finished thumbnail, date or screenshot jobs, and by starring.
+
+## `GET /api/media/pending`
+
+Query `workspace`. Response `200`: `{"thumbnails": 1240}`, how many files of the workspace still wait for their thumbnail. Photos shows it after a big upload and asks again while it is not 0. Never cached.
 
 ## `GET /api/duplicates`
 
@@ -231,15 +235,15 @@ Same body. Converts a page folder that holds only its index back into the page, 
 
 ## `DELETE /api/trash/{id}`
 
-Permanently deletes one trash root and its subtree (and the task rows of purged lists). `204`. The item must be a trash root (404 otherwise).
+Permanently deletes one trash root and its subtree (and the task rows of purged lists). `204`. The item must be a trash root (404 otherwise). The space comes free in the background, usually within seconds; see [blobs.md](blobs.md#reference-counts-and-cleanup).
 
 ## `DELETE /api/trash?workspace=<id>`
 
-Permanently deletes everything in the workspace's trash. Response `200`: `{"purged": <number of roots>}`.
+Permanently deletes everything in the workspace's trash. Response `200`: `{"purged": <number of roots>}`. The space comes free as above.
 
 ## Automatic purge
 
-A daily job (03:15 server time) purges trash roots deleted more than 30 days ago.
+A daily job (03:15 server time) purges trash roots deleted more than 30 days ago. Their space comes free the night after.
 
 ## See also
 

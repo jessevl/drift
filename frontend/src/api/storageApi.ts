@@ -3,7 +3,7 @@
  * @description The workspace storage report (used, quota, breakdown, largest files) and the version retention settings (files and pages).
  * Based on planneer@a73f6b2:frontend/src/components/layout/StorageSettings.tsx (the storage overview) and docs/api/versions.md
  *
- * Used by: the storage settings.
+ * Used by: the storage settings, the storage meter, items/freedSpace.
  */
 import { pb } from './client';
 
@@ -36,6 +36,8 @@ export interface StorageReport {
   quota: number;
   breakdown: KindBytes[];
   trash: KindBytes;
+  /** Deleted for good, or an old version that was thinned out, but still counted in `used` until the server has removed it. */
+  clearing: KindBytes;
   /** The page snapshots (their compressed blobs), a slice of their own. */
   pageHistory: KindBytes;
   largest: LargestFile[];

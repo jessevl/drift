@@ -88,6 +88,10 @@ Rules that keep edits from being lost (each has tests; see `engine/itemMerge.ts`
 
 `addAsset(file)` hashes the bytes (SHA-256), stores them in `uploadQueue` and returns `asset:<sha>` at once. A worker uploads due assets to `POST /api/blobs` (workspace field first) when online and retries with backoff. `resolveAssetUrl(sha)` returns a blob URL while the asset is queued, otherwise the server URL with a download token (tokens are fetched in batches of up to 200 and cached until a minute before they expire); `null` when neither is available.
 
+## Files on their way to Drive
+
+The same table holds the files of an upload that is running, so a reload carries on where it was: `noteDriveFiles` writes a row per picked file, `queueDriveFile` adds its bytes, `claimDriveFiles` takes over the rows of tabs that are gone, and `removeQueuedDriveFiles` drops the finished ones. Rows belong to the tab that uploads them (`owner`). The upload manager (`features/drive/upload`) decides what is sent and when. `folderReady` waits for a folder made on this device to reach the server, because a file cannot be uploaded into a folder the server does not know.
+
 ## Known gaps
 
 - Trash, restore, move, copy, promote and demote are SQL statements on the server: they send no per-item realtime events and (trash, restore) do not touch `updated`. Open tabs learn of them through the workspace's structure signal (`folders/structure:<workspace>`), which reloads the sync set one second after the last signal; the id reconcile of that load drops trashed items and fetches restored or copied ones.

@@ -1,5 +1,5 @@
 // @file dates.go
-// @description Capture dates: EXIF from the head of an image (JPEG, TIFF, and the EXIF blocks of HEIC, AVIF, WebP and PNG) and the creation time and duration from an MP4 or QuickTime container.
+// @description Capture dates: EXIF from the head of an image (JPEG, TIFF, and the EXIF blocks of HEIC, AVIF, WebP and PNG; without one, its XMP packet) and the creation time and duration from an MP4 or QuickTime container.
 // Used by: extract.go (the Photos timeline sorts by `takenAt`).
 //
 // No dependency: EXIF is a TIFF structure read for three tags, and MP4 is a tree of boxes of which only `mvhd` matters.
@@ -45,7 +45,7 @@ func ImageTaken(head []byte) Taken {
 			return t
 		}
 	}
-	return Taken{}
+	return xmpTaken(head)
 }
 
 // TIFFBlocks returns the TIFF-structured EXIF blocks found in an image head (JPEG, TIFF and raws, HEIC, AVIF, WebP,

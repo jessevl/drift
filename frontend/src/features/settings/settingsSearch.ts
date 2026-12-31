@@ -24,6 +24,7 @@ export const SETTING_ENTRIES: readonly SettingEntry[] = [
   { section: 'members', label: 'Members', keywords: 'invite people roles team' },
   { section: 'members', label: 'Delete workspace', keywords: 'remove danger transfer ownership hand over owner' },
   { section: 'storage', label: 'Storage', keywords: 'space quota disk usage statistics' },
+  { section: 'storage', label: 'Free up space', keywords: 'empty trash full clear delete cleanup' },
   { section: 'storage', label: 'Version history', keywords: 'versions retention page history keep days' },
   { section: 'storage', label: 'On this device', keywords: 'offline downloads browser sync cache' },
   { section: 'storage', label: 'Download everything', keywords: 'export zip backup' },

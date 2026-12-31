@@ -172,6 +172,9 @@ func (w *Worker) Handle(ctx context.Context, job jobs.Job) error {
 	return err
 }
 
+// takenLayout is how `items.takenAt` is stored.
+const takenLayout = "2006-01-02 15:04:05.000Z"
+
 // maxAttempts is how often the extraction job is tried (see Register).
 const maxAttempts = 3
 
@@ -323,8 +326,11 @@ func (w *Worker) store(sha string, res *result) error {
 		Name    string `db:"name"`
 		Mime    string `db:"mime"`
 		WS      string `db:"workspace"`
+		TakenAt string `db:"takenAt"`
+		Undated bool   `db:"undated"`
 	}
-	err := w.Store.App.DB().NewQuery(`SELECT i.id AS id, i.currentVersion AS currentVersion, i.name AS name, i.mime AS mime, i.workspace AS workspace
+	err := w.Store.App.DB().NewQuery(`SELECT i.id AS id, i.currentVersion AS currentVersion, i.name AS name, i.mime AS mime, i.workspace AS workspace,
+			COALESCE(i.takenAt, '') AS takenAt, COALESCE((SELECT ` + UndatedSQL + ` FROM items u WHERE u.id = i.id), 0) AS undated
 		FROM blobs b JOIN file_versions v ON v.blob = b.id JOIN items i ON i.id = v.item AND i.currentVersion = v.id
 		WHERE b.sha256 = {:sha} AND i.type = 'file'`).Bind(dbx.Params{"sha": sha}).All(&items)
 	if err != nil {
@@ -345,7 +351,7 @@ func (w *Worker) store(sha string, res *result) error {
 	}
 	taken := ""
 	if !res.takenAt.IsZero() {
-		taken = res.takenAt.UTC().Format("2006-01-02 15:04:05.000Z")
+		taken = res.takenAt.UTC().Format(takenLayout)
 	}
 	var offset any // NULL: unknown
 	if res.takenOffset != nil {
@@ -379,6 +385,14 @@ func (w *Worker) store(sha string, res *result) error {
 	}
 	for _, it := range items {
 		itemMeta := meta
+		taken := taken
+		// Without a date in the file, its name may carry one. A photo with earlier versions keeps the date it had from them.
+		if taken == "" && res.geo && (it.Undated || !w.hasEarlierVersion(it.ID)) {
+			current, _ := time.Parse(takenLayout, it.TakenAt)
+			if named := dateFromName(it.Name, current); !named.IsZero() {
+				taken = named.Format(takenLayout)
+			}
+		}
 		// A new version whose bytes carry no position (an export without EXIF) keeps the photo's earlier position and place.
 		geoItem := geo
 		if res.geo && !res.hasPos && w.hasEarlierVersion(it.ID) {

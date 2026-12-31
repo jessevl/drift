@@ -5,7 +5,7 @@
  */
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import { collectFromInput } from './collect';
-import { uploadManager } from './UploadManager';
+import { startUpload } from './startUpload';
 
 /** Asks for files, for a folder, or for a photo taken now (its files arrive with their relative paths), and uploads them into `parent`. */
 export function pickAndUpload(kind: 'files' | 'folder' | 'camera', parent: string | (() => Promise<string>)): void {
@@ -28,7 +28,7 @@ export function pickAndUpload(kind: 'files' | 'folder' | 'camera', parent: strin
   input.addEventListener('change', () => {
     if (input.files && input.files.length > 0) {
       const picked = collectFromInput(input.files);
-      void (typeof parent === 'string' ? Promise.resolve(parent) : parent()).then((folder) => uploadManager.add(picked, { workspace, parent: folder }));
+      void startUpload(workspace, picked, typeof parent === 'string' ? parent : parent());
     }
     cleanup();
   });

@@ -1,5 +1,5 @@
 // @file storage.go
-// @description GET /api/workspaces/{id}/storage: used space and quota, a breakdown by kind of item, what the trash holds, the largest files, and the version retention in effect.
+// @description GET /api/workspaces/{id}/storage: used space and quota, a breakdown by kind of item, what the trash holds, what is being cleared, the largest files, and the version retention in effect.
 // Used by: routes.go (RegisterRoutes). Contracts are documented in docs/api/versions.md.
 //
 // `used` is the workspace's storageUsed counter: every distinct blob once, including old versions and trash. The
@@ -56,6 +56,8 @@ type StorageReport struct {
 	Quota     int64       `json:"quota"` // 0 means unlimited
 	Breakdown []KindBytes `json:"breakdown"`
 	Trash     KindBytes   `json:"trash"`
+	// Clearing is what nothing uses any more but still counts in Used, until garbage collection removes it.
+	Clearing KindBytes `json:"clearing"`
 	// PageHistory is the page snapshots (their gzip blobs), a slice of its own: not items, so not in the breakdown.
 	PageHistory KindBytes       `json:"pageHistory"`
 	Largest     []LargestFile   `json:"largest"`
@@ -102,6 +104,11 @@ func (s *Service) Storage(workspace string) (StorageReport, error) {
 		return rep, err
 	}
 	rep.PageHistory.Kind = "pageHistory"
+	if err := s.App.DB().NewQuery(`SELECT COUNT(*) AS count, COALESCE(SUM(size), 0) AS bytes FROM blobs WHERE workspace = {:ws} AND refCount = 0 AND size > 0`).
+		Bind(dbx.Params{"ws": workspace}).One(&rep.Clearing); err != nil {
+		return rep, err
+	}
+	rep.Clearing.Kind = "clearing"
 	if err := s.App.DB().NewQuery(`SELECT id, name, size, COALESCE(mime, '') AS mime, parent FROM items
 		WHERE workspace = {:ws} AND type = 'file' AND deleted = '' AND hidden = 0 ORDER BY size DESC LIMIT {:n}`).
 		Bind(dbx.Params{"ws": workspace, "n": largestCount}).All(&rep.Largest); err != nil {

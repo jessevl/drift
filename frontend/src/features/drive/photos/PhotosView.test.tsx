@@ -4,6 +4,7 @@
  * Used by: Vitest.
  */
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -107,6 +108,7 @@ const { useWorkspaceStore } = await import("@/stores/workspaceStore");
 const { useSelectionStore } = await import("@/stores/selectionStore");
 const { ZOOM_STORAGE_KEY } = await import("@/lib/photosZoom");
 const { SIZE_STORAGE_KEY } = await import("@/lib/photosSize");
+const { usePhotosContextStore } = await import("@/stores/photosContextStore");
 const { usePhotoFoldersStore } = await import("@/stores/photoFoldersStore");
 
 const photo = (id: string, day: number) =>
@@ -389,6 +391,45 @@ describe("PhotosView", () => {
     expect(await screen.findByTestId("photos-empty")).toHaveTextContent(
       "Photos you upload appear here",
     );
+  });
+
+  it("draws the photos that arrive while the empty state shows", async () => {
+    // A browser reports the size of an observed element once more when it leaves the page: 0.
+    const observers = new Set<(entries: unknown[]) => void>();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private readonly report: (entries: unknown[]) => void) {}
+        observe() {
+          observers.add(this.report);
+        }
+        unobserve() {}
+        disconnect() {
+          observers.delete(this.report);
+        }
+      },
+    );
+    const rect = Element.prototype.getBoundingClientRect;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      return this.isConnected ? rect.call(this) : new DOMRect();
+    });
+    try {
+      api.fetchMedia.mockResolvedValue(page([]));
+      api.fetchMediaSummary.mockResolvedValue({ months: [], total: 0, videos: 0, bytes: 0 });
+      render(<PhotosView />);
+      await screen.findByTestId("photos-empty");
+      await act(async () => {
+        for (const report of observers) report([]);
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      });
+      api.fetchMedia.mockResolvedValue(page([photo("a", 20), photo("b", 2)]));
+      api.fetchMediaSummary.mockResolvedValue(summary);
+      act(() => usePhotosContextStore.getState().changed());
+      expect(await screen.findAllByTestId("photo-tile")).toHaveLength(2);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.mocked(Element.prototype.getBoundingClientRect).mockRestore();
+    }
   });
 
   it("says it shows the Photos folder, with Upload and Choose folders, when there is none", async () => {

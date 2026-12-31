@@ -17,6 +17,7 @@ import (
 func registerBrowseRoutes(r *router.Router[*core.RequestEvent], auth *hook.Handler[*core.RequestEvent]) {
 	r.GET("/api/media", listMedia).Bind(auth)
 	r.GET("/api/media/summary", mediaSummary).Bind(auth)
+	r.GET("/api/media/pending", mediaPending).Bind(auth)
 	r.GET("/api/media/places", mediaPlaces).Bind(auth)
 	r.GET("/api/media/place", mediaPlace).Bind(auth)
 	r.GET("/api/media/geo", mediaGeo).Bind(auth)

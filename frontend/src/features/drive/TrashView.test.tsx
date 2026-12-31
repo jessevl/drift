@@ -14,9 +14,11 @@ import { useDeleteConfirmStore } from '@/stores/deleteConfirmStore';
 import { useItemsStore } from '@/stores/itemsStore';
 import { useSyncStore } from '@/stores/syncStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
+import { followFreedSpace } from '@/items/freedSpace';
 import { TrashView } from './TrashView';
 
 vi.mock('@/api/itemsApi', () => ({ purgeTrashItem: vi.fn(), emptyTrash: vi.fn(), updateItem: vi.fn() }));
+vi.mock('@/items/freedSpace', () => ({ followFreedSpace: vi.fn() }));
 vi.mock('@/api/homeApi', () => ({ fetchTrash: vi.fn() }));
 vi.mock('@frameer/components', async (importOriginal) => ({ ...(await importOriginal<typeof import('@frameer/components')>()), toastSuccess: vi.fn(), toastError: vi.fn() }));
 
@@ -166,6 +168,7 @@ describe('TrashView', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Empty trash' }));
     await waitFor(() => expect(api.emptyTrash).toHaveBeenCalledWith('w'));
     expect(await screen.findByTestId('trash-empty')).toBeInTheDocument();
+    expect(followFreedSpace).toHaveBeenCalledWith('w');
   });
 
   it('says the trash is empty, and disables Empty trash', async () => {

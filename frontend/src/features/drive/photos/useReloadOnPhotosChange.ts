@@ -32,6 +32,7 @@ export function useReloadOnPhotosChange(summary: MediaSummaryState, timeline: Ti
     seen.current = revision;
     summary.refresh();
     if (topAt) timeline.jump(topAt.slice(0, 10));
+    else timeline.backToLatest(); // an empty timeline has no place to keep
     // Only a new revision reloads; the callbacks and the position are read at that moment.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revision]);

@@ -82,6 +82,14 @@ describe('collectFromDrop', () => {
     expect(picked.files.map((f) => f.file.name)).toEqual(['a.txt']);
   });
 
+  it('leaves out what it cannot read, says how much that was, and takes the rest', async () => {
+    const good = { isFile: true, isDirectory: false, name: 'good.txt', file: (done: (f: File) => void) => done(file('good.txt')) };
+    const bad = { isFile: true, isDirectory: false, name: 'bad.txt', file: (_done: unknown, fail: (e: Error) => void) => fail(new Error('NotReadableError')) };
+    const picked = await collectFromDrop({ items: [bad, good].map((entry) => ({ kind: 'file', webkitGetAsEntry: () => entry as unknown as FileSystemEntry })), files: [] });
+    expect(picked.files.map((f) => f.file.name)).toEqual(['good.txt']);
+    expect(picked.unreadable).toBe(1);
+  });
+
   it('ignores dropped text', async () => {
     const picked = await collectFromDrop({ items: [{ kind: 'string' }], files: [] });
     expect(picked).toEqual({ files: [], dirs: [] });

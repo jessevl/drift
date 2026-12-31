@@ -71,3 +71,26 @@ describe('drive files in the upload queue', () => {
     expect(await queue.getPendingUploadCount('w1')).toBe(1);
   });
 });
+
+describe('files of several tabs', () => {
+  it('go to the tab that takes them over, unless their own tab is open', async () => {
+    await queue.noteDriveFiles([
+      { ...entry('1', 'a.txt'), owner: 'gone', createdAt: 1 },
+      { ...entry('2', 'b.txt'), owner: 'open', createdAt: 2 },
+      { ...entry('3', 'c.txt'), createdAt: 3 },
+    ]);
+    const mine = await queue.claimDriveFiles('me', new Set(['open']));
+    expect(mine.rows.map((r) => r.name)).toEqual(['a.txt', 'c.txt']);
+    expect(mine.others).toBe(1);
+
+    // A second tab that starts now finds nothing left to take.
+    const second = await queue.claimDriveFiles('second', new Set(['open', 'me']));
+    expect(second).toEqual({ rows: [], others: 3 });
+  });
+
+  it('keep the answer to a name conflict', async () => {
+    await queue.queueDriveFile(entry('1', 'a.txt'));
+    await queue.amendDriveFiles(['file:1', 'file:gone'], { conflict: 'replace' });
+    expect((await queue.listQueuedDriveFiles())[0]).toMatchObject({ name: 'a.txt', conflict: 'replace' });
+  });
+});

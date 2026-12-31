@@ -133,3 +133,87 @@ func TestParseModified(t *testing.T) {
 		t.Error("1980-01-01 itself is accepted")
 	}
 }
+
+func TestSendingAPhotoAgainRepairsItsUploadDate(t *testing.T) {
+	e := newEnv(t, 0)
+	at := fmt.Sprint(time.Date(2023, 7, 14, 9, 30, 15, 0, time.UTC).UnixMilli())
+	photo := []byte("\x89PNG\r\n\x1a\n a picture without a date")
+	send := func(name, conflict, modified string, data []byte) uploads.Result {
+		t.Helper()
+		var buf bytes.Buffer
+		w := multipart.NewWriter(&buf)
+		for _, f := range [][2]string{{"workspace", e.ws.Id}, {"parent", ""}, {"conflict", conflict}, {"modified", modified}} {
+			_ = w.WriteField(f[0], f[1])
+		}
+		part, _ := w.CreateFormFile("files", name)
+		_, _ = part.Write(data)
+		_ = w.Close()
+		return decodeResults(t, e.s.Do(testutil.Request{Method: http.MethodPost, URL: "/api/uploads/batch", Token: e.member, Body: buf.String(), ContentType: w.FormDataContentType()}))[0]
+	}
+
+	item := send("IMG_1.png", "suffix", "", photo).Item
+	// Another picture under the name is a conflict like any other and says nothing about this one's date.
+	if res := send("IMG_1.png", "ask", at, append([]byte(nil), append(photo[:len(photo)-1], 'X')...)); res.Code != http.StatusConflict {
+		t.Errorf("another picture = %+v, want 409", res)
+	}
+	photo[len(photo)-1] = 'e'
+	if taken, created := e.takenAt(item); !strings.HasPrefix(taken, created[:16]) {
+		t.Fatalf("takenAt = %q before the repair, want the upload time", taken)
+	}
+	if res := send("IMG_1.png", "ask", at, photo); res.Status != uploads.Skipped || res.Item != item {
+		t.Errorf("the same picture = %+v, want it skipped", res)
+	}
+	if taken, _ := e.takenAt(item); taken != "2023-07-14 09:30:15.000Z" {
+		t.Errorf("takenAt = %q, want the modified time", taken)
+	}
+	// A date that is known stays.
+	later := fmt.Sprint(time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC).UnixMilli())
+	send("IMG_1.png", "skip", later, photo)
+	if taken, _ := e.takenAt(item); taken != "2023-07-14 09:30:15.000Z" {
+		t.Errorf("a known date moved to %q", taken)
+	}
+	if n := e.count("SELECT COUNT(*) FROM items WHERE type = 'file'", nil); n != 1 {
+		t.Errorf("%d files, want the one", n)
+	}
+}
+
+func TestResumableUploadOfAPhotoThatIsHereRepairsItsUploadDate(t *testing.T) {
+	e := newEnv(t, 0)
+	data := []byte("\x89PNG\r\n\x1a\n not a real picture") // what tusModified sends
+	item := e.tusModified("IMG_2.png", "")
+	meta := e.meta("IMG_2.png", "", "ask")
+	meta["modified"] = fmt.Sprint(time.Date(2023, 7, 14, 9, 30, 15, 0, time.UTC).UnixMilli())
+	if create, _ := e.tus(e.member, meta, append(data, '!')); create.Code != http.StatusConflict {
+		t.Fatalf("another size = %d, want 409", create.Code)
+	}
+	if taken, created := e.takenAt(item); !strings.HasPrefix(taken, created[:16]) {
+		t.Errorf("a file of another size changed the date to %q", taken)
+	}
+	if create, _ := e.tus(e.member, meta, data); create.Code != http.StatusConflict || create.Header().Get(uploads.HeaderStatus) != "skipped" {
+		t.Fatalf("the same photo = %d, want 409 that says skipped", create.Code)
+	}
+	if taken, _ := e.takenAt(item); taken != "2023-07-14 09:30:15.000Z" {
+		t.Errorf("takenAt = %q, want the modified time", taken)
+	}
+}
+
+// The date in a photo's name is there from the start: the job that reads metadata may be hours behind.
+func TestADateInTheNameIsTakenAtOnce(t *testing.T) {
+	e := newEnv(t, 0)
+	unpacked := fmt.Sprint(time.Now().UnixMilli())
+	for name, want := range map[string]string{
+		"IMG-20180816-WA0127.jpg":               "2018-08-16 12:00:00.127Z",
+		"Screenshot 2019-07-11 at 18.54.18.png": "2019-07-11 18:54:18.000Z",
+	} {
+		for _, modified := range []string{unpacked, ""} {
+			if taken, _ := e.takenAt(e.tusModified(name, modified)); taken != want {
+				t.Errorf("%s with modified %q: takenAt = %q, want %q", name, modified, taken, want)
+			}
+		}
+	}
+	// The name says only the day, the modified time also the hour.
+	at := time.Date(2018, 8, 16, 21, 5, 0, 0, time.UTC)
+	if taken, _ := e.takenAt(e.tusModified("IMG-20180816-WA0001.jpg", fmt.Sprint(at.UnixMilli()))); taken != "2018-08-16 21:05:00.000Z" {
+		t.Errorf("takenAt = %q, want the modified time on the day in the name", taken)
+	}
+}

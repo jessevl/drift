@@ -1,443 +1,485 @@
 /**
  * @file UploadManager.ts
- * @description Runs the uploads: makes the folders a pick needs, sends big files through the resumable endpoint (three at a time, 8 MB chunks), groups small files into batch requests, asks what to do about taken names, pauses, resumes, retries, and keeps every file that has not gone yet in IndexedDB, so a reload carries the whole queue on (only files over 1 GB, while online, are not copied).
+ * @description Runs the uploads: makes the folders a pick needs, finds out which files are there already, sends big files through the resumable endpoint (three at a time, 8 MB chunks) and groups small ones into batch requests, asks what to do about taken names, and pauses, resumes, retries and cancels.
  *
- * The manager owns the truth about every task and the `File` objects; `uploadStore` is a copy of the tasks for the UI,
- * refreshed at most every 100 ms so thousands of tiny files do not re-render the tray thousands of times.
- * Used by: the upload host, the tray, the conflict dialog.
+ * Three rules make it dependable. A file goes out under an id of its own, so sending it again after a lost answer stores
+ * nothing twice. A connection that breaks never fails a file: the file goes back to the queue and connection.ts waits for
+ * the server. And everything that still has to go is kept on the device (deviceCopies.ts), so a reload carries on where
+ * the upload was, with the same counts.
+ * Used by: the upload host, the tray, the conflict dialog, the file picker, items/assets/uploadToDrive.ts.
  */
 import { generateId } from '@/api/client';
-import {
-  BATCH_FILE_LIMIT,
-  BATCH_MAX_BYTES,
-  BATCH_MAX_FILES,
-  createTusUpload,
-  ensureFolders,
-  postBatch,
-  type ConflictMode,
-  type TusUpload,
-  type UploadOutcome,
-} from '@/api/uploadsApi';
-import { listQueuedDriveFiles, queueDriveFile, removeQueuedDriveFiles } from '@/sync/uploadQueue';
-import { useDriveStore } from '@/stores/driveStore';
+import { BATCH_MAX_BYTES, BATCH_MAX_FILES, TUS_CHUNK_BYTES, type ConflictMode, type UploadOutcome } from '@/api/uploadsApi';
+import type { KnownFile } from '@/api/uploadBatch';
 import { FINISHED, useUploadStore, type TaskStatus, type UploadTask } from '@/stores/uploadStore';
-import type { Picked } from './collect';
 import { offerBulkUndo } from './bulkUndo';
+import type { Picked } from './collect';
+import { Connection } from './connection';
+import { DeviceCopies, taskIdOf } from './deviceCopies';
+import { detailsOf, failureText, KEEPS_BREAKING, LOST, troubleOf, UNREADABLE } from './failures';
+import type { UploadTarget } from './prepareGroups';
+import { Preparer } from './preparer';
+import { newTask, spreadBytes, TaskBoard } from './taskBoard';
+import { createUploadDeps, type UploadDeps } from './uploadDeps';
+import { UploadLine } from './uploadLine';
+import { UploadRuns, type Run } from './uploadRuns';
 
-/** Big uploads running at once. Batches count against the same limit. */
+export type { UploadTarget } from './prepareGroups';
+
+/** Requests at once: big files and batches count against the same limit. */
 export const CONCURRENCY = 3;
-/** Files above this size are not kept in IndexedDB while uploading online: copying them would cost more than it saves. Everything smaller is kept, small files included, or a reload would drop the queue's waiting photos. */
-export const PERSIST_LIMIT_BYTES = 1024 * 1024 * 1024;
-/** How often task changes reach the store (ms). */
-const FLUSH_MS = 100;
-/** Folder paths per ensure request (the server accepts 5,000). */
-const ENSURE_CHUNK = 1000;
-/** How long changed folders wait before their listings reload (ms). Realtime announces them too; this covers a tab whose subscription was not up yet. */
-const REFRESH_MS = 1000;
-/** How many times a batch is repeated after a failed request, before its files fail. */
-const BATCH_RETRIES = 2;
-
-/** The parts of the outside world the manager uses, so tests can replace them. */
-export interface UploadDeps {
-  ensureFolders: typeof ensureFolders;
-  postBatch: typeof postBatch;
-  createTusUpload: typeof createTusUpload;
-  persist: typeof queueDriveFile;
-  unpersist: typeof removeQueuedDriveFiles;
-  listPersisted: typeof listQueuedDriveFiles;
-  isOnline: () => boolean;
-}
-
-const defaultDeps: UploadDeps = {
-  ensureFolders,
-  postBatch,
-  createTusUpload,
-  persist: queueDriveFile,
-  unpersist: removeQueuedDriveFiles,
-  listPersisted: listQueuedDriveFiles,
-  isOnline: () => typeof navigator === 'undefined' || navigator.onLine,
-};
-
-/** Where a pick goes. */
-export interface UploadTarget {
-  workspace: string;
-  /** The folder id; '' is the workspace root. */
-  parent: string;
-}
-
-const PERSIST_PREFIX = 'file:';
-
-function errorMessage(error: unknown): string {
-  if (error instanceof Error && error.message) return error.message;
-  return 'The upload failed';
-}
-
-/** The HTTP status of a PocketBase client error, if it has one. */
-function statusOf(error: unknown): number | undefined {
-  const status = (error as { status?: unknown } | null)?.status;
-  return typeof status === 'number' ? status : undefined;
-}
+/** How often a file may break its request before it is sent alone, and before it is given up. */
+const TRIES_BEFORE_ALONE = 3;
+const TRIES = 6;
+/** How often the server may break on a file sent alone. */
+const SERVER_TRIES = 3;
+/** How long a resumable upload may stand still, and how long the server may take to store its last chunk (ms). */
+const STALL_MS = 90_000;
+const STORE_MS = 10 * 60_000;
+/** How often the files of other tabs are looked at, in case a tab was closed (ms). */
+const OTHERS_MS = 30_000;
 
 export class UploadManager {
-  private readonly tasks = new Map<string, UploadTask>();
+  private readonly board: TaskBoard;
+  private readonly copies: DeviceCopies;
+  private readonly connection: Connection;
+  private readonly preparer: Preparer;
+  private readonly line = new UploadLine();
   private readonly files = new Map<string, File>();
-  private readonly tus = new Map<string, TusUpload>();
-  private readonly batches = new Map<string, AbortController>();
-  /** Ids of queued tasks, oldest first. */
-  private queue: string[] = [];
-  private active = 0;
-  private dirty = new Map<string, Partial<UploadTask>>();
-  private flushTimer: ReturnType<typeof setTimeout> | null = null;
-  private forgotten: string[] = [];
-  private forgetTimer: ReturnType<typeof setTimeout> | null = null;
-  private touched = new Set<string>();
-  private refreshTimer: ReturnType<typeof setTimeout> | null = null;
-  /** Device copies still being written: a file that finishes first waits for its write before its copy is deleted, or a reload would send it again. */
-  private persisting = new Map<string, Promise<void>>();
+  private readonly runs = new UploadRuns((ids) => this.broke(ids));
+  /** How often each file broke its request. */
+  private readonly tries = new Map<string, number>();
+  /** Files refused because the storage is full: they go again when the user resumes. */
+  private readonly noRoom = new Set<string>();
+  private batchBytes = BATCH_MAX_BYTES - 1024 * 1024;
+  private othersTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(private readonly deps: UploadDeps = defaultDeps) {}
+  constructor(private readonly deps: UploadDeps = createUploadDeps()) {
+    this.board = new TaskBoard(deps.session, () => this.copies.leaving());
+    this.copies = new DeviceCopies(deps, deps.session.owner, () => this.board.remember());
+    this.connection = new Connection({
+      probe: () => this.deps.probe(),
+      onChange: (hold) => useUploadStore.getState().setHold(hold),
+      onBlame: (ids) => this.blame(ids),
+      onRelease: () => this.carryOn(),
+    });
+    this.preparer = new Preparer({ deps, board: this.board, connection: this.connection, fileOf: (id) => this.files.get(id), onVerdict: (task, verdict) => this.place(task, verdict), pump: () => this.pump() });
+  }
 
-  // ==========================================================================
-  // Adding
-  // ==========================================================================
-
-  /** Adds a pick to the queue. Resolves when its folders exist and its files are queued. */
+  /** Adds a pick to the queue. Resolves when its folders exist and it is clear which files have to be sent; offline, when the device has them. */
   async add(picked: Picked, target: UploadTarget): Promise<void> {
     if (picked.files.length === 0 && picked.dirs.length === 0) return;
-    const sessionChoice = useUploadStore.getState().sessionConflict;
+    const conflict = useUploadStore.getState().sessionConflict ?? 'ask';
     const online = this.deps.isOnline();
-    const added: UploadTask[] = [];
-
-    for (const { file, dir } of picked.files) {
-      const task: UploadTask = {
-        id: generateId(),
-        workspace: target.workspace,
-        name: file.name,
-        rootParent: target.parent,
-        dir,
-        parent: dir === '' ? target.parent : null,
-        size: file.size,
-        mime: file.type,
-        mode: file.size < BATCH_FILE_LIMIT ? 'batch' : 'tus',
-        conflict: sessionChoice ?? 'ask',
-        status: online ? 'preparing' : 'offline',
-        sent: 0,
-      };
-      this.tasks.set(task.id, task);
+    const added = picked.files.map(({ file, dir }) => {
+      const task = newTask({ id: generateId(), workspace: target.workspace, name: file.name, parent: target.parent, dir, size: file.size, mime: file.type, conflict }, online);
       this.files.set(task.id, file);
-      added.push(task);
-      if (!online || task.size <= PERSIST_LIMIT_BYTES) this.persistTask(task, file);
-    }
-    useUploadStore.getState().add(added);
-    if (!online) return;
-    await this.prepare(added, picked.dirs, target);
+      return task;
+    });
+    const again = this.board.lostAmong(added); // files the browser had lost, picked again: the new tasks take their place
+    for (const id of again) this.copies.forget(id);
+    this.board.drop(again);
+    this.board.add(added);
+    this.copies.add(added.map((task) => ({ task, file: this.files.get(task.id) as File })));
+    this.board.remember();
+    if (online) await this.preparer.prepare(added, { dirs: picked.dirs, target });
+    else await this.copies.settled();
   }
 
-  /** Brings tasks that were stored on the device back, for example after a reload. */
+  /** Brings back what was on its way before the page was reloaded, or in a tab that is gone. */
   async restore(): Promise<void> {
     const rows = await this.deps.listPersisted();
+    const before = this.deps.session.adopted();
+    const over = new Set(before?.over);
     const added: UploadTask[] = [];
     for (const row of rows) {
-      const id = row.id.startsWith(PERSIST_PREFIX) ? row.id.slice(PERSIST_PREFIX.length) : row.id;
-      if (this.tasks.has(id)) continue;
-      const task: UploadTask = {
-        id,
-        workspace: row.workspace,
-        name: row.name,
-        rootParent: row.parent,
-        dir: row.dir,
-        parent: row.dir === '' ? row.parent : null,
-        size: row.size,
-        mime: row.mime,
-        mode: row.size < BATCH_FILE_LIMIT ? 'batch' : 'tus',
-        conflict: row.conflict,
-        status: this.deps.isOnline() ? 'preparing' : 'offline',
-        sent: 0,
-      };
-      this.tasks.set(id, task);
-      this.files.set(id, row.file);
-      added.push(task);
+      const id = taskIdOf(row.id);
+      if (over.has(id)) this.copies.forget(id);
+      if (over.has(id) || this.board.get(id)) continue;
+      const task = newTask({ ...row, id }, this.deps.isOnline());
+      if (row.file) {
+        this.files.set(id, row.file);
+        this.copies.known(id);
+        added.push(task);
+      } else added.push({ ...task, status: 'failed', lost: true, error: LOST });
     }
+    this.watchOthers();
     if (added.length === 0) return;
-    useUploadStore.getState().add(added);
-    if (this.deps.isOnline()) await this.prepare(added, [], null);
+    if (before) this.board.adopt(before);
+    this.board.add(added);
+    this.board.remember();
+    if (this.deps.isOnline()) await this.preparer.prepare(added.filter((task) => !task.lost));
   }
 
-  /** Creates the folders the tasks need, then queues them. */
-  private async prepare(tasks: UploadTask[], extraDirs: readonly string[], target: UploadTarget | null): Promise<void> {
-    // One ensure call per destination root: restored tasks may come from different workspaces and folders.
-    const groups = new Map<string, { workspace: string; parent: string; dirs: Set<string>; tasks: UploadTask[] }>();
-    for (const task of tasks) {
-      const key = `${task.workspace}|${task.rootParent}`;
-      let group = groups.get(key);
-      if (!group) {
-        group = { workspace: task.workspace, parent: task.rootParent, dirs: new Set(), tasks: [] };
-        groups.set(key, group);
-      }
-      group.tasks.push(task);
-      if (task.dir) group.dirs.add(task.dir);
-    }
-    if (target) {
-      const key = `${target.workspace}|${target.parent}`;
-      for (const dir of extraDirs) groups.get(key)?.dirs.add(dir);
-      // A pick of only empty folders has no tasks but still wants its folders.
-      if (!groups.has(key) && extraDirs.length > 0) groups.set(key, { workspace: target.workspace, parent: target.parent, dirs: new Set(extraDirs), tasks: [] });
-    }
-
-    for (const group of groups.values()) {
-      try {
-        const folders = await this.ensureAll(group.workspace, group.parent, [...group.dirs]);
-        for (const task of group.tasks) {
-          if (task.status === 'cancelled') continue;
-          const parent = task.dir === '' ? task.rootParent : folders[task.dir];
-          if (parent === undefined) {
-            this.set(task.id, { status: 'failed', error: 'The folder could not be created' });
-            continue;
-          }
-          this.set(task.id, { parent, status: 'queued' });
-          this.queue.push(task.id);
-          this.touch(task.rootParent);
-        }
-      } catch (error) {
-        const offline = !this.deps.isOnline();
-        for (const task of group.tasks) {
-          this.set(task.id, offline ? { status: 'offline' } : { status: 'failed', error: errorMessage(error) });
-        }
-      }
-    }
-    this.pump();
+  /** A tab that is closed leaves its files to the ones that stay open. */
+  private watchOthers(): void {
+    if (this.othersTimer || !this.deps.session.othersBusy()) return;
+    this.othersTimer = setTimeout(() => {
+      this.othersTimer = null;
+      void this.restore().catch(() => undefined);
+    }, OTHERS_MS);
   }
 
-  private async ensureAll(workspace: string, parent: string, dirs: string[]): Promise<Record<string, string>> {
-    const out: Record<string, string> = {};
-    for (let i = 0; i < dirs.length; i += ENSURE_CHUNK) {
-      Object.assign(out, await this.deps.ensureFolders(workspace, parent, dirs.slice(i, i + ENSURE_CHUNK)));
-    }
-    return out;
+  /** What to do with a file once its folder has been asked about it. */
+  private place(task: UploadTask, verdict: KnownFile): void {
+    const existing: UploadOutcome = { name: verdict.name ?? task.name, status: 'skipped', item: verdict.item };
+    // An item under the task's own id is this very upload: it arrived, and the page was reloaded before the answer did.
+    if (verdict.state === 'same' && verdict.item === task.id) {
+      this.board.set(task.id, { arrived: true });
+      this.finish(task, { ...existing, status: 'created' });
+    } else if (verdict.state === 'same') this.finish(task, existing, true);
+    else if (verdict.state === 'taken' && task.conflict === 'skip') this.finish(task, existing);
+    else if (verdict.state === 'taken' && task.conflict === 'ask') this.clash(task.id);
+    else this.enqueue(task.id);
   }
 
   // ==========================================================================
-  // Scheduling
+  // Sending
   // ==========================================================================
 
   private pump(): void {
     if (useUploadStore.getState().paused || !this.deps.isOnline()) return;
-    while (this.active < CONCURRENCY) {
-      const id = this.queue.shift();
-      if (id === undefined) break;
-      const task = this.tasks.get(id);
-      if (!task || task.status !== 'queued') continue;
-      if (task.mode === 'tus') this.runTus(task);
-      else this.runBatch(task);
+    while (!this.connection.held && this.runs.size < CONCURRENCY) {
+      const task = this.line.next((id) => this.queued(id));
+      if (!task) break;
+      if (task.mode === 'tus') this.sendResumable(task);
+      else void this.sendBatch(this.line.batch(task, (id) => this.queued(id), { files: BATCH_MAX_FILES, bytes: this.batchBytes }));
     }
     this.settle();
   }
 
-  /** Called when nothing is left to do: forget the "apply to all" choice and fold the tray. */
-  private settle(): void {
-    if (this.active > 0 || this.queue.length > 0) return;
-    const open = [...this.tasks.values()].some((t) => !FINISHED.has(t.status) && t.status !== 'conflict');
-    if (!open) {
-      // The last file is in: reload the touched folders now, with the tray's "Uploaded", so a folder row never shows the count of a second ago.
-      this.flush();
-      this.refreshNow();
-      const waitingForUser = [...this.tasks.values()].some((t) => t.status === 'conflict');
-      if (!waitingForUser) {
-        const choice = useUploadStore.getState().sessionConflict;
-        if (choice === 'replace' || choice === 'suffix') {
-          // "Apply to all" answered many conflicts: offer to take it back.
-          const touched = [...this.tasks.values()].filter((t) => t.status === 'done' && t.itemId && t.conflict === choice && (choice === 'replace' || (t.finalName && t.finalName !== t.name)));
-          offerBulkUndo(choice, touched.map((t) => t.itemId as string));
-        }
-        useUploadStore.getState().setSessionConflict(null);
-      }
-    }
+  private queued(id: string): UploadTask | undefined {
+    const task = this.board.get(id);
+    return task?.status === 'queued' ? task : undefined;
   }
 
-  private runTus(task: UploadTask): void {
-    const file = this.files.get(task.id);
-    if (!file || task.parent === null) {
-      this.set(task.id, { status: 'failed', error: 'The file is no longer available' });
-      return;
+  /** Called when nothing is left to do: reload the listings, offer to undo a bulk answer and forget it. */
+  private settle(): void {
+    if (this.runs.size > 0 || this.line.size > 0) return;
+    const tasks = [...this.board.tasks.values()];
+    if (tasks.some((t) => !FINISHED.has(t.status) && t.status !== 'conflict')) return;
+    // The last file is in: reload the touched folders now, with the tray's "Uploaded", so a folder row never shows the count of a second ago.
+    this.board.flush();
+    this.board.refresh();
+    if (this.connection.held === 'full') {
+      this.noRoom.clear(); // nothing waits behind them: they go again when the user retries
+      this.connection.release();
     }
-    this.active++;
-    this.set(task.id, { status: 'uploading', error: undefined });
+    if (tasks.some((t) => t.status === 'conflict')) return;
+    const choice = useUploadStore.getState().sessionConflict;
+    if (choice === 'replace' || choice === 'suffix') offerBulkUndo(choice, tasks);
+    useUploadStore.getState().setSessionConflict(null);
+  }
 
+  private begin(run: Run): void {
+    this.runs.begin(run);
+    for (const id of run.ids) this.board.set(id, { status: 'uploading', error: undefined });
+  }
+
+  private sendResumable(task: UploadTask): void {
+    const { id, workspace, parent, name, conflict } = task;
+    const file = this.files.get(id);
+    if (!file || parent === null) return this.fail(id, LOST);
+    let first: number | null = null;
+    const run: Run = { ids: [id], stop: () => void upload.abort(), terminate: () => upload.terminate(), movedAt: Date.now(), patience: STALL_MS };
     const upload = this.deps.createTusUpload({
+      id,
       file,
-      workspace: task.workspace,
-      parent: task.parent,
-      name: task.name,
-      conflict: task.conflict,
-      onProgress: (sent) => this.set(task.id, { sent }),
+      workspace,
+      parent,
+      name,
+      conflict,
+      onProgress: (sent) => {
+        if (!this.runs.has(run)) return;
+        run.movedAt = Date.now();
+        run.patience = sent >= file.size ? STORE_MS : STALL_MS;
+        first ??= sent;
+        if (sent - first >= TUS_CHUNK_BYTES) this.tries.delete(id); // it gets somewhere, however often it breaks off
+        this.board.set(id, { sent });
+      },
       onDone: (outcome) => {
-        this.release(task.id);
-        this.applyOutcome(task.id, outcome);
+        if (!this.runs.end(run)) return;
+        this.connection.worked();
+        this.applyOutcome(id, outcome);
         this.pump();
       },
       onError: ({ message, status }) => {
-        this.release(task.id);
-        if (status === 409) this.set(task.id, { status: 'conflict', sent: 0, error: undefined });
-        else if (!this.deps.isOnline() && status === undefined) this.set(task.id, { status: 'offline' });
-        else this.set(task.id, { status: 'failed', error: message });
-        this.pump();
+        if (!this.runs.end(run)) return;
+        if (troubleOf(status, message) === 'conflict') {
+          this.connection.worked();
+          this.clash(id);
+          this.pump();
+        } else void this.failed([id], status, message).then(() => this.pump());
       },
     });
-    this.tus.set(task.id, upload);
+    this.begin(run);
     upload.start();
   }
 
-  /** Frees the slot a running task held. */
-  private release(id: string): void {
-    if (this.tus.delete(id) || this.batches.delete(id)) this.active = Math.max(0, this.active - 1);
-  }
-
-  /** Takes up to 50 queued small files for the same folder (and conflict mode), 32 MB at most, and sends them in one request. */
-  private runBatch(first: UploadTask): void {
-    const group: UploadTask[] = [first];
-    let bytes = first.size;
-    const rest: string[] = [];
-    for (const id of this.queue) {
-      const next = this.tasks.get(id);
-      const fits =
-        next?.status === 'queued' &&
-        next.mode === 'batch' &&
-        group.length < BATCH_MAX_FILES &&
-        bytes + next.size <= BATCH_MAX_BYTES - 1024 * 1024 &&
-        next.workspace === first.workspace &&
-        next.parent === first.parent &&
-        next.conflict === first.conflict;
-      if (fits && next) {
-        group.push(next);
-        bytes += next.size;
-      } else {
-        rest.push(id);
-      }
-    }
-    this.queue = rest;
-    void this.sendBatch(group, 0);
-  }
-
-  private async sendBatch(group: UploadTask[], attempt: number): Promise<void> {
+  private async sendBatch(group: readonly UploadTask[]): Promise<void> {
     const leader = group[0];
-    if (!leader || leader.parent === null) return;
-    const files = group.map((t) => this.files.get(t.id)).filter((f): f is File => f !== undefined);
-    if (files.length !== group.length) {
-      for (const t of group) this.set(t.id, { status: 'failed', error: 'The file is no longer available' });
-      this.pump();
+    const files = group.flatMap((task) => this.files.get(task.id) ?? []);
+    if (!leader || leader.parent === null || files.length !== group.length) {
+      for (const { id, parent } of group) {
+        if (this.files.has(id) && parent !== null) this.enqueue(id, true);
+        else this.fail(id, LOST);
+      }
       return;
     }
+    const ids = group.map((task) => task.id);
     const controller = new AbortController();
-    if (attempt === 0) {
-      this.active++;
-      for (const t of group) this.set(t.id, { status: 'uploading', error: undefined });
-    }
-    this.batches.set(leader.id, controller);
-
+    const run: Run = { ids, stop: () => controller.abort(), movedAt: Date.now(), patience: Infinity }; // the request watches itself
+    this.begin(run);
+    let results: UploadOutcome[];
     try {
-      const results = await this.deps.postBatch(leader.workspace, leader.parent, leader.conflict, files, controller.signal);
-      group.forEach((t, i) => {
-        const outcome = results[i];
-        if (outcome) this.applyOutcome(t.id, outcome, t);
-        else this.set(t.id, { status: 'failed', error: 'The server did not answer for this file' });
-      });
+      results = await this.deps.postBatch(leader.workspace, leader.parent, leader.conflict, files, { signal: controller.signal, ids, onProgress: (sent) => this.runs.has(run) && this.board.update(spreadBytes(group, sent)) });
     } catch (error) {
-      if (!this.deps.isOnline()) {
-        for (const t of group) if (this.tasks.get(t.id)?.status === 'uploading') this.set(t.id, { status: 'offline' });
-      } else if (attempt < BATCH_RETRIES && (statusOf(error) === undefined || (statusOf(error) ?? 0) >= 500)) {
-        await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
-        return this.sendBatch(group, attempt + 1);
-      } else {
-        for (const t of group) this.set(t.id, { status: 'failed', error: errorMessage(error) });
-      }
+      if (!this.runs.end(run)) return;
+      const { status, message } = detailsOf(error);
+      await this.failed(ids, status, message);
+      return this.pump();
     }
-    this.release(leader.id);
+    if (!this.runs.end(run)) return;
+    this.connection.worked();
+    ids.forEach((id, i) => this.applyOutcome(id, results[i] ?? { name: '', status: 'error', code: 500 }));
     this.pump();
   }
 
+  // ==========================================================================
+  // What came of it
+  // ==========================================================================
+
   /** Records what the server did with a file. */
-  private applyOutcome(id: string, outcome: UploadOutcome, task: UploadTask | undefined = this.tasks.get(id)): void {
+  private applyOutcome(id: string, outcome: UploadOutcome): void {
+    const task = this.board.get(id);
     if (!task || task.status === 'cancelled') return;
-    switch (outcome.status) {
-      case 'created':
-      case 'replaced':
-        this.set(id, { status: 'done', sent: task.size, itemId: outcome.item, finalName: outcome.name, warning: outcome.warning });
-        this.touch(task.rootParent, task.parent);
-        this.forget(id);
-        break;
-      case 'skipped':
-        this.set(id, { status: 'skipped', sent: task.size, itemId: outcome.item });
-        this.forget(id);
-        break;
+    if (outcome.status !== 'error') return this.finish(task, outcome);
+    const message = outcome.error ?? '';
+    switch (troubleOf(outcome.code ?? 400, message)) {
+      case 'conflict':
+        return this.clash(id);
+      case 'full':
+        return this.full([id], message);
+      case 'server':
+        return this.again(id, message);
       default:
-        if (outcome.code === 409) this.set(id, { status: 'conflict', sent: 0, error: undefined });
-        else this.set(id, { status: 'failed', error: outcome.error ?? 'The upload failed' });
+        this.fail(id, failureText(outcome.code, message));
     }
+  }
+
+  private finish(task: UploadTask, outcome: UploadOutcome, already = task.conflict !== 'skip'): void {
+    const { id, size, rootParent, parent } = task;
+    if (outcome.status === 'skipped') this.board.set(id, { status: 'skipped', sent: size, itemId: outcome.item, already });
+    else {
+      this.board.set(id, { status: 'done', sent: size, itemId: outcome.item, finalName: outcome.name, warning: outcome.warning });
+      this.board.touch(rootParent, parent);
+    }
+    this.letGo(id);
+  }
+
+  /** A request failed as a whole. */
+  private async failed(ids: readonly string[], status: number | undefined, message: string): Promise<void> {
+    if (!this.deps.isOnline()) {
+      for (const id of ids) this.board.set(id, { status: 'offline' });
+      return;
+    }
+    switch (troubleOf(status, message)) {
+      case 'unreachable': {
+        // A file that changed on the disk breaks its request the same way a lost connection does.
+        const fine = status === undefined ? await this.dropUnreadable(ids) : [...ids];
+        if (fine.length < ids.length) for (const id of fine) this.enqueue(id, true);
+        else this.broke(ids);
+        return;
+      }
+      case 'signin':
+        for (const id of ids) this.enqueue(id, true);
+        return this.connection.block('signin');
+      case 'full':
+        return this.full(ids, message);
+      case 'toobig':
+        // Without a message of Drift the refusal comes from a proxy, and the next request would fare no better.
+        if (!message) this.batchBytes = Math.max(BATCH_MAX_BYTES / 64, this.batchBytes / 2);
+        if (ids.length > 1) return this.split(ids);
+        break;
+      case 'server':
+        if (ids.length > 1) return this.split(ids);
+        return ids.forEach((id) => this.again(id, message));
+      default:
+    }
+    for (const id of ids) this.fail(id, failureText(status, message));
+  }
+
+  private async dropUnreadable(ids: readonly string[]): Promise<string[]> {
+    const fine: string[] = [];
+    for (const id of ids) {
+      const file = this.files.get(id);
+      if (file && (await this.deps.readable(file))) fine.push(id);
+      else this.fail(id, UNREADABLE);
+    }
+    return fine.filter((id) => this.board.get(id)?.status === 'uploading'); // not cancelled or paused meanwhile
+  }
+
+  /** The connection broke off under these files: they wait at the front of the line until the server answers. */
+  private broke(ids: readonly string[]): void {
+    for (const id of ids) this.enqueue(id, true);
+    this.connection.trouble(ids);
+  }
+
+  /** The server was there when these files broke their request, so one of them may be the reason. */
+  private blame(ids: readonly string[]): void {
+    for (const id of ids) {
+      const count = (this.tries.get(id) ?? 0) + 1;
+      this.tries.set(id, count);
+      if (count >= TRIES && this.queued(id)) this.fail(id, KEEPS_BREAKING);
+      else if (count >= TRIES_BEFORE_ALONE) this.line.limit(id, 1);
+    }
+  }
+
+  /** Sends the files again in smaller requests, so one bad file ends up failing alone. */
+  private split(ids: readonly string[]): void {
+    for (const id of ids) {
+      this.line.limit(id, Math.max(1, Math.floor(ids.length / 2)));
+      this.enqueue(id, true);
+    }
+  }
+
+  /** The server broke on this file: once more after the others, a few times. */
+  private again(id: string, message: string): void {
+    const count = (this.tries.get(id) ?? 0) + 1;
+    this.tries.set(id, count);
+    if (count < SERVER_TRIES) this.enqueue(id);
+    else this.fail(id, message || 'The server could not store this file');
+  }
+
+  private full(ids: readonly string[], message: string): void {
+    for (const id of ids) {
+      this.noRoom.add(id);
+      this.fail(id, message);
+    }
+    if (this.line.size > 0 || this.runs.size > 0) this.connection.block('full');
+  }
+
+  private fail(id: string, error: string): void {
+    this.line.remove(id);
+    this.board.set(id, { status: 'failed', error });
+  }
+
+  /** The name is taken: the answer given for all conflicts holds, else the user is asked. */
+  private clash(id: string): void {
+    const choice = useUploadStore.getState().sessionConflict;
+    this.board.set(id, { status: 'conflict', sent: 0, error: undefined });
+    if (choice && this.board.get(id)?.conflict === 'ask') this.answer([id], choice);
+  }
+
+  private answer(ids: readonly string[], choice: Exclude<ConflictMode, 'ask'>): void {
+    const again: string[] = [];
+    for (const id of ids) {
+      const task = this.board.get(id);
+      if (task?.status !== 'conflict') continue;
+      this.board.set(id, { conflict: choice, sent: 0 });
+      if (choice === 'skip') this.finish(task, { name: task.name, status: 'skipped' }, false);
+      else {
+        again.push(id);
+        this.enqueue(id);
+      }
+    }
+    if (again.length > 0) this.copies.amend(again, choice);
   }
 
   // ==========================================================================
   // User actions
   // ==========================================================================
 
-  /** Pauses everything: running tus uploads stop where they are, queued files wait. A running batch finishes. */
+  /** Pauses everything. What the server has of a big file stays there; small files that were on their way go again. */
   pauseAll(): void {
     useUploadStore.getState().setPaused(true);
-    for (const task of this.tasks.values()) if (task.status === 'uploading' && task.mode === 'tus') this.pauseTask(task.id);
+    for (const id of this.runs.stopAll()) this.board.set(id, { status: 'paused' });
+    this.board.remember();
   }
 
+  /** Goes on after a pause, and tries again now when something else held the uploads. */
   resumeAll(): void {
     useUploadStore.getState().setPaused(false);
-    for (const task of this.tasks.values()) if (task.status === 'paused') this.enqueue(task.id);
-    this.pump();
+    for (const task of this.board.all('paused')) this.enqueue(task.id, true);
+    this.board.remember();
+    if (this.connection.held === 'full') this.connection.release();
+    else {
+      void this.connection.probeNow();
+      this.pump();
+    }
   }
 
   pauseTask(id: string): void {
-    const task = this.tasks.get(id);
-    if (!task) return;
-    if (task.status === 'uploading' && task.mode === 'tus') {
-      const upload = this.tus.get(id);
-      this.release(id);
-      this.set(id, { status: 'paused' });
-      void upload?.abort();
-      this.pump();
-    } else if (task.status === 'queued') {
-      this.queue = this.queue.filter((q) => q !== id);
-      this.set(id, { status: 'paused' });
+    this.pull(id);
+    if (this.queued(id) || this.board.get(id)?.status === 'uploading') {
+      this.line.remove(id);
+      this.board.set(id, { status: 'paused' });
     }
-  }
-
-  resumeTask(id: string): void {
-    if (this.tasks.get(id)?.status !== 'paused') return;
-    this.enqueue(id);
     this.pump();
   }
 
-  /** Stops a file for good: a started tus upload is deleted on the server. */
+  resumeTask(id: string): void {
+    if (this.board.get(id)?.status !== 'paused') return;
+    this.enqueue(id, true);
+    this.pump();
+  }
+
+  /** Stops a file for good: what the server holds of a big one is deleted. */
   cancelTask(id: string): void {
-    const task = this.tasks.get(id);
-    if (!task || FINISHED.has(task.status)) return;
-    const upload = this.tus.get(id);
-    if (upload) {
-      this.release(id);
-      void upload.terminate().catch(() => undefined);
-    }
-    this.queue = this.queue.filter((q) => q !== id);
-    this.set(id, { status: 'cancelled' });
-    this.forget(id);
+    this.pull(id, true);
+    this.cancel(id);
     this.pump();
   }
 
   /** Stops everything that has not finished. */
   cancelAll(): void {
-    for (const task of this.tasks.values()) this.cancelTask(task.id);
+    this.runs.stopAll(true);
+    for (const task of [...this.board.tasks.values()]) this.cancel(task.id);
+    useUploadStore.getState().setPaused(false);
+    this.pump();
+  }
+
+  private cancel(id: string): void {
+    const task = this.board.get(id);
+    if (!task || task.status === 'done' || task.status === 'skipped' || task.status === 'cancelled') return;
+    this.line.remove(id);
+    this.board.set(id, { status: 'cancelled' });
+    this.letGo(id);
+  }
+
+  /** Takes one file out of the request it is in; the others of a batch go again. */
+  private pull(id: string, forGood = false): void {
+    for (const other of this.runs.stopWith(id, forGood)) this.enqueue(other, true);
   }
 
   /** Sends a failed file again from the start. */
   retryTask(id: string): void {
-    const task = this.tasks.get(id);
-    if (task?.status !== 'failed') return;
-    this.set(id, { sent: 0, error: undefined });
-    this.enqueue(id);
+    this.retry([id]);
+  }
+
+  retryAll(): void {
+    this.retry(this.board.all('failed').map((task) => task.id));
+  }
+
+  private retry(ids: readonly string[]): void {
+    const again: UploadTask[] = [];
+    for (const id of ids) {
+      const task = this.board.get(id);
+      if (task?.status !== 'failed' || !this.files.has(id)) continue;
+      this.tries.delete(id);
+      this.noRoom.delete(id);
+      this.line.limit(id, null);
+      // Its folder may be what was missing, so a file inside a picked folder goes through all of it again.
+      if (task.dir !== '' || task.parent === null) {
+        this.board.set(id, { status: 'preparing', sent: 0, error: undefined, parent: task.dir === '' ? task.rootParent : null });
+        again.push(this.board.get(id) ?? task);
+      } else {
+        this.board.set(id, { sent: 0, error: undefined });
+        this.enqueue(id);
+      }
+    }
+    if (this.connection.held === 'full') this.connection.release();
+    if (again.length > 0) void this.preparer.prepare(again);
     this.pump();
   }
 
@@ -446,58 +488,71 @@ export class UploadManager {
    * With `applyToAll` the choice also settles every other waiting conflict and the ones that arrive later.
    */
   resolveConflict(id: string, choice: Exclude<ConflictMode, 'ask'>, applyToAll = false): void {
-    const ids = applyToAll ? [...this.tasks.values()].filter((t) => t.status === 'conflict').map((t) => t.id) : [id];
     if (applyToAll) useUploadStore.getState().setSessionConflict(choice);
-    for (const taskId of ids) {
-      const task = this.tasks.get(taskId);
-      if (task?.status !== 'conflict') continue;
-      if (choice === 'skip') {
-        this.set(taskId, { status: 'skipped', conflict: choice, sent: task.size });
-        this.forget(taskId);
-      } else {
-        this.set(taskId, { conflict: choice, sent: 0 });
-        this.enqueue(taskId);
-      }
-    }
+    this.answer(applyToAll ? this.board.all('conflict').map((task) => task.id) : [id], choice);
+    this.board.remember();
     this.pump();
   }
 
-  /** Removes finished files from the tray (failed ones stay until retried or cancelled). */
+  /** Removes finished files from the tray (failed ones stay until they are retried or dismissed). */
   clearFinished(): void {
-    this.flush(); // the store must know the final statuses before it drops them
-    for (const [id, task] of this.tasks) if (task.status !== 'failed' && FINISHED.has(task.status)) this.drop(id);
+    this.board.drop([...this.board.tasks.values()].filter((task) => task.status !== 'failed' && FINISHED.has(task.status)).map((task) => task.id));
     useUploadStore.getState().clearFinished();
+    this.board.remember();
+  }
+
+  /** Gives the failed files up and removes them from the tray. */
+  dismissFailed(): void {
+    const ids = this.board.all('failed').map((task) => task.id);
+    for (const id of ids) this.letGo(id);
+    this.board.drop(ids);
+    this.board.remember();
   }
 
   // ==========================================================================
   // Network
   // ==========================================================================
 
-  /** The browser lost the network: running uploads wait; batches fail and are marked offline. */
+  /** The browser lost the network: what was being sent waits. */
   goOffline(): void {
-    for (const task of this.tasks.values()) {
-      if (task.status === 'uploading' && task.mode === 'tus') {
-        const upload = this.tus.get(task.id);
-        this.release(task.id);
-        this.set(task.id, { status: 'offline' });
-        void upload?.abort();
-      }
-    }
-    for (const controller of this.batches.values()) controller.abort();
+    for (const id of this.runs.stopAll()) this.board.set(id, { status: 'offline' });
   }
 
-  /** The network is back: everything that waited goes on (tus resumes from what the server has). */
+  /** The network is back: everything that waited goes on (a big file from what the server has). */
   goOnline(): void {
-    const needFolders: UploadTask[] = [];
-    for (const task of this.tasks.values()) {
-      if (task.status !== 'offline') continue;
-      if (task.parent === null) needFolders.push(task);
-      else this.enqueue(task.id);
+    const unprepared: UploadTask[] = [];
+    for (const task of this.board.all('offline')) {
+      if (this.preparer.isReady(task.id)) this.enqueue(task.id, true);
+      else {
+        this.board.set(task.id, { status: 'preparing' });
+        unprepared.push(task);
+      }
     }
-    if (needFolders.length > 0) {
-      for (const task of needFolders) this.set(task.id, { status: 'preparing' });
-      void this.prepare(needFolders, [], null);
-    }
+    if (this.connection.held === 'server') this.connection.release();
+    if (unprepared.length > 0) void this.preparer.prepare(unprepared);
+    this.pump();
+  }
+
+  /** The user is back at the page, where timers may have slept: see whether the server answers again. */
+  wake(): void {
+    void this.connection.probeNow();
+    this.runs.watch();
+  }
+
+  /** The session is valid again. */
+  signedIn(): void {
+    if (this.connection.held === 'signin') this.connection.release();
+  }
+
+  /** Whether closing the page now would lose files, because the browser does not have them yet. */
+  wouldLose(): boolean {
+    return [...this.board.tasks.values()].some((task) => !FINISHED.has(task.status) && !this.copies.kept(task.id));
+  }
+
+  /** Whatever held the uploads is over. */
+  private carryOn(): void {
+    void this.preparer.carryOn();
+    if (this.noRoom.size > 0) this.retry([...this.noRoom]);
     this.pump();
   }
 
@@ -505,87 +560,33 @@ export class UploadManager {
   // Internals
   // ==========================================================================
 
-  private enqueue(id: string): void {
-    this.set(id, { status: 'queued' });
-    if (!this.queue.includes(id)) this.queue.push(id);
+  /** Puts a file in the line; at the front when it had its turn before. */
+  private enqueue(id: string, front = false): void {
+    const task = this.board.get(id);
+    if (!task || task.status === 'cancelled' || task.status === 'done' || task.status === 'skipped') return;
+    // A batch goes again from its start; a resumable upload tells where it is when it starts.
+    this.board.set(id, { status: 'queued', ...(task.mode === 'batch' ? { sent: 0 } : {}) });
+    this.line.add(id, front);
   }
 
-  /** Applies a change at once to the manager's copy and schedules it for the store. */
-  private set(id: string, changes: Partial<UploadTask>): void {
-    const task = this.tasks.get(id);
-    if (!task) return;
-    const next = { ...task, ...changes };
-    this.tasks.set(id, next);
-    this.dirty.set(id, { ...this.dirty.get(id), ...changes });
-    this.flushTimer ??= setTimeout(() => this.flush(), FLUSH_MS);
+  /** The file is done with: stop keeping its bytes on the device and in memory. */
+  private letGo(id: string): void {
+    this.files.delete(id);
+    this.preparer.forget(id);
+    this.tries.delete(id);
+    this.noRoom.delete(id);
+    this.line.limit(id, null);
+    this.copies.forget(id);
   }
 
   /** Sends pending changes to the store now. */
   flush(): void {
-    if (this.flushTimer) clearTimeout(this.flushTimer);
-    this.flushTimer = null;
-    if (this.dirty.size === 0) return;
-    const updates = Object.fromEntries(this.dirty);
-    this.dirty = new Map();
-    useUploadStore.getState().patch(updates);
-  }
-
-  /** Remembers folders whose listings changed and reloads them shortly, once per interval however many files arrive. */
-  private touch(...folders: Array<string | null>): void {
-    for (const folder of folders) if (folder !== null) this.touched.add(folder);
-    this.refreshTimer ??= setTimeout(() => this.refreshNow(), REFRESH_MS);
-  }
-
-  private refreshNow(): void {
-    if (this.refreshTimer) clearTimeout(this.refreshTimer);
-    this.refreshTimer = null;
-    const folders = [...this.touched];
-    this.touched.clear();
-    for (const folder of folders) useDriveStore.getState().invalidate(folder);
-  }
-
-  private persistTask(task: UploadTask, file: File): void {
-    const key = `${PERSIST_PREFIX}${task.id}`;
-    const written = this.deps
-      .persist({
-        id: key,
-        workspace: task.workspace,
-        mime: task.mime,
-        name: task.name,
-        size: task.size,
-        file,
-        parent: task.rootParent,
-        dir: task.dir,
-        conflict: task.conflict,
-      })
-      .catch(() => undefined) // out of space: the upload still runs, it just will not survive a reload
-      .finally(() => this.persisting.delete(key));
-    this.persisting.set(key, written);
-  }
-
-  /** The file finished or was cancelled: stop keeping its bytes on the device and in memory. */
-  private forget(id: string): void {
-    this.files.delete(id);
-    this.forgotten.push(`${PERSIST_PREFIX}${id}`);
-    this.forgetTimer ??= setTimeout(() => {
-      const ids = this.forgotten;
-      this.forgotten = [];
-      this.forgetTimer = null;
-      const writes = ids.map((key) => this.persisting.get(key)).filter((write): write is Promise<void> => write !== undefined);
-      void Promise.all(writes)
-        .then(() => this.deps.unpersist(ids))
-        .catch(() => undefined);
-    }, 500);
-  }
-
-  private drop(id: string): void {
-    this.tasks.delete(id);
-    this.files.delete(id);
+    this.board.flush();
   }
 
   /** Test helper: the status of every task. */
   statuses(): Record<string, TaskStatus> {
-    return Object.fromEntries([...this.tasks].map(([id, t]) => [id, t.status]));
+    return Object.fromEntries([...this.board.tasks].map(([id, t]) => [id, t.status]));
   }
 }
 

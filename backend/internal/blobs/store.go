@@ -1,5 +1,5 @@
 // @file store.go
-// @description Content-addressed blob store: streaming ingest with deduplication, reference counts, quotas, and cleanup.
+// @description Content-addressed blob store: streaming ingest with deduplication, reference counts and quotas. What nobody references any more goes in free.go.
 // Used by: inline asset upload, assets, thumbnails, and file uploads.
 //
 // Bytes live once per hash in PocketBase's configured storage (local disk or S3) under blobs/<sha[0:2]>/<sha>.
@@ -24,12 +24,6 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem/blob"
 )
-
-// SweepJob is the job type that deletes the stored bytes of a hash nobody references any more.
-const SweepJob = "gc"
-
-// GCGrace is how long an unreferenced blob row survives before garbage collection removes it.
-const GCGrace = 24 * time.Hour
 
 // SHAPattern matches a lower-case hex SHA-256.
 var SHAPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -82,6 +76,8 @@ type Store struct {
 	// AfterIngest runs after an upload completed a blob row (new, or a placeholder that received its bytes).
 	// Failures are logged by the caller of Ingest, never returned to the uploader.
 	AfterIngest func(ctx context.Context, b *Blob)
+	// SweepLater queues a sweep of a hash whose bytes could not be deleted now. Without it the collection fails instead.
+	SweepLater func(sha string) error
 }
 
 // NewStore returns a store for the app.
@@ -89,7 +85,7 @@ func NewStore(app core.App) *Store {
 	return &Store{App: app, Now: time.Now, MaxUpload: MaxInlineUpload}
 }
 
-func (s *Store) stamp() string { return s.Now().UTC().Format("2006-01-02 15:04:05.000Z") }
+func (s *Store) stamp() string { return dbStamp(s.Now()) }
 
 // tempDir is where uploads are staged before they move into storage.
 func (s *Store) tempDir() (string, error) {
@@ -181,6 +177,7 @@ func (s *Store) ingest(ctx context.Context, workspace string, r io.Reader, mime,
 		mime = http.DetectContentType(sniff.head)
 	}
 
+	defer lockHash(sha)()
 	if err := s.store(ctx, sha, tmp); err != nil {
 		return nil, err
 	}
@@ -191,6 +188,7 @@ func (s *Store) ingest(ctx context.Context, workspace string, r io.Reader, mime,
 // Drift stored them, or this one did and its row is a placeholder). It returns an error when storage has no such bytes.
 // Callers check the quota first: a new row adds the size to the workspace's storageUsed.
 func (s *Store) Adopt(ctx context.Context, workspace, sha, mime string) (*Blob, error) {
+	defer lockHash(sha)()
 	size, err := s.StoredSize(sha)
 	if err != nil {
 		return nil, err
@@ -322,7 +320,7 @@ func EnsureRow(tx core.App, workspace, sha string, now time.Time) (string, error
 		return "", err
 	}
 	id = core.GenerateDefaultRandomId()
-	stamp := now.UTC().Format("2006-01-02 15:04:05.000Z")
+	stamp := dbStamp(now)
 	_, err = tx.DB().NewQuery(`INSERT INTO blobs (id, created, updated, workspace, sha256, size, mime, storageKey, refCount)
 		VALUES ({:id}, {:now}, {:now}, {:ws}, {:sha}, 0, '', {:key}, 0)`).
 		Bind(dbx.Params{"id": id, "now": stamp, "ws": workspace, "sha": sha, "key": Key(sha)}).Execute()
@@ -332,7 +330,7 @@ func EnsureRow(tx core.App, workspace, sha string, now time.Time) (string, error
 // AdjustRef changes a blob's reference count. When it reaches zero the row's timestamp is reset, which starts the
 // 24-hour garbage-collection grace period.
 func AdjustRef(tx core.App, blobID string, delta int64, now time.Time) error {
-	stamp := now.UTC().Format("2006-01-02 15:04:05.000Z")
+	stamp := dbStamp(now)
 	_, err := tx.DB().NewQuery(`UPDATE blobs SET refCount = MAX(refCount + {:d}, 0),
 		updated = CASE WHEN refCount + {:d} <= 0 THEN {:now} ELSE updated END WHERE id = {:id}`).
 		Bind(dbx.Params{"d": delta, "now": stamp, "id": blobID}).Execute()
@@ -341,7 +339,8 @@ func AdjustRef(tx core.App, blobID string, delta int64, now time.Time) error {
 
 // ReleaseForItems removes the references that item_assets, file_versions, doc_versions and doc_version_assets rows of the matching items hold on
 // blobs. Call it before deleting those rows. cond selects items (it is used as "SELECT id FROM items WHERE <cond>").
-func ReleaseForItems(tx core.App, cond string, params dbx.Params, now time.Time) error {
+// when says how soon the bytes nothing else uses may go.
+func ReleaseForItems(tx core.App, cond string, params dbx.Params, now time.Time, when When) error {
 	sub := "SELECT id FROM items WHERE " + cond
 	var counts []struct {
 		Blob string `db:"blob"`
@@ -357,69 +356,8 @@ func ReleaseForItems(tx core.App, cond string, params dbx.Params, now time.Time)
 		return err
 	}
 	for _, c := range counts {
-		if err := AdjustRef(tx, c.Blob, -c.N, now); err != nil {
+		if err := release(tx, c.Blob, c.N, now, when); err != nil {
 			return err
-		}
-	}
-	return nil
-}
-
-// CollectGarbage deletes blob rows that have had no references since before cutoff and removes their stored bytes
-// when no other workspace uses the hash. It returns the number of rows removed.
-func (s *Store) CollectGarbage(ctx context.Context, cutoff string) (int, error) {
-	var rows []Blob
-	if err := s.App.DB().NewQuery("SELECT " + blobColumns + " FROM blobs WHERE refCount = 0 AND updated < {:cutoff}").
-		Bind(dbx.Params{"cutoff": cutoff}).All(&rows); err != nil {
-		return 0, err
-	}
-	shas := map[string]bool{}
-	removed := 0
-	for _, b := range rows {
-		err := s.App.RunInTransaction(func(tx core.App) error {
-			res, err := tx.DB().NewQuery("DELETE FROM blobs WHERE id = {:id} AND refCount = 0").Bind(dbx.Params{"id": b.ID}).Execute()
-			if err != nil {
-				return err
-			}
-			if n, _ := res.RowsAffected(); n == 0 {
-				return nil // referenced again since the scan
-			}
-			removed++
-			shas[b.SHA256] = true
-			return addStorageUsed(tx, b.Workspace, -b.Size)
-		})
-		if err != nil {
-			return removed, err
-		}
-	}
-	for sha := range shas {
-		if err := s.Sweep(ctx, sha); err != nil {
-			return removed, err
-		}
-	}
-	return removed, nil
-}
-
-// Sweep deletes the stored bytes and variants of a hash when no workspace has a row for it any more.
-func (s *Store) Sweep(ctx context.Context, sha string) error {
-	var n int
-	if err := s.App.DB().NewQuery("SELECT COUNT(*) FROM blobs WHERE sha256 = {:sha}").Bind(dbx.Params{"sha": sha}).Row(&n); err != nil {
-		return err
-	}
-	if n > 0 {
-		return nil
-	}
-	fs, err := s.App.NewFilesystem()
-	if err != nil {
-		return err
-	}
-	defer fs.Close()
-	fs.SetContext(ctx)
-	if err := fs.Delete(Key(sha)); err != nil && !isNotFound(err) {
-		return fmt.Errorf("delete blob %s: %w", sha, err)
-	}
-	for _, e := range fs.DeletePrefix(variantPrefix(sha)) {
-		if !isNotFound(e) {
-			return fmt.Errorf("delete variants of %s: %w", sha, e)
 		}
 	}
 	return nil

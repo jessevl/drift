@@ -23,6 +23,7 @@ import (
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
+	"drift/internal/blobs"
 	"drift/internal/mediamonths"
 	"drift/internal/namekey"
 	"drift/internal/smart"
@@ -146,7 +147,7 @@ func discardStaged(app core.App, run *copyRun, cause error) error {
 	for _, src := range run.roots {
 		roots = append(roots, run.newID[src.ID])
 	}
-	if err := app.RunInTransaction(func(tx core.App) error { return purgeRoots(tx, run.workspace, roots) }); err != nil {
+	if err := app.RunInTransaction(func(tx core.App) error { return purgeRoots(tx, run.workspace, roots, blobs.AfterGrace) }); err != nil {
 		return fmt.Errorf("%w (and the staged copy could not be removed: %v)", cause, err)
 	}
 	return cause

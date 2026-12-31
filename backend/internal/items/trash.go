@@ -7,6 +7,7 @@
 package items
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -16,6 +17,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"drift/internal/blobs"
+	"drift/internal/jobs"
 	"drift/internal/mediamonths"
 	"drift/internal/namekey"
 )
@@ -157,8 +159,13 @@ func rewritePaths(tx core.App, workspace, oldPrefix, newPrefix string) error {
 	return err
 }
 
-// PurgeRoot permanently deletes one trashed subtree.
-func PurgeRoot(app core.App, id string) error {
+// PurgeRoot permanently deletes one trashed subtree. The space it leaves comes free after the grace period.
+func PurgeRoot(app core.App, id string) error { return purgeRoot(app, id, blobs.AfterGrace) }
+
+// DeleteForever is PurgeRoot for a person who asked for it: a job frees the space within minutes.
+func DeleteForever(app core.App, id string) error { return purgeRoot(app, id, blobs.Soon) }
+
+func purgeRoot(app core.App, id string, when blobs.When) error {
 	workspace := ""
 	err := app.RunInTransaction(func(tx core.App) error {
 		r, err := loadRow(tx.DB(), id)
@@ -169,7 +176,7 @@ func PurgeRoot(app core.App, id string) error {
 			return errNotFound("Item not found in the trash")
 		}
 		workspace = r.Workspace
-		return purgeRoots(tx, r.Workspace, []string{r.ID})
+		return purgeRoots(tx, r.Workspace, []string{r.ID}, when)
 	})
 	if err == nil {
 		SearchStale(workspace)
@@ -177,7 +184,8 @@ func PurgeRoot(app core.App, id string) error {
 	return err
 }
 
-// EmptyTrash permanently deletes everything in the workspace's trash and returns how many roots were purged.
+// EmptyTrash permanently deletes everything in the workspace's trash and returns how many roots were purged. A job
+// frees the space within minutes.
 func EmptyTrash(app core.App, workspace string) (int, error) {
 	var roots []string
 	err := app.DB().NewQuery("SELECT id FROM items WHERE workspace = {:ws} AND deleted != '' AND deletedRoot = id AND hidden = 0").
@@ -185,15 +193,16 @@ func EmptyTrash(app core.App, workspace string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	err = app.RunInTransaction(func(tx core.App) error { return purgeRoots(tx, workspace, roots) })
+	err = app.RunInTransaction(func(tx core.App) error { return purgeRoots(tx, workspace, roots, blobs.Soon) })
 	if err == nil && len(roots) > 0 {
 		SearchStale(workspace)
 	}
 	return len(roots), err
 }
 
-// purgeRoots deletes the rows of the given trash roots and everything that depends on them.
-func purgeRoots(tx core.App, workspace string, roots []string) error {
+// purgeRoots deletes the rows of the given trash roots and everything that depends on them. when says how soon the
+// space may come free; for blobs.Soon the job that does it is queued with the deletion.
+func purgeRoots(tx core.App, workspace string, roots []string, when blobs.When) error {
 	if len(roots) == 0 {
 		return nil
 	}
@@ -212,25 +221,28 @@ func purgeRoots(tx core.App, workspace string, roots []string) error {
 		}
 		prefix := path + id + "/"
 		err = deleteWhere(tx, `workspace = {:ws} AND deleted != '' AND deletedRoot = {:root} AND (id = {:root} OR (path >= {:prefix} AND path < {:end}))`,
-			dbx.Params{"ws": workspace, "root": id, "prefix": prefix, "end": prefixEnd(prefix)})
+			dbx.Params{"ws": workspace, "root": id, "prefix": prefix, "end": prefixEnd(prefix)}, when)
 		if err != nil {
 			return fmt.Errorf("purge %s: %w", id, err)
 		}
 	}
-	return nil
+	if when != blobs.Soon {
+		return nil
+	}
+	_, err := jobs.Enqueue(context.Background(), tx, now(), jobs.Spec{Type: blobs.FreeJob, Target: blobs.FreeNow} /* for every workspace: the bytes may be shared */, nil)
+	return err
 }
 
 // deleteItemRows deletes items by id, with their dependents. The caller has already fixed any counters.
 func deleteItemRows(tx core.App, ids []string) error {
 	in, params := inClause("id", ids)
-	return deleteWhere(tx, in, params)
+	return deleteWhere(tx, in, params, blobs.AfterGrace)
 }
 
 // deleteWhere removes the matching items and their dependents with a handful of statements. The blob references held
-// by their file versions and inline assets are released first, which starts the garbage-collection grace period of
-// blobs nothing else uses.
-func deleteWhere(tx core.App, cond string, params dbx.Params) error {
-	if err := blobs.ReleaseForItems(tx, cond, params, now()); err != nil {
+// by their file versions and inline assets are released first; when says how soon the bytes nothing else uses may go.
+func deleteWhere(tx core.App, cond string, params dbx.Params, when blobs.When) error {
+	if err := blobs.ReleaseForItems(tx, cond, params, now(), when); err != nil {
 		return err
 	}
 	if err := dropBaseIndexes(tx, cond, params); err != nil {
@@ -284,7 +296,7 @@ func PurgeExpired(app core.App, cutoff string) (int, error) {
 	}
 	purged := 0
 	for _, root := range roots {
-		err := app.RunInTransaction(func(tx core.App) error { return purgeRoots(tx, root.Workspace, []string{root.ID}) })
+		err := app.RunInTransaction(func(tx core.App) error { return purgeRoots(tx, root.Workspace, []string{root.ID}, blobs.AfterGrace) })
 		if err != nil {
 			return purged, err
 		}

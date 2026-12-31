@@ -22,8 +22,10 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
@@ -447,9 +449,20 @@ func (s *Service) storeEntry(ctx context.Context, entry Entry, parent, workspace
 	if err := s.Uploads.CheckQuota(workspace, n); err != nil {
 		return false, friendly(err)
 	}
-	res, err := s.Uploads.Complete(ctx, uploads.Input{Workspace: workspace, Parent: parent, Name: path.Base(entry.Path), Conflict: uploads.Suffix, Actor: actor, Path: staged})
+	res, err := s.Uploads.Complete(ctx, uploads.Input{Workspace: workspace, Parent: parent, Name: path.Base(entry.Path), Conflict: uploads.Suffix, Actor: actor, Path: staged,
+		Modified: entryModified(entry.File.Modified)})
 	if err != nil {
 		return false, fmt.Errorf("store %s: %w", entry.Path, err)
 	}
 	return res.Status != uploads.Failed, nil
+}
+
+// entryModified is the wall clock of an entry's modified time, labelled UTC like every capture date without an offset.
+// A zip stores the packing computer's clock; an entry without a date reads as the start of 1980 and gives none.
+func entryModified(m time.Time) time.Time {
+	if m.Year() <= 1980 {
+		return time.Time{}
+	}
+	wall := time.Date(m.Year(), m.Month(), m.Day(), m.Hour(), m.Minute(), m.Second(), 0, time.UTC)
+	return uploads.ParseModified(strconv.FormatInt(wall.UnixMilli(), 10), time.Now())
 }

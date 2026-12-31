@@ -1,17 +1,20 @@
 /**
  * @file UploadHost.tsx
- * @description Connects the window to the upload manager, once for the whole app: takes files dropped anywhere (the folder under the pointer, else the open folder), pasted files, brings back queued files after a reload, follows the network, and shows the conflict dialog.
+ * @description Connects the window to the upload manager, once for the whole app: takes files dropped anywhere (the folder under the pointer, else the open folder), pasted files, brings back queued files after a reload, follows the network and the session, warns before the page is closed on files only it has, keeps the screen on while it sends, and shows the conflict dialog.
  *
  * Rendered by the app shell. Used by: the app shell.
  */
 import { useEffect, useRef } from 'react';
+import { onAuthChange } from '@/api/client';
 import { ensurePhotosFolder } from '@/items/photosFolder';
 import { setExternalDropHandler } from '@/lib/externalDrop';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import { collectFromDrop, collectFromPaste } from './collect';
 import { ConflictDialog } from './ConflictDialog';
 import { MoveConflictDialog } from './MoveConflictDialog';
+import { startUpload } from './startUpload';
 import { uploadManager } from './UploadManager';
+import { useKeepAwake } from './useKeepAwake';
 
 /** Where files go when no folder is named. */
 export interface UploadDestination {
@@ -44,8 +47,7 @@ export function UploadHost({ getDestination }: { getDestination: () => UploadDes
       const id = workspace();
       if (!id) return;
       // Entries are taken synchronously inside collectFromDrop; the walk continues after the event.
-      const parent = folderId ? Promise.resolve(folderId) : parentOf(destination.current());
-      void Promise.all([collectFromDrop(transfer), parent]).then(([picked, folder]) => uploadManager.add(picked, { workspace: id, parent: folder }));
+      void startUpload(id, collectFromDrop(transfer), folderId || parentOf(destination.current()));
     });
 
     const onPaste = (event: ClipboardEvent) => {
@@ -53,23 +55,38 @@ export function UploadHost({ getDestination }: { getDestination: () => UploadDes
       const id = workspace();
       if (!files || files.length === 0 || !id || event.defaultPrevented || isEditable(event.target)) return;
       event.preventDefault();
-      const picked = collectFromPaste(files);
-      void parentOf(destination.current()).then((parent) => uploadManager.add(picked, { workspace: id, parent }));
+      void startUpload(id, collectFromPaste(files), parentOf(destination.current()));
     };
     const onOffline = () => uploadManager.goOffline();
     const onOnline = () => uploadManager.goOnline();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') uploadManager.wake();
+    };
+    const onLeave = (event: BeforeUnloadEvent) => {
+      // Only when it matters: what the device has comes back by itself.
+      if (uploadManager.wouldLose()) event.preventDefault();
+    };
+    const offAuth = onAuthChange((valid) => {
+      if (valid) uploadManager.signedIn();
+    });
 
     window.addEventListener('paste', onPaste);
     window.addEventListener('offline', onOffline);
     window.addEventListener('online', onOnline);
-    void uploadManager.restore();
+    window.addEventListener('beforeunload', onLeave);
+    document.addEventListener('visibilitychange', onVisible);
+    void uploadManager.restore().catch(() => undefined); // no storage: there is nothing to bring back
     return () => {
       unregister();
       window.removeEventListener('paste', onPaste);
       window.removeEventListener('offline', onOffline);
       window.removeEventListener('online', onOnline);
+      window.removeEventListener('beforeunload', onLeave);
+      document.removeEventListener('visibilitychange', onVisible);
+      offAuth();
     };
   }, []);
+  useKeepAwake();
 
   return (
     <>

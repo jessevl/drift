@@ -272,7 +272,7 @@ func purgeItem(e *core.RequestEvent) error {
 	if err != nil {
 		return err
 	}
-	if err := PurgeRoot(e.App, r.ID); err != nil {
+	if err := DeleteForever(e.App, r.ID); err != nil {
 		return err
 	}
 	return e.NoContent(http.StatusNoContent)

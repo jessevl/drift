@@ -1,5 +1,5 @@
 // @file routes.go
-// @description HTTP endpoints of uploads: the tus mount, POST /api/uploads/batch for small files, and POST /api/folders/ensure.
+// @description HTTP endpoints of uploads: the tus mount, POST /api/uploads/batch for small files, POST /api/uploads/known (known.go), and POST /api/folders/ensure.
 // Used by: internal/server (RegisterRoutes). Contracts are documented in docs/api/uploads.md.
 package uploads
 
@@ -58,6 +58,7 @@ func (s *Server) RegisterRoutes(r *router.Router[*core.RequestEvent]) {
 		}).Bind(auth, apis.BodyLimit(0)) // PocketBase's default body limit would cut a large chunk; tus bounds it by the upload's size
 	}
 	r.POST("/api/uploads/batch", s.batch).Bind(auth, apis.BodyLimit(MaxBatchBytes+2<<20))
+	r.POST("/api/uploads/known", s.known).Bind(auth)
 	r.POST("/api/folders/ensure", s.ensure).Bind(auth)
 	r.GET("/api/workspaces/{id}/storage", s.storage).Bind(auth)
 }
@@ -146,7 +147,8 @@ func (s *Server) batch(e *core.RequestEvent) error {
 		}
 
 		res := s.one(e, fields, conflict, fileName, staged, size)
-		delete(fields, "modified") // a modified time belongs to the one file after it
+		delete(fields, "modified") // these two belong to the one file after them
+		delete(fields, "id")
 		os.Remove(staged)
 		results = append(results, res)
 	}
@@ -162,7 +164,7 @@ func (s *Server) one(e *core.RequestEvent, fields map[string]string, conflict Co
 		return failFrom(Result{Name: name}, err)
 	}
 	res, err := s.svc.Complete(e.Request.Context(), Input{
-		Workspace: fields["workspace"], Parent: fields["parent"], Name: name, Conflict: conflict, Actor: e.Auth.Id, Path: staged, IfVersion: fields["ifVersion"],
+		Workspace: fields["workspace"], Parent: fields["parent"], Name: name, Conflict: conflict, Actor: e.Auth.Id, Path: staged, IfVersion: fields["ifVersion"], ID: fields["id"],
 		Modified: ParseModified(fields["modified"], time.Now()),
 	})
 	if err != nil {

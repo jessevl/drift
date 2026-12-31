@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -185,12 +186,17 @@ func TestHandleFailuresAreReportedAndStoreNothing(t *testing.T) {
 	})
 	t.Run("an unsupported type completes without output", func(t *testing.T) {
 		w := newWorld(t)
-		_, b := w.fileWithBlob("notes.txt", []byte("plain text"), "text/plain")
+		item, b := w.fileWithBlob("notes.txt", []byte("plain text"), "text/plain")
 		if err := w.worker.Handle(context.Background(), job(b.SHA256)); err != nil {
 			t.Fatal(err)
 		}
 		if w.stored(blobs.VariantKey(b.SHA256, "s")) {
 			t.Error("text got thumbnails")
+		}
+		// The item remembers it, so a repair does not queue the file again.
+		var mark int
+		if err := w.app.DB().NewQuery("SELECT json_extract(meta, '$.noThumb') FROM items WHERE id = {:id}").Bind(dbx.Params{"id": item.Id}).Row(&mark); err != nil || mark != thumbs.PipelineVersion {
+			t.Errorf("noThumb = %d (%v), want %d", mark, err, thumbs.PipelineVersion)
 		}
 	})
 	t.Run("an invalid hash", func(t *testing.T) {
@@ -285,5 +291,48 @@ func TestAnItemDeletedBeforeItsTurnIsSkippedOnTheLastAttempt(t *testing.T) {
 	j.Attempt = 3
 	if err := w.worker.Handle(context.Background(), j); err != nil {
 		t.Fatalf("the last attempt must complete without a failed job row: %v", err)
+	}
+}
+
+// collectOnUse deletes the blob's row the first time somebody asks the context anything: the job does so when it opens
+// storage, after its own look at the row.
+type collectOnUse struct {
+	context.Context
+	once    sync.Once
+	collect func()
+}
+
+func (c *collectOnUse) Err() error            { c.once.Do(c.collect); return c.Context.Err() }
+func (c *collectOnUse) Done() <-chan struct{} { c.once.Do(c.collect); return c.Context.Done() }
+func (c *collectOnUse) Value(key any) any     { c.once.Do(c.collect); return c.Context.Value(key) }
+
+func TestHandleLeavesNoVariantsOfACollectedBlob(t *testing.T) {
+	w := newWorld(t)
+	b, err := w.store.Ingest(context.Background(), w.ws.Id, bytes.NewReader(pngBytes()), "image/png")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := w.worker.Handle(context.Background(), job(b.SHA256)); err == nil {
+		t.Fatal("a blob no file holds yet should be tried again")
+	}
+	if !w.stored(blobs.VariantKey(b.SHA256, "s")) {
+		t.Fatal("the variants of a blob that still has a row were removed")
+	}
+
+	collected := false
+	ctx := &collectOnUse{Context: context.Background(), collect: func() {
+		collected = true
+		if _, err := w.app.DB().NewQuery("DELETE FROM blobs WHERE id = {:id}").Bind(dbx.Params{"id": b.ID}).Execute(); err != nil {
+			t.Error(err)
+		}
+	}}
+	_ = w.worker.Handle(ctx, job(b.SHA256))
+	if !collected {
+		t.Fatal("the blob was not collected during the job")
+	}
+	for _, key := range []string{blobs.Key(b.SHA256), blobs.VariantKey(b.SHA256, "s"), blobs.VariantKey(b.SHA256, "l")} {
+		if w.stored(key) {
+			t.Errorf("%s stayed behind", key)
+		}
 	}
 }

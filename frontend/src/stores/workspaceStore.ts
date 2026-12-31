@@ -56,6 +56,8 @@ interface WorkspaceState {
 
   fetchWorkspaces: () => Promise<void>;
   setCurrentWorkspace: (workspaceId: string) => void;
+  /** Takes over the used bytes from a storage report, which is newer than the workspace record. */
+  setStorageUsed: (workspaceId: string, storageUsed: number) => void;
   createWorkspace: (name: string) => Promise<Workspace>;
   /** Loads the workspaces and makes sure one is open. Offline, the remembered list is used. */
   initializeWorkspace: () => Promise<void>;
@@ -148,6 +150,19 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           // The app shell's useWorkspaceSync follows currentWorkspaceId and points the sync engine at it.
           set({ currentWorkspaceId: workspaceId, currentWorkspace: workspace }, false, 'setCurrentWorkspace');
           if (workspace) rememberWorkspace(getCurrentUserId(), workspaceId);
+        },
+
+        setStorageUsed: (workspaceId, storageUsed) => {
+          const { workspaces, currentWorkspace } = get();
+          if (workspaces.find((w) => w.id === workspaceId)?.storageUsed === storageUsed) return;
+          set(
+            {
+              workspaces: workspaces.map((w) => (w.id === workspaceId ? { ...w, storageUsed } : w)),
+              currentWorkspace: currentWorkspace?.id === workspaceId ? { ...currentWorkspace, storageUsed } : currentWorkspace,
+            },
+            false,
+            'setStorageUsed',
+          );
         },
 
         createWorkspace: async (name) => {

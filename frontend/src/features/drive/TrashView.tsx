@@ -14,6 +14,7 @@ import { toastError, toastSuccess } from '@frameer/components';
 import { emptyTrash, purgeTrashItem } from '@/api/itemsApi';
 import { fetchTrash, type TrashEntry } from '@/api/homeApi';
 import { restoreItems } from '@/items/actions/operations';
+import { followFreedSpace } from '@/items/freedSpace';
 import { RowThumb } from '@/items/children/rowParts';
 import { PathLine } from '@/features/search/PathLine';
 import { isContainerType, shownName } from '@/items/registry';
@@ -111,6 +112,7 @@ export function TrashView() {
           .then(() => {
             setItems((current) => current?.filter((entry) => entry.item.id !== item.id) ?? current);
             toastSuccess('Deleted forever');
+            if (workspace) followFreedSpace(workspace);
           })
           .catch((error: unknown) => toastError(error instanceof Error ? error.message : 'Could not delete the item'));
       },
@@ -124,7 +126,8 @@ export function TrashView() {
         emptyTrash(workspace)
           .then(() => {
             setItems([]);
-            toastSuccess('Trash emptied');
+            toastSuccess('Trash emptied. The space comes free within minutes.');
+            followFreedSpace(workspace);
           })
           .catch((error: unknown) => toastError(error instanceof Error ? error.message : 'Could not empty the trash'));
       },
@@ -138,7 +141,7 @@ export function TrashView() {
           <h1 id="stage-title" className="text-[22px] font-bold leading-[1.15] tracking-[-0.01em] text-[var(--ink)] md:text-[28px]">
             Trash
           </h1>
-          <p className="text-[13.5px] text-[var(--ink-2)]">Items are deleted for good 30 days after you delete them.</p>
+          <p className="text-[13.5px] text-[var(--ink-2)]">Items stay for 30 days and count towards your storage until then.</p>
         </div>
         <button type="button" onClick={empty} disabled={!items || items.length === 0} className={`${BUTTON} border border-[var(--line-2)] text-[var(--coral-ink)] disabled:opacity-45`}>
           <Trash2 className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
