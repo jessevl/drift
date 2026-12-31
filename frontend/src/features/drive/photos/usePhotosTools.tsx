@@ -1,17 +1,17 @@
 /**
  * @file usePhotosTools.tsx
- * @description Puts the Photos controls in the docked bar's tools: a Photo size slider drawn with tile glyphs (five steps; it scales the tiles and cards), a Group pill that names the level (Years, Months, Days, All) and opens its menu, Filter and Select pills (Filter has a coral dot while one applies) and More, which holds the sparkle actions (Save as smart album, New album). Albums are reached from the pane, so there is no Timeline | Albums switch and no favorites star; Favorites is a Filter choice and a pane row. Filter and More open menus under their buttons; on a phone the same tools sit in the More menu, where the slider's `onClick` opens a Photo size menu, and the slider and Group pill are also drawn under the large title (PhotoSizeControl).
+ * @description Puts the Photos controls in the docked bar's tools: a Photo size slider drawn with tile glyphs (five steps; it scales the tiles and cards), a Group pill that names the level (Years, Months, Days, All) and opens its menu, Filter and Select pills (Filter has a coral dot while one applies) and More, which holds the sparkle actions (Save as smart album, New album). Albums are reached from the pane, so there is no Timeline | Albums switch and no favorites star; Favorites is a Filter choice and a pane row. Filter and More open menus under their buttons; a phone has size, grouping and filter in the View sheet (PhotosPhoneBar), so its More menu lists the places of Photos (Albums, Places, Memories), Select photos and the album actions.
  *
- * `usePhotosTools` registers the tools for as long as the view is mounted and returns the open menu, which the view renders, and `openGroup`, which the phone's Group pill (PhotoSizeControl) opens the Group menu with.
+ * `usePhotosTools` registers the tools for as long as the view is mounted and returns the open menu, which the view renders.
  * The handlers are read through a ref: they change with the scroll position and the loaded window, and a registration that followed them replaced the tools (and re-rendered the whole shell) on every page that arrived while the view opened.
  * Used by: PhotosView.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DriftFilter, DriftMore, DriftSelect, Layers, Search, ZoomIn } from "@/items/icons/lucide";
 import type { MediaFilter } from "@/api/mediaApi";
-import type { PanelAnchor } from "@/items/ui/anchor";
-import { ZOOM_LABELS, type Zoom } from "@/lib/photosZoom";
+import { ALBUMS_HREF, MAP_HREF, MEMORIES_HREF, ZOOM_LABELS, type Zoom } from "@/lib/photosZoom";
 import { SIZE_STEPS, isSize, type PhotoSize } from "@/lib/photosSize";
+import { albumActions } from "./albumActions";
 import { PhotosToolMenu, type ToolPanel } from "./PhotosToolMenu";
 import { useStageTools, type StageTool } from "@frameer/shell/stageTools";
 
@@ -29,6 +29,9 @@ interface PhotosToolsOptions {
   searching: boolean;
   /** Off while the view only sits behind Quick Look, which leaves the bar to the page in front. */
   enabled: boolean;
+  phone: boolean;
+  /** Opens a page of Photos (Albums, Places, Memories). */
+  onGo: (href: string) => void;
 }
 
 type Panel = ToolPanel;
@@ -45,12 +48,14 @@ export function usePhotosTools({
   onSearch,
   searching,
   enabled,
-}: PhotosToolsOptions): { menu: ReactNode; openGroup: (anchor: PanelAnchor) => void } {
+  phone,
+  onGo,
+}: PhotosToolsOptions): ReactNode {
   const [panel, setPanel] = useState<Panel | null>(null);
   const open = panel?.kind;
-  const latest = useRef({ onZoom, onSize, onFilter, onToggleSelect, onSearch });
+  const latest = useRef({ onZoom, onSize, onFilter, onToggleSelect, onSearch, onGo });
   useEffect(() => {
-    latest.current = { onZoom, onSize, onFilter, onToggleSelect, onSearch };
+    latest.current = { onZoom, onSize, onFilter, onToggleSelect, onSearch, onGo };
   });
 
   const tools = useMemo<StageTool[]>(
@@ -59,7 +64,7 @@ export function usePhotosTools({
         id: "size",
         label: "Photo size",
         icon: ZoomIn,
-        // Small previews on the left, large on the right. A phone's More menu runs `onClick` instead: a menu of the steps.
+        // Small previews on the left, large on the right.
         slider: {
           steps: SIZE_STEPS,
           value: size,
@@ -67,8 +72,7 @@ export function usePhotosTools({
             if (isSize(value)) latest.current.onSize(value);
           },
         },
-        active: open === "size",
-        onClick: (anchor) => setPanel({ kind: "size", anchor }),
+        onClick: () => undefined,
       },
       {
         id: "zoom",
@@ -115,7 +119,16 @@ export function usePhotosTools({
     ],
     [open, filter, selecting, zoom, size, searching],
   );
-  useStageTools(enabled ? tools : null);
-  const openGroup = useCallback((anchor: PanelAnchor) => setPanel({ kind: "zoom", anchor }), []);
-  return { menu: <PhotosToolMenu panel={panel} onClose={() => setPanel(null)} zoom={zoom} size={size} filter={filter} latest={latest} />, openGroup };
+  const phoneTools = useMemo<StageTool[]>(
+    () => [
+      { id: "albums", label: "Albums", line: "albums", onClick: () => latest.current.onGo(ALBUMS_HREF) },
+      { id: "places", label: "Places", line: "places", onClick: () => latest.current.onGo(MAP_HREF) },
+      { id: "memories", label: "Memories", line: "memories", onClick: () => latest.current.onGo(MEMORIES_HREF) },
+      { id: "select", label: "Select photos", icon: DriftSelect, active: selecting, onClick: () => latest.current.onToggleSelect() },
+      ...albumActions(filter).map<StageTool>(({ id, label, icon, onSelect }) => ({ id, label, icon, onClick: onSelect })),
+    ],
+    [selecting, filter],
+  );
+  useStageTools(enabled ? (phone ? phoneTools : tools) : null);
+  return <PhotosToolMenu panel={panel} onClose={() => setPanel(null)} zoom={zoom} filter={filter} latest={latest} />;
 }

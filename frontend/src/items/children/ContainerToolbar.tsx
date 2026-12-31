@@ -3,7 +3,7 @@
  * @description The row above a listing: tab pills that filter by type with counts, and (when the filter tool is on or a filter is applied) the filter chips for type, modified date, people and tags. The Filter pill opens the other filters and the Sort pill sits right of it (field and direction); the display modes are the docked bar's switch.
  * Merged from planneer@a73f6b2:frontend/src/components/layout/SortFilterViewBar.tsx and components/ui/SavedViewsBar.tsx
  *
- * Used by: ChildrenView.
+ * Used by: ChildrenView; the phone's View sheet (PhoneListHead) has the filter chips.
  */
 import { useState, type ReactNode } from 'react';
 import { ChevronDown, X } from '@/items/icons/lucide';
@@ -13,14 +13,12 @@ import { collectKinds, collectPeople, collectTags } from '@/items/filters';
 import { kindLabel } from '@/items/glyphKinds';
 import { getTypeDef } from '@/items/registry';
 import type { Item } from '@/items/types';
-import { MODIFIED_RANGES, type ItemFilters, type ModifiedRange } from '@/items/viewSettings';
+import { MODIFIED_RANGES, type ItemFilters } from '@/items/viewSettings';
 import { anchorOf, type PanelAnchor } from '@/items/ui/anchor';
 import { FloatingPanel } from '@/items/ui/FloatingPanel';
 import { MenuList, type MenuEntry } from '@/items/ui/MenuList';
 import { usePeopleStore } from '@/stores/peopleStore';
-
-const TAB_LABELS: Record<ItemType, string> = { folder: 'Folders', page: 'Pages', tasks: 'Task lists', whiteboard: 'Whiteboards', base: 'Bases', smart: 'Smart folders', album: 'Albums', file: 'Files' };
-const MODIFIED_LABELS: Record<ModifiedRange, string> = { any: 'Any time', today: 'Today', week: 'Past 7 days', month: 'Past 30 days', year: 'Past year' };
+import { MODIFIED_LABELS, TAB_LABELS } from './filterLabels';
 
 interface TabPillsProps {
   counts: Record<ItemType | 'all', number>;
@@ -174,7 +172,7 @@ export function FilterChips({ items, filters, onChange, only }: FilterChipsProps
           aria-haspopup="menu"
           aria-expanded={open?.chip === chip.id}
           onClick={(event) => setOpen({ chip: chip.id, anchor: anchorOf(event.currentTarget) })}
-          className={`flex h-8 max-w-[220px] items-center gap-1.5 rounded-full border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+          className={`flex h-8 max-md:h-11 max-w-[220px] items-center gap-1.5 rounded-full border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
             chip.value ? 'border-[var(--coral-line)] bg-[var(--coral-soft)] text-[var(--ink)]' : 'border-[var(--line-2)] text-[var(--ink-2)] hover:bg-[var(--hover)]'
           }`}
         >
@@ -186,7 +184,7 @@ export function FilterChips({ items, filters, onChange, only }: FilterChipsProps
         <button
           type="button"
           onClick={() => onChange({})}
-          className="flex h-8 items-center gap-1 rounded-full px-2.5 text-[13px] text-[var(--ink-2)] outline-none hover:text-[var(--ink)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          className="flex h-8 max-md:h-11 items-center gap-1 rounded-full px-2.5 text-[13px] text-[var(--ink-2)] outline-none hover:text-[var(--ink)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           <X className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
           Clear filters

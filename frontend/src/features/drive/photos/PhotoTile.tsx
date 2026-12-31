@@ -1,6 +1,6 @@
 /**
  * @file PhotoTile.tsx
- * @description One photo or video in a justified row: the thumbnail at its row's exact size (a video without one yet shows a clay film reel), a select circle on the top left (revealed on hover and focus, always while selecting), a favourite heart at the bottom left (it pops with a small burst when switched on, see FavoriteHeart), a duration badge on videos, and an inset coral ring when selected. The tile is a real link to the photo (Quick Look) and the grid's roving-tabindex stop.
+ * @description One photo or video in a justified row: the thumbnail at its row's exact size (a video without one yet shows a clay film reel), a select circle on the top left (revealed on hover and focus, always while selecting), a favourite heart at the bottom left (it pops with a small burst when switched on, see FavoriteHeart), a duration badge on videos, and an inset coral ring when selected. Its corners are 6 px unless the list sets `--tile-radius` (0 where rows run edge to edge). The tile is a real link to the photo (Quick Look) and the grid's roving-tabindex stop.
  *
  * Used by: PhotosView.
  */
@@ -126,7 +126,7 @@ export const PhotoTile = memo(function PhotoTile({
         scrub.handlers.onPointerCancel?.(event);
       }}
       {...(dragItems ? dragSourceProps(item, dragItems) : {})}
-      className="group relative flex-shrink-0 overflow-hidden rounded-[6px] bg-[var(--paper-3)]"
+      className="group relative flex-shrink-0 overflow-hidden rounded-[var(--tile-radius,6px)] bg-[var(--paper-3)]"
     >
       <AppLink
         href={itemHref(item.id)}
@@ -143,7 +143,7 @@ export const PhotoTile = memo(function PhotoTile({
         }}
         className={`absolute block outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)] ${
           // A burst is drawn as a stack: the cover sits a little above its two edges.
-          burst > 0 ? "inset-x-0 top-0 bottom-[7px] overflow-hidden rounded-[6px]" : "inset-0"
+          burst > 0 ? "inset-x-0 top-0 bottom-[7px] overflow-hidden rounded-[var(--tile-radius,6px)]" : "inset-0"
         }`}
       >
         {hasThumb(item) ? (
@@ -166,7 +166,7 @@ export const PhotoTile = memo(function PhotoTile({
       {selected ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[6px] shadow-[inset_0_0_0_3px_var(--coral)]"
+          className="pointer-events-none absolute inset-0 rounded-[var(--tile-radius,6px)] shadow-[inset_0_0_0_3px_var(--coral)]"
         />
       ) : null}
       <button

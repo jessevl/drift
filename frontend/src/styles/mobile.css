@@ -1,6 +1,6 @@
 /*
  * @file mobile.css
- * @description Phone-only pieces: the bottom sheet's slide-up and its larger rows, and how Drift's phone header differs from Frameer's (the page cover runs up under it). The tab bar and header chrome are Frameer's (phone.css). Motion uses the shared duration tokens, so the reduced-motion switch in motion.css covers it.
+ * @description Phone-only pieces: the bottom sheet's slide-up and its larger rows, and how Drift's phone header differs from Frameer's (the page cover runs up under it, the sync dot shows only when something is not saved). The tab bar and header chrome are Frameer's (phone.css). Motion uses the shared duration tokens, so the reduced-motion switch in motion.css covers it.
  * Used by: FloatingPanel (`sheet`), PhoneStageHeader.
  */
 @keyframes sheet-up {
@@ -36,6 +36,23 @@ main:has([data-testid='page-cover']) [data-mobile-head] {
   position: absolute;
   inset-inline: 0;
   top: 0;
+}
+
+/* The phone bar's sync dot shows only when there is something to say: while everything is saved it stays for screen readers alone, so the title stands by itself. It waits a second before it appears, so a change that goes out at once does not flash it. */
+.fr-phead .fr-sync[data-state='synced'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.fr-phead .fr-sync:not([data-state='synced']) {
+  animation: sync-dot-in var(--dur-base) 1s both;
+}
+@keyframes sync-dot-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Toasts clear the phone tab bar (66 px high, 22 px above the bottom edge) instead of sitting under it. The bar marks `<html>` while it shows (Frameer's PhoneTabBar, `data-phone-tabs`). */

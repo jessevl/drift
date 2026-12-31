@@ -29,6 +29,10 @@ interface TileSpec {
 }
 
 const GRID_TILE: TileSpec = { min: 176, caption: 58, ratio: 0.75 };
+/** Two tiles stand side by side down to this width each, so a phone shows a grid and not one large picture after another. */
+const PAIR_MIN = 136;
+/** Under this width a tile is one of such a pair, and its line of metadata keeps to one fact. */
+export const NARROW_TILE = GRID_TILE.min;
 
 export interface TileLayout {
   columns: number;
@@ -41,7 +45,7 @@ export interface TileLayout {
 /** How many tiles fit in a row of this width, and how large each is. */
 export function tileLayout(width: number): TileLayout {
   const spec = GRID_TILE;
-  const columns = Math.max(1, Math.floor((width + TILE_GAP) / (spec.min + TILE_GAP)));
+  const columns = Math.max(width >= 2 * PAIR_MIN + TILE_GAP ? 2 : 1, Math.floor((width + TILE_GAP) / (spec.min + TILE_GAP)));
   const tileWidth = Math.floor((width - TILE_GAP * (columns - 1)) / columns);
   const picture = Math.round(tileWidth * spec.ratio);
   return { columns, tileWidth, lineHeight: picture + spec.caption + TILE_GAP };

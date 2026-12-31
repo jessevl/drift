@@ -384,7 +384,6 @@ test("offline, a folder not on the device keeps its name in the bar", async ({
     await row.click();
     await expect(page.getByTestId("folder-lookup")).toHaveAttribute("data-state", "offline", { timeout: TIMEOUTS.navigation });
     await expect(page.getByTestId("phone-title")).toHaveText(childName);
-    await expect(page.getByTestId("large-title")).toContainText(childName);
   } finally {
     await context.setOffline(false);
     await removeFolder(page, parent);

@@ -1,6 +1,6 @@
 /**
  * @file DayHeader.tsx
- * @description A day's header in the Days zoom: a select-the-day circle, the day ("Saturday 12 October"), the place line when the day's geotagged photos have a name ("Lisbon, Portugal"), and the count of photos and videos. The same component is the sticky copy that stays under the bar while its day scrolls.
+ * @description A day's header in the Days zoom: a select-the-day circle, the day ("Saturday 12 October"), the place line when the day's geotagged photos have a name ("Lisbon, Portugal"), and the count of photos and videos. The same component is the sticky copy that stays under the bar while its day scrolls. On a phone the circle shows only while selecting: a long press on a photo starts that.
  *
  * Used by: PhotosView.
  */
@@ -43,7 +43,7 @@ export function DayHeader({
           selection === "all" ? true : selection === "some" ? "mixed" : false
         }
         onClick={onToggle}
-        className="group/circle relative -mx-3 -my-[7px] flex h-11 w-11 flex-shrink-0 items-center justify-center bg-transparent p-0 text-white outline-none md:m-0 md:h-5 md:w-5"
+        className={`group/circle relative -mx-3 -my-[7px] flex h-11 w-11 flex-shrink-0 items-center justify-center bg-transparent p-0 text-white outline-none md:m-0 md:h-5 md:w-5 ${on || selecting ? "" : "max-md:hidden"}`}
       >
         <span
           className={`flex h-5 w-5 items-center justify-center rounded-full border-[1.8px] transition-opacity motion-reduce:transition-none group-focus-visible/circle:opacity-100 group-focus-visible/circle:ring-2 group-focus-visible/circle:ring-[var(--coral-line)] ${

@@ -25,6 +25,8 @@ import {
 } from "./photoFacts";
 import {
   buildRows,
+  CARD_GAP,
+  CARDS_INSET,
   cardColumns,
   DAY_GAP,
   DAY_HEADER_HEIGHT,
@@ -158,6 +160,35 @@ describe("labels", () => {
   });
 });
 
+describe("full rows (fillLast)", () => {
+  const opts = { targetHeight: 100, gap: 4, fillLast: true };
+  const items = (aspects: number[]) => aspects.map((aspect, id) => ({ aspect, id }));
+  const spread = (row: { widths: number[] }) => row.widths.reduce((a, b) => a + b, 0) + 4 * (row.widths.length - 1);
+
+  it("fills the width with every row, keeps the order and stays near the target height", () => {
+    for (let count = 1; count <= 40; count++) {
+      const photos = items(Array.from({ length: count }, (_, i) => [1.5, 0.75, 1.33, 0.66, 1.78, 1][(i * 7 + count) % 6] ?? 1));
+      const rows = layoutRows(photos, 390, opts);
+      expect(rows.flatMap((row) => row.items.map((item) => item.id))).toEqual(photos.map((photo) => photo.id));
+      for (const row of rows) {
+        expect(row.full).toBe(true);
+        expect(spread(row)).toBe(390);
+        expect(row.height).toBeLessThanOrEqual(170);
+        expect(row.height).toBeGreaterThan(50);
+      }
+    }
+  });
+
+  it("caps a lone photo's height, so it is cropped rather than taller than the rest", () => {
+    expect(layoutRows(items([0.66]), 390, opts)).toMatchObject([{ height: 170, widths: [390], full: true }]);
+  });
+
+  it("leaves a last row that already fits as it is", () => {
+    const photos = items([1.5, 1.5, 1.5, 1.5, 1.5, 1.5]);
+    expect(layoutRows(photos, 460, opts)).toEqual(layoutRows(photos, 460, { ...opts, fillLast: false }));
+  });
+});
+
 describe("buildRows", () => {
   const items = [
     photo("a", "2026-10-12 12:00:00.000Z", [150, 100]),
@@ -217,6 +248,19 @@ describe("buildRows", () => {
     expect(row.widths.reduce((a, b) => a + b, 0) + 2 * DAY_GAP).toBeLessThanOrEqual(900);
     // Three days would otherwise take three headers and three rows.
     expect(row.height).toBeLessThan(3 * (DAY_HEADER_HEIGHT + 168 + TILE_GAP));
+  });
+
+  it("edge to edge: shared days fill the width too, and cards go two by two inside a margin", () => {
+    const singles = [photo("s1", "2026-10-20 10:00:00.000Z", [100, 150]), photo("s2", "2026-10-18 10:00:00.000Z", [100, 150])];
+    const [row] = buildRows({ ...base, items: singles, zoom: "days", width: 390, bleed: true });
+    if (row?.kind !== "tiles") throw new Error("expected a tiles row");
+    expect(row.heads).toHaveLength(2);
+    expect(row.full).toBe(true);
+    expect(row.widths.reduce((a, b) => a + b, 0) + DAY_GAP).toBe(390);
+    const [cards] = buildRows({ ...base, zoom: "months", width: 390, bleed: true });
+    if (cards?.kind !== "cards") throw new Error("expected a row of cards");
+    expect(2 * cards.side + CARD_GAP + 2 * CARDS_INSET).toBe(390);
+    expect(cards.cards.length).toBeLessThanOrEqual(2);
   });
 
   it("days: a packed day always has room for its whole date (the circle and \"Wed, Sep 30\" take 118 px)", () => {

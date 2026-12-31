@@ -1,6 +1,6 @@
 /**
  * @file PhoneRow.tsx
- * @description The row of the table mode on a phone: the glyph, the name, and one metadata line instead of columns. A tap opens (or toggles while a selection exists), a long press selects, a swipe left opens a tray of Star, Move and Delete. The `…` button (the action sheet) and the select circle are 44 px touch targets; the button is the keyboard and screen-reader way to every action the tray offers.
+ * @description The row of the table mode on a phone: the glyph, the name, and one metadata line instead of columns, with a hairline that starts under the name. A tap opens (or toggles while a selection exists), a long press selects, a swipe left opens a tray of Star, Move and Delete. The `…` button (the action sheet) and the select circle are 44 px touch targets; the button is the keyboard and screen-reader way to every action the tray offers.
  * Based on planneer@a73f6b2:frontend/src/components/pages/PageRow.tsx (the mobile row)
  *
  * Used by: TableMode.
@@ -86,7 +86,7 @@ export const PhoneRow = memo(function PhoneRow({ item, top }: { item: Item; top:
         press.longPressHandlers.onTouchCancel();
       }}
       style={{ height: ROW_HEIGHT.phone, transform: `translateY(${top}px)`, touchAction: 'pan-y' }}
-      className="absolute left-0 top-0 w-full select-none overflow-hidden border-b border-[var(--line)] text-sm text-[var(--ink)]"
+      className="absolute left-0 top-0 w-full select-none overflow-hidden text-sm text-[var(--ink)]"
     >
       {/* Hidden unless open or dragged: a selected row's coral wash is translucent, so a tray left drawn under it showed through after a long press. */}
       <div className={`absolute inset-y-0 right-0 flex ${swipe.revealing ? '' : 'invisible'}`} aria-hidden={!swipe.open}>
@@ -105,14 +105,15 @@ export const PhoneRow = memo(function PhoneRow({ item, top }: { item: Item; top:
       <div
         style={swipe.contentStyle}
         // The content covers the tray, so its fill is opaque: the coral wash is laid over the paper, not instead of it.
-        className={`relative flex h-full items-center gap-3 bg-[var(--paper)] px-3.5 ${dropHovered || selected ? 'bg-[image:linear-gradient(var(--coral-soft),var(--coral-soft))]' : ''}`}
+        className={`relative flex h-full items-center gap-3 bg-[var(--paper)] pl-4 pr-1.5 ${dropHovered || selected ? 'bg-[image:linear-gradient(var(--coral-soft),var(--coral-soft))]' : ''}`}
       >
-        <div role="gridcell" className="flex min-w-0 flex-1 items-center gap-3">
+        <div role="gridcell" className="flex h-full min-w-0 flex-1 items-center gap-3.5">
           {selecting ? (
             <SelectCheck name={shownName(item.name, item.type, ctx.names)} selected={selected} onToggle={() => ctx.toggle(item)} touchBox className="-m-3 !opacity-100" />
           ) : null}
-          <ItemGlyph item={item} />
-          <div className="flex min-w-0 flex-1 flex-col">
+          <ItemGlyph item={item} size={34} />
+          {/* The hairline starts under the name and runs to the row's edge (the row clips it), so the glyphs stand free. */}
+          <div className="relative flex min-w-0 flex-1 flex-col justify-center self-stretch after:absolute after:bottom-0 after:left-0 after:h-px after:w-screen after:bg-[var(--line)]">
             <span className="flex min-w-0 items-center gap-1.5 font-medium">
               <EditableName item={item} context={ctx.names} />
               <StarMark starred={starred} />

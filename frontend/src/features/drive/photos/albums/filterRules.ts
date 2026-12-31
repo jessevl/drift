@@ -1,7 +1,7 @@
 /**
  * @file filterRules.ts
  * @description The timeline's filters (Favorites, Videos, Screenshots, Places) as smart rules, for "Save as smart album". The album then shows exactly what the filter showed, and keeps filling as photos arrive.
- * Used by: usePhotosTools, tests.
+ * Used by: albumActions, tests.
  */
 import type { MediaFilter } from "@/api/mediaApi";
 import type { SmartRule } from "@/items/smartDoc";

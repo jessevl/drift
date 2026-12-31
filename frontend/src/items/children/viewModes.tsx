@@ -3,7 +3,7 @@
  * @description What the listing's menus are made of: the display switch (List, Grid and Visual as icon-only segments drawn in Drift line), the table's column labels, and the Sort pill (its label and the entries of its menu: the field, then the direction).
  * Merged from planneer@a73f6b2:frontend/src/components/layout/SortFilterViewBar.tsx, components/ui/SavedViewsBar.tsx and ViewSwitcher
  *
- * Used by: ChildrenView, ColumnsPanel, the task view menus.
+ * Used by: ChildrenView, PhoneListHead, ColumnsPanel, the task view menus.
  */
 import type { LucideIcon } from '@/items/icons/lucide';
 import type { LineName } from '@frameer/icons/LineIcon';
@@ -19,6 +19,9 @@ export const SWITCH_MODES: ReadonlyArray<{ mode: Exclude<ChildrenMode, 'list'>; 
 ];
 export const COLUMN_LABELS: Record<ColumnId, string> = { people: 'People', tags: 'Tags', modified: 'Modified', size: 'Size', type: 'Type', created: 'Created' };
 export const SORT_LABELS: Record<SortField, string> = { name: 'Name', updated: 'Modified', created: 'Created', kind: 'Kind', size: 'Size', order: 'Manual order' };
+
+/** The fields a listing can be sorted by, in the order the menus list them. */
+export const SORT_FIELDS: readonly SortField[] = ['name', 'updated', 'created', 'size', 'kind', 'order'];
 
 export const menuIcon = (Icon: LucideIcon) => <Icon className="h-4 w-4" strokeWidth={1.7} />;
 
@@ -40,15 +43,23 @@ export function sortLabel(sort: SortSpec): string {
   return words ? `${SORT_LABELS[sort.by]} · ${words.short[sort.dir]}` : SORT_LABELS[sort.by];
 }
 
+/** The direction in full ("Newest first"); '' for the manual order, which has none. */
+export const directionWords = (sort: SortSpec): string => DIRECTION_WORDS[sort.by]?.[sort.dir] ?? '';
+
 /** The newest or largest first is where a new field starts for the dates; the others start ascending. */
 const STARTS_DESCENDING: ReadonlySet<SortField> = new Set(['updated', 'created']);
+
+/** The sort after a tap on a field where the field and its direction are one control: another field starts in its own direction, the current one turns around. */
+export function pickSort(sort: SortSpec, by: SortField): SortSpec {
+  const flipped = sort.dir === 'asc' ? 'desc' : 'asc';
+  return { by, dir: sort.by === by ? flipped : STARTS_DESCENDING.has(by) ? 'desc' : 'asc', ...(sort.foldersFirst === false ? { foldersFirst: false } : {}) };
+}
 
 /**
  * The Sort menu of the Drive: "Sort by" with the fields (the current one checked), the direction as a segmented
  * control (the words of the field: Oldest and Newest first for dates; the manual order has none), and the "Folders first" switch.
  */
 export function sortEntries(view: ResolvedView, onChange: OnChange): MenuEntry[] {
-  const fields: SortField[] = ['name', 'updated', 'created', 'size', 'kind', 'order'];
   const words = DIRECTION_WORDS[view.sort.by];
   const foldersFirst = view.sort.foldersFirst !== false;
   const keep = view.sort.foldersFirst === false ? { foldersFirst: false } : {};
@@ -71,7 +82,7 @@ export function sortEntries(view: ResolvedView, onChange: OnChange): MenuEntry[]
       ]
     : [];
   return [
-    ...fields.map((by, index) => ({
+    ...SORT_FIELDS.map((by, index) => ({
       id: `sort-${by}`,
       label: SORT_LABELS[by],
       heading: index === 0 ? 'Sort by' : undefined,

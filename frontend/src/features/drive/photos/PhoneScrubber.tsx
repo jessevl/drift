@@ -62,7 +62,7 @@ export function PhoneScrubber({ model, current, onJump, scrollRef }: PhoneScrubb
     <div
       ref={trackRef}
       data-testid="phone-scrubber"
-      className="pointer-events-none absolute bottom-[116px] right-0 top-[calc(var(--stage-top)+12px)] z-10 w-12 select-none md:hidden"
+      className="pointer-events-none absolute bottom-[116px] right-0 top-[calc(var(--photos-top,var(--stage-top))+12px)] z-10 w-12 select-none md:hidden"
     >
       <div
         role="slider"

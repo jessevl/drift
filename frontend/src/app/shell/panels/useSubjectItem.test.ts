@@ -14,4 +14,9 @@ describe('subjectIdFor', () => {
     expect(subjectIdFor('/drive', 'sel')).toBe('sel');
     expect(subjectIdFor('/drive', null)).toBeNull();
   });
+  it('falls back to the open folder on a phone only', () => {
+    expect(subjectIdFor('/drive/f/abc', null, true)).toBe('abc');
+    expect(subjectIdFor('/drive/f/abc', 'sel', true)).toBe('sel');
+    expect(subjectIdFor('/drive/f/abc', null)).toBeNull();
+  });
 });

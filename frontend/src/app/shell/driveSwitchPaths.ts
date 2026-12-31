@@ -1,22 +1,17 @@
 /**
  * @file driveSwitchPaths.ts
- * @description Where the phone's Files | Photos switch shows (the Drive root, a folder and its lists, the Photos timeline, Albums and Map) and the Drive place Files returns to.
- * Used by: DriveSwitch, AppShell.
+ * @description Where the phone bar's title is the Files | Photos switch, and which side a path is on. Only the top level carries it: Home, the Drive's root and the Photos timeline. A folder, a list (Recent, Starred) and a deeper Photos page (Albums, Places) show a back chevron and their own name instead.
+ * Used by: DriveSwitch, PhoneStageHeader.
  */
 
-/** The Drive place last shown, so Files comes back to it after a visit to Photos. */
-let lastDrivePath = '/';
+export type DriveSide = 'files' | 'photos';
 
-export const rememberDrivePlace = (pathname: string): void => {
-  lastDrivePath = pathname;
-};
-export const lastDrivePlace = (): string => lastDrivePath;
+/** The side a path is on; null on Home, which is above both, and wherever the switch does not show. */
+export function driveSideOf(pathname: string): DriveSide | null {
+  if (/^\/drive\/?$/.test(pathname)) return 'files';
+  return /^\/drive\/photos\/?$/.test(pathname) ? 'photos' : null;
+}
 
-/** Drive pages that carry the switch: the root, a folder and the lists beside it. A deeper Photos page (an album, a memory, a person, duplicates) has its own back and no switch. */
-const FILES = /^\/(drive(\/(f\/[^/]+|recent|starred|shared|trash|smart|activity|duplicates|linked\/[^/]+))?)?$/;
-const PHOTOS = /^\/drive\/photos(\/(albums|map))?$/;
-
-/** Whether the path is one of the two places the switch lives in. */
 export function showsDriveSwitch(pathname: string): boolean {
-  return FILES.test(pathname) || PHOTOS.test(pathname);
+  return pathname === '/' || driveSideOf(pathname) !== null;
 }

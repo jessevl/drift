@@ -1,6 +1,6 @@
 /**
  * @file AppTabBar.tsx
- * @description The phone navigation, on Frameer's PhoneTabBar: labelled tabs (Drive, Pages, Tasks), the coral create button in the middle (the `create` slot) and a Spaces tab (a `node` tab) that holds the other views (Whiteboards, Bases) and search in a sheet. The current view is in coral (Photos lights Drive, which it belongs to). It hides while the keyboard is open or a page editor has focus (the editor's toolbar takes the bottom then). Tapping the current tab again scrolls the view to its top, or, when it is already at the top, opens the view's tree (its pane, in the drawer); the tools pill has a tree button too.
+ * @description The phone navigation, on Frameer's PhoneTabBar: labelled tabs (Drive, Pages, Tasks), the coral create button in the middle (the `create` slot) and a Spaces tab (a `node` tab) that holds the other views (Whiteboards, Bases) and search in a sheet. The current view is in coral (Photos lights Drive, which it belongs to). It hides while the keyboard is open or a page editor has focus (the editor's toolbar takes the bottom then). Tapping the current tab again scrolls the view to its top, or, when it is already at the top, opens the view's tree (its pane, in the drawer); the header has it too, as a button or in More.
  * Based on planneer@a73f6b2:frontend/src/components/layout/MobileDrawer.tsx (the drawer itself is Frameer's MobileDrawer)
  *
  * Used by: the app shell.

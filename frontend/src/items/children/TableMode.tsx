@@ -117,9 +117,11 @@ interface TableModeProps {
   onSort: (field: SortField) => void;
   onNearEnd: () => void;
   scrollMargin: number;
+  /** Rows straight on the page from edge to edge (the drive on a phone) instead of in a bordered card. */
+  bleed?: boolean;
 }
 
-export function TableMode({ items, scrollRef, api, gridProps, onSort, onNearEnd, scrollMargin }: TableModeProps) {
+export function TableMode({ items, scrollRef, api, gridProps, onSort, onNearEnd, scrollMargin, bleed = false }: TableModeProps) {
   const { view } = useChildren();
   const width = useElementWidth(scrollRef, 1200);
   const columns = fittingColumns(view.columns, width);
@@ -151,7 +153,7 @@ export function TableMode({ items, scrollRef, api, gridProps, onSort, onNearEnd,
   };
 
   return (
-    <div {...gridProps} className="group/grid overflow-clip rounded-[var(--radius-list)] border border-[var(--line)] bg-[var(--paper)] outline-none">
+    <div {...gridProps} className={`group/grid overflow-clip bg-[var(--paper)] outline-none ${bleed ? '-mx-3.5' : 'rounded-[var(--radius-list)] border border-[var(--line)]'}`}>
       {phone ? null : (
         <div role="row" style={{ gridTemplateColumns: template }} className={`float-bar ${STAGE_STICKY} z-10 grid h-10 items-center gap-3 px-3`}>
           {heading('name', 'Name', 'pl-[68px]')}

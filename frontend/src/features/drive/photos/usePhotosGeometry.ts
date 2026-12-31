@@ -13,7 +13,6 @@ import { monthsOfRows } from "./placeMonths";
 import { monthOf } from "./photoFacts";
 import { anchoredScrollTop, buildRows, type TimelineRow, rowIndexAtOffset, rowIndexForAnchor, rowOffsets, type PhotoAnchor } from "./rowsModel";
 import { usePlaceLabels } from "./usePlaceLabels";
-import { usePinLine } from "./useBarPin";
 
 /** The id of the first photo a row shows or heads ('' for cards). */
 function firstItemId(row: TimelineRow): string {
@@ -28,6 +27,11 @@ function rowHolds(row: TimelineRow, id: string): boolean {
 /** The tallest a tile may be, as a share of the window's height. */
 const MAX_TILE_VIEWPORT_SHARE = 0.7;
 
+/** The phone's line under the bar (PhotosPhoneBar), which the list's top padding holds free. */
+export const PHONE_BAR_PX = 44;
+/** In Days that line takes over a day's name when the header's own text has gone under it: this far below the line's top edge. */
+const PHONE_DAY_LINE_PX = 12;
+
 export function usePhotosGeometry({
   workspace,
   zoom,
@@ -38,6 +42,8 @@ export function usePhotosGeometry({
   newestLoaded,
   oldestLoaded,
   busy,
+  phone,
+  phoneBar,
 }: {
   workspace: string | null;
   zoom: Zoom;
@@ -48,6 +54,10 @@ export function usePhotosGeometry({
   newestLoaded: boolean;
   oldestLoaded: boolean;
   busy: boolean;
+  /** Rows run edge to edge. */
+  phone: boolean;
+  /** The phone's line under the bar shows; in Days, a day's header rests under the line. */
+  phoneBar: boolean;
 }) {
   const scrollRef = useRef<HTMLElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
@@ -95,8 +105,9 @@ export function usePhotosGeometry({
         months: months,
         newestLoaded,
         oldestLoaded,
+        bleed: phone,
       }),
-    [zoom, size, width, items, months, newestLoaded, oldestLoaded],
+    [zoom, size, width, items, months, newestLoaded, oldestLoaded, phone],
   );
   const { starts, total: listHeight } = useMemo(() => rowOffsets(rows), [rows]);
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -121,9 +132,10 @@ export function usePhotosGeometry({
     zoom === "days" || zoom === "months",
   );
   const scrollTop = virtualizer.scrollOffset ?? 0;
-  // The line the sticky day hangs from: the stage's top inset, or on a phone the collapsing chrome's live edge.
-  const pinLine = usePinLine(scrollRef);
-  const listY = Math.max(0, scrollTop + (pinLine ?? topInset) - scrollMargin);
+  // Where the row at the top is read: the list's top padding, or in the phone's Days a line inside the bar that names the day.
+  const underBar = phoneBar && zoom === "days" ? PHONE_BAR_PX : 0;
+  const topLine = topInset - (underBar > 0 ? underBar - PHONE_DAY_LINE_PX : 0);
+  const listY = Math.max(0, scrollTop + topLine - scrollMargin);
   const topIndex = rows.length > 0 ? rowIndexAtOffset(starts, listY) : 0;
   const topAt = rows[topIndex]?.at ?? "";
   const currentMonth = topAt ? monthOf(topAt) : null;
@@ -139,13 +151,13 @@ export function usePhotosGeometry({
           ? parseFloat(getComputedStyle(scrollRef.current).paddingTop) ||
             topInset
           : topInset;
-        const top = Math.max(0, margin + (starts[index] ?? 0) - inset + 8);
+        const top = Math.max(0, margin + (starts[index] ?? 0) - inset + underBar + 8);
         // Straight on the element: the virtualizer's own offset follows the scroll event a frame later, and the place-keeping below (and the loading of newer photos) reads the real position.
         if (scrollRef.current) scrollRef.current.scrollTop = top;
         else virtualizer.scrollToOffset(top);
       } else virtualizer.scrollToIndex(index, { align });
     },
-    [rows, starts, scrollMargin, topInset, virtualizer],
+    [rows, starts, scrollMargin, topInset, underBar, virtualizer],
   );
 
   // ---- keeping the place -------------------------------------------------------------------------------------------
@@ -187,8 +199,8 @@ export function usePhotosGeometry({
     const el = scrollRef.current;
     if (!el || rows.length === 0) return 0;
     const margin = listRef.current?.offsetTop ?? scrollMargin;
-    return rowIndexAtOffset(starts, Math.max(0, el.scrollTop + topInset - margin));
-  }, [rows, starts, scrollMargin, topInset]);
+    return rowIndexAtOffset(starts, Math.max(0, el.scrollTop + topLine - margin));
+  }, [rows, starts, scrollMargin, topLine]);
   // Remembered when the rows change and on every scroll, not after every render: reading the scroll position after a render that changed the DOM forces a layout (27 ms of the click that opens Quick Look).
   useLayoutEffect(() => {
     const remember = () => {
