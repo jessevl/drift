@@ -1,6 +1,6 @@
 /**
  * @file sizeGestures.test.tsx
- * @description Tests the Photo size gestures and controls: the continuous gesture scale and its step thresholds, the wheel factor, the scroll position that keeps the photo under the fingers in place, the hook on Ctrl/Cmd + wheel, a touch pinch and Safari's gesture events (with the point it reports and `preventDefault`), every size step changing the tile height in Days and All and the columns in Months and Years, and the phone's slider and Group pill.
+ * @description Tests the Photo size gestures and controls: the continuous gesture scale and its step thresholds, the wheel factor, the scroll position that keeps the photo under the fingers in place, the hook on Ctrl/Cmd + wheel, a touch pinch and Safari's gesture events (with the point it reports and `preventDefault`), every size step changing the tile height in Days and All and the columns in Months and Years, and the phone's slider.
  * Used by: Vitest.
  */
 import { useRef } from "react";
@@ -152,17 +152,13 @@ describe("useZoomGestures", () => {
 });
 
 describe("PhotoSizeControl", () => {
-  it("is a labelled size slider with the small and large tile glyphs, and a Group pill", () => {
+  it("is a labelled size slider with the small and large tile glyphs", () => {
     const onSize = vi.fn();
-    const onGroup = vi.fn();
-    render(<PhotoSizeControl size={1} onSize={onSize} zoom="days" onGroup={onGroup} />);
+    render(<PhotoSizeControl size={1} onSize={onSize} />);
     const slider = screen.getByRole("slider", { name: "Photo size" });
     expect(slider).toHaveAttribute("aria-valuetext", "Small");
     expect(slider.closest("label")?.querySelectorAll("svg")).toHaveLength(2);
     fireEvent.change(slider, { target: { value: "3" } });
     expect(onSize).toHaveBeenCalledWith(3);
-    fireEvent.click(screen.getByRole("button", { name: /Group/ }));
-    expect(onGroup).toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: /Group/ })).toHaveTextContent("Days");
   });
 });

@@ -21,6 +21,11 @@ describe('tileLayout', () => {
     expect(tileLayout(0).columns).toBe(1);
   });
 
+  it('puts two tiles side by side on a phone', () => {
+    for (const width of [288, 335, 357]) expect(tileLayout(width).columns).toBe(2);
+    expect(tileLayout(287).columns).toBe(1);
+  });
+
   it('gives grid tiles a 4:3 picture', () => {
     const grid = tileLayout(1000);
     expect(pictureHeight(grid.tileWidth)).toBe(Math.round(grid.tileWidth * 0.75));

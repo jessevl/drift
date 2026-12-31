@@ -14,7 +14,7 @@ import { kindLabel } from '@/items/glyphKinds';
 import type { Item } from '@/items/types';
 import { formatBytes, relativeTime } from '@/lib/format';
 import type { GridProps } from './ChildrenContext';
-import { pictureHeight, TILE_GAP, tileLayout } from './layout';
+import { NARROW_TILE, pictureHeight, TILE_GAP, tileLayout } from './layout';
 import { EditableName, OfflineMark, RowMenuButton, SelectCheck, StarMark } from './parts';
 import { EditingMark } from '../office/EditingMark';
 import { nameHint } from './metaLine';
@@ -24,11 +24,15 @@ import { hasThumb, thumbSizeForWidth } from './thumbSizes';
 import { useElementWidth } from './useElementWidth';
 import { useVirtualRows, type ScrollApi } from './useVirtualRows';
 
-/** The quiet line under a tile: kind, when it changed (its own element, so a snapshot can mask it), size. */
-function MetaLine({ item, now }: { item: Item; now: number }) {
+/** The quiet line under a tile: kind, when it changed (its own element, so a snapshot can mask it), size. A narrow tile (a phone) has room for one fact: what a folder holds, else when it changed; the glyph shows the kind. */
+function MetaLine({ item, now, narrow }: { item: Item; now: number; narrow: boolean }) {
+  const hint = nameHint(item);
+  if (narrow) {
+    return <span className="truncate text-[12.5px] text-[var(--ink-2)]">{hint ?? (item.type === 'smart' ? 'Live' : <span data-testid="item-time">{relativeTime(item.updated, now)}</span>)}</span>;
+  }
   return (
     <span className="truncate text-[12.5px] text-[var(--ink-2)]">
-      {kindLabel(kindOf(item))} · {nameHint(item) ? `${nameHint(item)} · ` : ''}{item.type === 'smart' ? 'Live' : <span data-testid="item-time" className="inline-block min-w-[5.5rem] align-bottom">{relativeTime(item.updated, now)}</span>}
+      {kindLabel(kindOf(item))} · {hint ? `${hint} · ` : ''}{item.type === 'smart' ? 'Live' : <span data-testid="item-time" className="inline-block min-w-[5.5rem] align-bottom">{relativeTime(item.updated, now)}</span>}
       {item.size > 0 && item.type !== 'smart' ? ` · ${formatBytes(item.size)}` : ''}
     </span>
   );
@@ -74,7 +78,7 @@ const Tile = memo(function Tile({ item, width, picture, thumbSize }: { item: Ite
           <OfflineMark item={item} />
 <EditingMark itemId={item.id} />
         </span>
-        <MetaLine item={item} now={ctx.now} />
+        <MetaLine item={item} now={ctx.now} narrow={width < NARROW_TILE} />
       </div>
     </div>
   );

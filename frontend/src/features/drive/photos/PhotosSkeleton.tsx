@@ -41,7 +41,7 @@ export function PhotosSkeleton({ width }: { width: number }) {
             <div
               key={row.items[i]?.id}
               style={{ width: w }}
-              className="rounded-[6px] bg-[var(--paper-3)] motion-safe:animate-pulse"
+              className="rounded-[var(--tile-radius,6px)] bg-[var(--paper-3)] motion-safe:animate-pulse"
             />
           ))}
         </div>

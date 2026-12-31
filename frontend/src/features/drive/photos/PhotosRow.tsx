@@ -9,7 +9,7 @@ import { DayHeader, type DaySelection } from "./DayHeader";
 import { PeriodCard } from "./PeriodCard";
 import { PhotoTile } from "./PhotoTile";
 import type { PlaceLabels } from "./usePlaceLabels";
-import { CARD_GAP, DAY_GAP, DAY_HEADER_HEIGHT, TILE_GAP, type Card, type TimelineRow } from "./rowsModel";
+import { CARD_GAP, CARDS_INSET, DAY_GAP, DAY_HEADER_HEIGHT, TILE_GAP, type Card, type TimelineRow } from "./rowsModel";
 
 export interface RowHandlers {
   selected: ReadonlySet<string>;
@@ -26,6 +26,8 @@ export interface RowHandlers {
   onChooseCard: (card: Card) => void;
   /** Place names for the day headers and the month cards. */
   places: PlaceLabels;
+  /** The rows run edge to edge (the phone's timeline): photos touch the screen's edges, text and cards keep a margin. */
+  bleed?: boolean;
 }
 
 function daySelection(
@@ -42,10 +44,10 @@ type TilesRow = Extract<TimelineRow, { kind: "tiles" }>;
 function SharedDaysRow({ row, heads, handlers }: { row: TilesRow; heads: NonNullable<TilesRow["heads"]>; handlers: RowHandlers }) {
   const segment = (start: number, end: number) => row.widths.slice(start, end).reduce((sum, w) => sum + w, 0) + (end - start - 1) * TILE_GAP;
   return (
-    <div role="row" data-testid="photos-row" data-shared-days="true" data-full={false} className="flex flex-col" style={{ height: row.height }}>
+    <div role="row" data-testid="photos-row" data-shared-days="true" data-full={row.full} className="flex flex-col" style={{ height: row.height }}>
       <div className="flex flex-none items-end pb-2" style={{ height: DAY_HEADER_HEIGHT, gap: DAY_GAP }}>
         {heads.map((head) => (
-          <div key={head.day} role="rowheader" className="min-w-0 flex-none overflow-hidden [&_h2]:min-w-0 [&_h2]:flex-initial [&_h2]:truncate" style={{ width: segment(head.start, head.end) }}>
+          <div key={head.day} role="rowheader" className={`min-w-0 flex-none overflow-hidden [&_h2]:min-w-0 [&_h2]:flex-initial [&_h2]:truncate ${handlers.bleed && head.start === 0 ? "pl-4" : ""}`} style={{ width: segment(head.start, head.end) }}>
             <DayHeader
               label={head.label}
               count=""
@@ -93,7 +95,7 @@ export function PhotosRow({
   switch (row.kind) {
     case "day":
       return (
-        <div role="row" className="flex h-full items-end pb-2">
+        <div role="row" className={`flex h-full items-end pb-2 ${handlers.bleed ? "px-4" : ""}`}>
           <div role="rowheader" className="min-w-0 flex-1">
             <DayHeader
               label={row.label}
@@ -108,7 +110,7 @@ export function PhotosRow({
       );
     case "divider":
       return (
-        <div role="row" className="flex h-full items-end pb-1.5">
+        <div role="row" className={`flex h-full items-end pb-1.5 ${handlers.bleed ? "px-4" : ""}`}>
           <h2
             role="rowheader"
             data-testid="photos-month"
@@ -152,7 +154,7 @@ export function PhotosRow({
         <div
           role="row"
           className="flex"
-          style={{ gap: CARD_GAP, height: row.cardHeight }}
+          style={{ gap: CARD_GAP, height: row.cardHeight, paddingInline: handlers.bleed ? CARDS_INSET : 0 }}
         >
           {row.cards.map((card) => (
             <PeriodCard

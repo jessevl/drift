@@ -49,7 +49,7 @@ export function MemoriesRow({
       </div>
       <ul
         data-testid="memories-carousel"
-        className="-mx-1 -my-2 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto px-1 py-2"
+        className="-mx-1 -my-2 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto px-1 py-2 max-md:-mx-4 max-md:scroll-px-3 max-md:px-3"
       >
         {memories.map((memory) => (
           <li key={memory.id} className="min-w-[220px] flex-1 basis-0 snap-start max-md:[&>button]:h-[104px]">

@@ -6,7 +6,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SortSpec } from '@/items/types';
 import { resolveViewSettings } from '@/items/viewSettings';
-import { SWITCH_MODES, sortEntries, sortLabel } from './viewModes';
+import { directionWords, pickSort, SWITCH_MODES, sortEntries, sortLabel } from './viewModes';
 
 const view = (sort: SortSpec) => resolveViewSettings({ pageFolder: false }, { sort });
 
@@ -20,6 +20,21 @@ describe('sortLabel', () => {
 
   it('leaves the direction out of the manual order', () => {
     expect(sortLabel({ by: 'order', dir: 'asc' })).toBe('Manual order');
+  });
+});
+
+describe('pickSort', () => {
+  it('turns the current field around and starts another one in its own direction', () => {
+    expect(pickSort({ by: 'name', dir: 'asc' }, 'name')).toEqual({ by: 'name', dir: 'desc' });
+    expect(pickSort({ by: 'name', dir: 'desc' }, 'updated')).toEqual({ by: 'updated', dir: 'desc' });
+    expect(pickSort({ by: 'updated', dir: 'desc', foldersFirst: false }, 'size')).toEqual({ by: 'size', dir: 'asc', foldersFirst: false });
+  });
+});
+
+describe('directionWords', () => {
+  it('says the direction in full, and nothing for the manual order', () => {
+    expect(directionWords({ by: 'created', dir: 'desc' })).toBe('Newest first');
+    expect(directionWords({ by: 'order', dir: 'asc' })).toBe('');
   });
 });
 

@@ -1,6 +1,6 @@
 /**
  * @file PhoneTools.test.tsx
- * @description The phone's way to the inbox: a dot on More and the unread count beside More's Inbox entry, which opens the notifications; choosing one opens its record. The tree button, and Focus moving into More where the tree takes its place.
+ * @description The phone's way to the inbox: a dot on More and the unread count beside More's Inbox entry, which opens the notifications; choosing one opens its record. The tree button (in the pill, or in More), and Focus moving into More where the tree takes its place.
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -71,6 +71,18 @@ describe('PhoneTools', () => {
     fireEvent.click(screen.getByRole('button', { name: /^More/ }));
     await screen.findByRole('menuitem', { name: 'Settings' });
     expect(screen.queryByTestId('suite-apps-list')).toBeNull();
+  });
+
+  it('puts the tree at the top of More where the page asks for it, and leaves Search and More in the pill', () => {
+    useNotificationsStore.setState({ unread: 0, list: [] });
+    const browse = vi.fn();
+    render(<PhoneTools onBrowse={browse} browseLabel="Browse drive" browseInMore />);
+    expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Search', 'More']);
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    const [first] = screen.getAllByRole('menuitem');
+    expect(first).toHaveTextContent('Browse drive');
+    fireEvent.click(first as HTMLElement);
+    expect(browse).toHaveBeenCalled();
   });
 
   it('puts the tree first in the pill and moves Focus into More, its ring back in Search\'s place while a session runs', async () => {

@@ -1,7 +1,7 @@
 /**
  * @file useCrumbTrail.ts
  * @description The trail of the current path (Drift's crumbs, `crumbsFor`): folders this device does not sync are known from the folders the drive opened, and an open folder that could not be fetched (offline) from the row of the listing it was opened from, so the bar names it instead of saying "Folder". An open file (listed, not synced: a document in the editor) comes from the drive's listings or its own fetch, and when its folders are unknown (its address opened directly: a link, a bookmark, a reload) they are fetched once into the visited folders, as the Drive stage does for a folder.
- * Used by: AppCrumbs (the desktop bar) and PhoneStageHeader (the last crumb is the phone bar's title, and the folder's large title).
+ * Used by: AppCrumbs (the desktop bar) and PhoneStageHeader (the last crumb is the phone bar's title).
  */
 import { useEffect, useMemo } from 'react';
 import { fetchItemsByIds } from '@/api/itemsApi';

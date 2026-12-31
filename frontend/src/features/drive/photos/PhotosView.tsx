@@ -1,6 +1,6 @@
 /**
  * @file PhotosView.tsx
- * @description The Photos view: every photo and video of the workspace on a timeline by capture date. Four grouping levels (Years, Months, Days, All) and five photo sizes, justified rows that keep each photo's aspect ratio, sticky day headers, a right-edge date scrubber, its controls in the docked bar (Photo size slider, a Group pill, Filter, Select, More), selection with a floating pill, and a Memories row of story cards, and place names on day headers and month cards. Only the rows in view (plus a little overscan) are in the DOM, and the date at the top of the viewport survives zoom and size changes.
+ * @description The Photos view: every photo and video of the workspace on a timeline by capture date. Four grouping levels (Years, Months, Days, All) and five photo sizes, justified rows that keep each photo's aspect ratio, sticky day headers, a right-edge date scrubber, its controls in the docked bar (Photo size slider, a Group pill, Filter, Select, More) or, on a phone, in the line under the bar and its View sheet (PhotosPhoneBar), where the photos run edge to edge, selection with a floating pill, and a Memories row of story cards, and place names on day headers and month cards. Only the rows in view (plus a little overscan) are in the DOM, and the date at the top of the viewport survives zoom and size changes.
  *
  * Used by: the `/drive/photos` route and, behind Quick Look, FileQuickLookRoute.
  */
@@ -42,7 +42,7 @@ import { PhotosEmpty, PhotosFailed, PhotosNoFolder, PhotosRetryNote } from "./Ph
 import { PhotosRow, type RowHandlers } from "./PhotosRow";
 import { PhotosSkeleton } from "./PhotosSkeleton";
 import { StickyDay } from "./StickyDay";
-import { localTaken, summaryLine } from "./photoFacts";
+import { localTaken, monthLabel, summaryLine } from "./photoFacts";
 import { usePhotosTools } from "./usePhotosTools";
 import {
   periodEnd,
@@ -62,7 +62,7 @@ import { useIsMobile } from "@frameer/shell/useShellMode";
 import { ensurePhotosFolder } from "@/items/photosFolder";
 import { usePhotoFoldersStore, watchPhotoFolders } from "@/stores/photoFoldersStore";
 import { pickAndUpload } from "@/features/drive/upload/pickFiles";
-import { PhotoSizeControl } from "./PhotoSizeControl";
+import { PhotosPhoneBar } from "./PhotosPhoneBar";
 import { headerUnderSticky, stickyDayOf } from "./stickyDay";
 import { photoAnchorAt, useZoomGestures, type ZoomPoint } from "./useZoomGestures";
 
@@ -108,8 +108,9 @@ export function PhotosView({
   }, [behindQuickLook, filter, zoom, query, person, picturesWanted]);
 
   const [size, setSizeState] = useState<PhotoSize>(readStoredSize);
-  // A phone has no docked bar: the slider and the Group pill sit under the large title.
+  // A phone has no docked bar: one line under the header says where you are and opens the View sheet.
   const phone = useIsMobile();
+  const cardLevel = zoom === "months" || zoom === "years";
 
   // One query with the palette's Photos scope (items/photoQuery.ts): the words, the filter, a person and By
   // picture. The photos the picture search finds (Compass) join the word matches once it answers.
@@ -122,13 +123,16 @@ export function PhotosView({
   const memories = useMemories(behindQuickLook ? null : workspace);
   const commands = useItemCommands();
   const items = timeline.items;
+  const search = usePhotosSearch(photoQuery, zoom, !behindQuickLook);
+  // The open search field takes the line's place.
+  const phoneBar = phone && !search.open;
   const newestLoaded = timeline.newerCursor === null;
   const oldestLoaded = timeline.olderCursor === null;
 
   const {
     scrollRef, headRef, listRef, width, scrollMargin, rows, starts, listHeight, visible, places, listY, topAt, currentMonth, topRowNow, scrollToRow, pendingRef,
   } = usePhotosGeometry({
-    workspace, zoom, size, items, months: summary.months, ready: summary.ready, newestLoaded, oldestLoaded, busy: timeline.busy,
+    workspace, zoom, size, items, months: summary.months, ready: summary.ready, newestLoaded, oldestLoaded, busy: timeline.busy, phone, phoneBar,
   });
 
   // ---- zoom --------------------------------------------------------------------------------------------------------
@@ -176,8 +180,12 @@ export function PhotosView({
     [size, topAt, pendingRef, scrollRef],
   );
   const onSizeStep = useCallback(
-    (direction: "bigger" | "smaller", at?: ZoomPoint) => chooseSize(stepSize(size, direction), at),
-    [chooseSize, size],
+    (direction: "bigger" | "smaller", at?: ZoomPoint) => {
+      // The cards of a phone have one size, so a pinch there has nothing to change.
+      if (phone && cardLevel) return;
+      chooseSize(stepSize(size, direction), at);
+    },
+    [chooseSize, size, phone, cardLevel],
   );
   useZoomGestures(scrollRef, onSizeStep);
 
@@ -291,9 +299,8 @@ export function PhotosView({
     () => useSelectionStore.getState().setSelectionMode(!selecting),
     [selecting],
   );
-  const search = usePhotosSearch(photoQuery, zoom, !behindQuickLook);
   useSearchButton(!behindQuickLook, search.openSearch);
-  const { menu: toolMenu, openGroup } = usePhotosTools({
+  const toolMenu = usePhotosTools({
     zoom,
     onZoom: chooseZoom,
     size,
@@ -305,17 +312,13 @@ export function PhotosView({
     onSearch: search.openSearch,
     searching: search.open,
     enabled: !behindQuickLook,
+    phone,
+    onGo: (href) => router.history.push(href),
   });
   // The status line counts the photos and videos here, never the workspace's items.
-  useStageText(
-    behindQuickLook
-      ? null
-      : query !== "" || person !== null
-        ? summary.ready
-          ? `${summary.total.toLocaleString()} found`
-          : ""
-        : summaryLine(filter, summary.total, summary.videos, summary.bytes),
-  );
+  const found = query !== "" || person !== null;
+  const countText = (bytes: number) => (!found ? summaryLine(filter, summary.total, summary.videos, bytes) : summary.ready ? `${summary.total.toLocaleString()} found` : "");
+  useStageText(behindQuickLook ? null : countText(summary.bytes));
 
   const { onKeyDown, focusPhoto, tabStopId } = usePhotosKeyboard({
     rows, items, scrollRef, visible, scrollToRow, selectedCount: selected.size, zoom, chooseZoom, onSizeStep, onToggleStar, onTrash: photoCommands.trash, selectedItems,
@@ -347,10 +350,10 @@ export function PhotosView({
     onToggleDay,
     onChooseCard: chooseCard,
     places,
+    bleed: phone,
   };
   const memoriesPending = useMemoriesPending(behindQuickLook ? null : workspace);
   const firstLoad = (timeline.loading && items.length === 0) || memoriesPending;
-  const cardLevel = zoom === "months" || zoom === "years";
   // Nothing is chosen and there is no Photos folder: the section says so instead of an empty timeline.
   const photoFolders = usePhotoFoldersStore();
   const noFolder = photoFolders.loaded && photoFolders.workspace === workspace && photoFolders.folders.length === 0 && filter === "all" && items.length === 0 && !firstLoad;
@@ -362,27 +365,28 @@ export function PhotosView({
       ? summary.ready && summary.months.length === 0
       : items.length === 0 && !timeline.busy);
   // The sticky header names the day at the top. Under a row that shares several days there is none: each day carries its own header.
-  const stickyRow = zoom === "days" ? stickyDayOf(rows, starts, listY, STICKY_DAY_PX) : undefined;
+  // The phone's line is opaque, so nothing reads through it and no header has to hide.
+  const stickyRow = zoom === "days" ? stickyDayOf(rows, starts, listY, phone ? 0 : STICKY_DAY_PX) : undefined;
+  const inView = listY <= 0 || !currentMonth || rows.length === 0 ? null : stickyRow ? { label: stickyRow.label, place: places.ofDay(stickyRow.day) } : { label: zoom === "years" ? currentMonth.slice(0, 4) : monthLabel(currentMonth), place: zoom === "all" ? places.ofMonth(currentMonth) : "" };
 
   return (
-    <div className="relative h-full" data-testid="photos-view">
+    <div className={`relative h-full max-md:bg-[var(--paper)] ${phoneBar ? "[--photos-top:calc(var(--stage-top)+44px)]" : "[--photos-top:var(--stage-top)]"}`} data-testid="photos-view">
       <section
         ref={scrollRef}
         {...stageScroll}
         aria-label="Photos"
         onKeyDown={onKeyDown}
         {...boxHandlers}
-        className={`absolute inset-0 overflow-y-auto overflow-x-hidden [overflow-anchor:none] pb-28 pt-[var(--stage-top)] [scroll-padding-top:calc(var(--stage-top)+12px)]`}
+        className={`absolute inset-0 overflow-y-auto overflow-x-hidden [overflow-anchor:none] pb-28 pt-[var(--photos-top)] [scroll-padding-top:calc(var(--photos-top)+12px)]`}
       >
         <div
           ref={headRef}
           // The phone's search pill floats at the top of the stage; the controls below it make room so nothing sits under it.
-          className={`flex flex-col gap-[18px] px-6 pb-4 pt-[18px] max-md:px-3 md:pr-[88px] ${search.open ? "md:pt-[72px] max-md:pt-[72px]" : ""}`}
+          className={`flex flex-col gap-[18px] px-6 pb-4 pt-[18px] max-md:px-4 ${cardLevel ? "max-md:pb-4" : "max-md:pb-1"} max-md:pt-1 md:pr-[88px] ${search.open ? "md:pt-[72px] max-md:pt-[72px]" : ""}`}
         >
           <h1 id="stage-title" className="sr-only">
             Photos
           </h1>
-          {phone ? <PhotoSizeControl size={size} onSize={chooseSize} zoom={zoom} onGroup={openGroup} /> : null}
           <PeopleNotice workspace={workspace} />
           {query !== "" ? <AlbumMatches workspace={workspace} query={query} /> : null}
           {memoriesPending && query === "" && filter === "all" ? (
@@ -396,7 +400,7 @@ export function PhotosView({
             />
           )}
         </div>
-        <div className="px-6 max-md:px-3 md:pr-[88px]">
+        <div className={`px-6 md:pr-[88px] ${noFolder || empty || (timeline.failed && items.length === 0) ? "max-md:px-4" : "max-md:px-0"}`}>
           {noFolder ? (
             <PhotosNoFolder onUpload={uploadToPhotos} onChoose={() => void router.navigate({ to: "/settings/$section", params: { section: "photos" } })} />
           ) : empty ? (
@@ -411,7 +415,7 @@ export function PhotosView({
                 aria-label={cardLevel ? "Photo groups" : "Photos"}
                 aria-busy={firstLoad}
                 style={{ height: firstLoad ? undefined : listHeight }}
-                className={`relative touch-pan-y transition-opacity duration-100 motion-reduce:transition-none ${search.pending ? "opacity-50" : ""}`}
+                className={`relative touch-pan-y max-md:[--tile-radius:0px] transition-opacity duration-100 motion-reduce:transition-none ${search.pending ? "opacity-50" : ""}`}
               >
                 {firstLoad ? (
                   <PhotosSkeleton width={width} />
@@ -421,7 +425,7 @@ export function PhotosView({
                     if (!row) return null;
                     // A day header that reaches the sticky one hides: the sticky bar says the same, and two labels would overlap (text on text) under its glass.
                     const top = v.start - scrollMargin;
-                    const underSticky = stickyRow !== undefined && headerUnderSticky(row, top, listY, STICKY_DAY_PX);
+                    const underSticky = !phone && stickyRow !== undefined && headerUnderSticky(row, top, listY, STICKY_DAY_PX);
                     return (
                       <div
                         key={v.key}
@@ -445,14 +449,26 @@ export function PhotosView({
           )}
         </div>
       </section>
-      {stickyRow?.kind === "day" ? (
+      {phoneBar ? (
+        <PhotosPhoneBar
+          now={inView}
+          count={countText(0)}
+          months={summary.months}
+          onJumpMonth={jumpToMonth}
+          zoom={zoom}
+          onZoom={chooseZoom}
+          size={size}
+          onSize={chooseSize}
+          filter={filter}
+          onFilter={changeFilter}
+        />
+      ) : null}
+      {stickyRow && !phone ? (
         <StickyDay
           row={stickyRow}
           selected={selected}
           selecting={selecting}
           onToggleDay={onToggleDay}
-          months={summary.months}
-          onJumpMonth={jumpToMonth}
           place={places.ofDay(stickyRow.day)}
         />
       ) : null}
@@ -471,7 +487,7 @@ export function PhotosView({
         <button
           type="button"
           onClick={backToLatest}
-          className={`absolute left-1/2 z-20 h-8 -translate-x-1/2 rounded-full border ${search.open ? "top-[calc(var(--stage-top)+64px)]" : "top-[calc(var(--stage-top)+12px)]"} border-[var(--line-2)] bg-[var(--paper)] px-4 text-[13px] font-medium text-[var(--ink)] shadow-[var(--shadow-pill)] outline-none hover:bg-[var(--hover)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]`}
+          className={`absolute left-1/2 z-20 h-8 -translate-x-1/2 rounded-full border ${search.open ? "top-[calc(var(--stage-top)+64px)]" : "top-[calc(var(--photos-top)+12px)]"} border-[var(--line-2)] bg-[var(--paper)] px-4 text-[13px] font-medium text-[var(--ink)] shadow-[var(--shadow-pill)] outline-none hover:bg-[var(--hover)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]`}
         >
           Back to latest
         </button>

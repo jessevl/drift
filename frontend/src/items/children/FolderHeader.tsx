@@ -3,7 +3,7 @@
  * @description The head of a folder's listing: its name as the page heading, a one-line description anyone can edit in place (kept in the folder's view settings, so it follows the folder), the workspace's people as overlapping avatars. The display switch (List, Grid, Visual) lives in the docked bar.
  *
  * The description is plain text of at most MAX_DESCRIPTION characters: Enter saves, Escape cancels, leaving the field saves.
- * Used by: ChildrenView (drive folders and the bare drive root, not page folders or Home).
+ * Used by: ChildrenView on a desktop (drive folders and the bare drive root, not page folders or Home); a phone has PhoneListHead, which shows the same description, and so does Details.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pencil } from '@/items/icons/lucide';
@@ -11,7 +11,8 @@ import { AvatarStack } from '@/items/ui/AvatarStack';
 import { MAX_DESCRIPTION } from '@/items/viewSettings';
 import { usePeopleStore } from '@/stores/peopleStore';
 
-function Description({ value, onSave }: { value: string; onSave: (value: string) => void }) {
+/** The folder's description, edited in place. */
+export function Description({ value, onSave }: { value: string; onSave: (value: string) => void }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const input = useRef<HTMLInputElement>(null);
@@ -76,9 +77,8 @@ export function FolderHeader({ name, description, onDescription }: FolderHeaderP
   const people = useMemo(() => Object.entries(names).map(([user, personName]) => ({ user, name: personName })), [names]);
 
   return (
-    <header className="flex flex-col gap-1.5 px-3.5 pt-2 md:px-[18px] md:pt-[18px]" data-testid="folder-header">
-      {/* A phone shows the large title instead (see PhoneStageHeader); this one stays for screen readers. It sits directly in the header so its (absolutely placed) box adds no flex gap there. */}
-      <h1 id="stage-title" className="min-w-0 truncate text-[28px] font-bold leading-[1.15] tracking-[-0.01em] text-[var(--ink)] max-md:sr-only">
+    <header className="flex flex-col gap-1.5 px-[18px] pt-[18px]" data-testid="folder-header">
+      <h1 id="stage-title" className="min-w-0 truncate text-[28px] font-bold leading-[1.15] tracking-[-0.01em] text-[var(--ink)]">
         {name}
       </h1>
       {/* min-h-7: the people stack is 28 px tall and arrives after the first paint; the row keeps that height so nothing below moves. */}

@@ -457,11 +457,24 @@ test.describe("on a phone", () => {
     await expect(dialog).toBeHidden();
   });
 
+  test("every row runs from edge to edge, and the line under the bar names the day in view", async ({ page }) => {
+    await openPhotos(page);
+    await expect(page.getByTestId("photos-count")).toContainText("photos");
+    for (const row of (await page.getByTestId("photos-row").all()).slice(0, 4)) {
+      const first = await row.getByTestId("photo-tile").first().boundingBox();
+      const last = await row.getByTestId("photo-tile").last().boundingBox();
+      expect(first?.x).toBeLessThanOrEqual(1);
+      expect((last?.x ?? 0) + (last?.width ?? 0)).toBeGreaterThanOrEqual(389);
+    }
+    await scroller(page).evaluate((el) => el.scrollTo({ top: 500 }));
+    await expect(page.getByTestId("photos-phone-bar").getByRole("button").first()).toContainText(/Oct|Sep/);
+  });
+
   test("snapshot: Days", { tag: '@visual' }, async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("drift-pwa-install-dismissed", new Date().toISOString())); // no install offer in the picture
     await openPhotos(page);
-    // The status line is not shown on a phone; the bar names Photos.
-    await expect(page.getByTestId("phone-title")).toContainText("Photos");
+    // The status line is not shown on a phone; the bar's title says you are in Photos.
+    await expect(page.getByTestId("drive-switch").getByRole("button", { name: "Photos" })).toHaveAttribute("aria-pressed", "true");
     await settle(page);
     await expect(page).toHaveScreenshot("photos-days-phone.png", {
       ...shot,

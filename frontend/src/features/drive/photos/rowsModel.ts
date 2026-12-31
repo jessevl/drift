@@ -17,7 +17,7 @@ import {
   monthLabel,
   monthOf,
 } from "./photoFacts";
-import { layoutRows } from "./justify";
+import { apportion, layoutRows, MAX_FILL_STRETCH } from "./justify";
 import type { Zoom } from "@/lib/photosZoom";
 import { DEFAULT_SIZE, cardColumnsFor, scaledTarget, type PhotoSize } from "@/lib/photosSize";
 
@@ -37,6 +37,10 @@ const STRIP_HEAD_BASE = 34;
 const STRIP_CHAR_WIDTH = 9;
 const headWidth = (day: string) => STRIP_HEAD_BASE + shortDayLabel(day).length * STRIP_CHAR_WIDTH;
 export const CARD_GAP = 12;
+/** The margin a row of cards keeps where the photos run edge to edge. */
+export const CARDS_INSET = 12;
+/** Cards side by side on a phone, whatever the photo size: a narrower card has no room for "September 2026". */
+const PHONE_CARD_COLUMNS = 2;
 /** Cards are a 4:3 window onto the cover. */
 export const CARD_RATIO = 0.75;
 
@@ -111,6 +115,8 @@ export interface RowsInput {
   size?: PhotoSize;
   /** Tallest a tile may be (a share of the viewport), so the largest step never makes a photo taller than the screen. */
   maxTileHeight?: number;
+  /** The rows run from edge to edge (a phone): every row of photos fills the width, and only cards keep a margin. */
+  bleed?: boolean;
 }
 
 /** Columns of the cards grid at the default size: 3 on a phone up to 6 on a wide screen. */
@@ -125,10 +131,12 @@ function tileRows(
   width: number,
   target: number,
   keyBase: string,
+  fillLast = false,
 ): TimelineRow[] {
   const laid = layoutRows(items.map(withAspect), width, {
     targetHeight: target,
     gap: TILE_GAP,
+    fillLast,
   });
   return laid.map((row, i) => {
     const photos = row.items.map((entry) => entry.item);
@@ -171,7 +179,7 @@ function isShortDay(items: readonly Item[], width: number, target: number): bool
 }
 
 /**
- * Consecutive short days share one row (like Google Photos), each with its own header over its photos, so a day with one photo does not take a whole row and header. The photos shrink to at most 75 % of the target height to fit one more day; the row never stretches past the target.
+ * Consecutive short days share one row (like Google Photos), each with its own header over its photos, so a day with one photo does not take a whole row and header. The photos shrink to at most 75 % of the target height to fit one more day; the row never stretches past the target, unless it must fill the width (`fill`).
  * Returns how many groups the row took (1: not worth a shared row).
  */
 function packDays(
@@ -180,6 +188,7 @@ function packDays(
   width: number,
   target: number,
   shorts: readonly boolean[],
+  fill: boolean,
 ): { count: number; row?: TimelineRow } {
   const aspects = (items: readonly Item[]) => items.reduce((sum, item) => sum + aspectOf(item), 0);
   const fits = (take: number) => {
@@ -196,8 +205,9 @@ function packDays(
   while (take < STRIP_MAX_DAYS && shorts[from + take] === true && fits(take + 1) >= target * STRIP_MIN_SCALE && roomy(take + 1)) take++;
   if (take < 2) return { count: 1 };
   const chosen = groups.slice(from, from + take);
-  const height = Math.max(1, Math.floor(Math.min(target, fits(take))));
+  const height = Math.max(1, Math.floor(Math.min(fill ? target * MAX_FILL_STRETCH : target, fits(take))));
   const items = chosen.flatMap((g) => g.items);
+  const room = width - (items.length - take) * TILE_GAP - (take - 1) * DAY_GAP;
   const heads: DayHead[] = [];
   let start = 0;
   for (const g of chosen) {
@@ -213,9 +223,9 @@ function packDays(
       height: DAY_HEADER_HEIGHT + height + TILE_GAP,
       at: (first && localTaken(first)) ?? "",
       items,
-      widths: items.map((item) => Math.round(aspectOf(item) * height)),
+      widths: fill ? apportion(items.map(aspectOf), room) : items.map((item) => Math.round(aspectOf(item) * height)),
       tileHeight: height,
-      full: false,
+      full: fill,
       heads,
     },
   };
@@ -230,7 +240,7 @@ function dayRows(input: RowsInput): TimelineRow[] {
     const group = groups[index];
     if (!group) continue;
     if (shorts[index] === true) {
-      const packed = packDays(groups, index, input.width, target, shorts);
+      const packed = packDays(groups, index, input.width, target, shorts, input.bleed === true);
       if (packed.row) {
         rows.push(packed.row);
         index += packed.count - 1;
@@ -253,7 +263,7 @@ function dayRows(input: RowsInput): TimelineRow[] {
       count: countLabel(group.items.length - videos, videos, !complete),
       ids: group.items.map((item) => item.id),
     });
-    rows.push(...tileRows(group.items, input.width, target, `day:${group.key}`));
+    rows.push(...tileRows(group.items, input.width, target, `day:${group.key}`, input.bleed));
   }
   return rows;
 }
@@ -277,6 +287,7 @@ function allRows(input: RowsInput): TimelineRow[] {
         input.width,
         scaledTarget(ALL_TARGET_HEIGHT, input.size ?? DEFAULT_SIZE, input.width, input.maxTileHeight),
         `month:${group.key}`,
+        input.bleed,
       ),
     );
   }
@@ -321,8 +332,9 @@ function cardRows(
   width: number,
   kind: "month" | "year",
   size: PhotoSize,
+  bleed = false,
 ): TimelineRow[] {
-  const columns = cardColumns(width, size);
+  const columns = bleed ? PHONE_CARD_COLUMNS : cardColumns(width, size);
   const side = Math.floor((width - CARD_GAP * (columns - 1)) / columns);
   const cardHeight = Math.round(side * CARD_RATIO);
   const rows: TimelineRow[] = [];
@@ -352,11 +364,12 @@ export function periodEnd(period: string): string {
 /** All rows of the list for a zoom level. */
 export function buildRows(input: RowsInput): TimelineRow[] {
   if (input.width <= 0) return [];
+  const cardsWidth = input.bleed ? input.width - 2 * CARDS_INSET : input.width;
   switch (input.zoom) {
     case "years":
-      return cardRows(yearCards(input.months), input.width, "year", input.size ?? DEFAULT_SIZE);
+      return cardRows(yearCards(input.months), cardsWidth, "year", input.size ?? DEFAULT_SIZE, input.bleed);
     case "months":
-      return cardRows(monthCards(input.months), input.width, "month", input.size ?? DEFAULT_SIZE);
+      return cardRows(monthCards(input.months), cardsWidth, "month", input.size ?? DEFAULT_SIZE, input.bleed);
     case "all":
       return allRows(input);
     default:

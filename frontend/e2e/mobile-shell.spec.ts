@@ -85,9 +85,12 @@ test.describe("Phone shell", () => {
     await expect(page).toHaveURL(/\/bases/);
   });
 
-  test("the Drive tab has a Files | Photos switch: one tap to Photos, back to the folder, Drive lit throughout", async ({ page }) => {
+  test("the Drive's title is the Files | Photos switch: one tap to each, Drive lit throughout, no switch inside a folder", async ({ page }) => {
     const bar = page.getByRole("navigation", { name: "Views" });
-    const folderUrl = page.url();
+    // A folder has a back button and its own name in the bar.
+    await expect(page.getByTestId("phone-title")).toHaveText(`${PREFIX}Renovation`);
+    await expect(page.getByTestId("drive-switch")).toHaveCount(0);
+    await page.goto("/drive");
     const files = page.getByTestId("drive-switch").getByRole("button", { name: "Files" });
     const photos = page.getByTestId("drive-switch").getByRole("button", { name: "Photos" });
     await expect(files).toHaveAttribute("aria-pressed", "true");
@@ -96,12 +99,23 @@ test.describe("Phone shell", () => {
     await expect(photos).toHaveAttribute("aria-pressed", "true");
     await expect(bar.getByRole("link", { name: "Drive" })).toHaveAttribute("aria-current", "page");
     await files.click();
-    await expect(page).toHaveURL(folderUrl);
+    await expect(page).toHaveURL(/\/drive$/);
+    await expect(files).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("the folder shows a large title that the pill takes over from", async ({ page }) => {
-    await expect(page.getByTestId("large-title")).toContainText(`${PREFIX}Renovation`);
-    await expect(page.getByTestId("large-title")).toContainText("2 items");
+  test("the line under the bar counts the items, and its View sheet changes the sort and shows one type, whose name the button then says", async ({ page }) => {
+    const count = page.getByTestId("phone-list-count");
+    await expect(count).toHaveText("2 items");
+    const view = page.getByTestId("phone-view");
+    await view.click();
+    const sheet = page.getByRole("dialog", { name: "View options" });
+    await sheet.getByRole("group", { name: "Sort by" }).getByRole("button", { name: /^Size/ }).click();
+    await expect(view).toHaveText("Size");
+    await sheet.getByRole("group", { name: "Show", exact: true }).getByRole("button", { name: /^Files/ }).click();
+    await sheet.getByRole("button", { name: "Done" }).click();
+    await expect(sheet).toBeHidden();
+    await expect(view).toHaveText("Files");
+    await expect(count).toHaveText(/^\d of 2 items$/);
   });
 
   test("a swipe opens the Star, Move and Delete tray, and the … sheet offers the same actions", async ({ page }) => {

@@ -35,8 +35,6 @@ import { NavigationBlocker } from './NavigationBlocker';
 import { AppTabBar } from './shell/AppTabBar';
 import { MobileDrawer } from '@frameer/shell/MobileDrawer';
 import { PhoneViewSwitch } from '@frameer/shell/PhoneViewSwitch';
-import { DriveSwitch } from './shell/DriveSwitch';
-import { showsDriveSwitch } from './shell/driveSwitchPaths';
 import { StageToolsProvider, useRegisteredStageTools } from '@frameer/shell/stageTools';
 import { PWAInstallBanner } from './pwa/PWAInstallBanner';
 import { useShareTarget } from './pwa/useShareTarget';
@@ -114,12 +112,12 @@ function usePaneShortcut(toggle: () => void) {
 }
 
 /**
- * The stage. On a phone: the pill header and the display switch float over the content (the create button is in the tab
- * bar); lists scroll under them and the tab bar and rest clear of both at the ends. On desktop the docked bar sits over
+ * The stage. On a phone: the header floats over the content (the create button is in the tab
+ * bar); lists scroll under it and the tab bar and rest clear of both at the ends. On desktop the docked bar sits over
  * the stage's card (see AppDockedBar), so the content starts below it but scrolls under it; a page's cover runs up under
  * the bar, and the status line floats over the foot on the same material.
  */
-function Stage({ children, mobile, pathname, destinationName, showFocus, onBrowse, browseLabel }: { children: ReactNode; pathname: string; mobile: boolean; destinationName: () => string; showFocus: boolean; onBrowse?: () => void; browseLabel?: string }) {
+function Stage({ children, mobile, destinationName, showFocus, onBrowse, browseLabel, browseInMore }: { children: ReactNode; mobile: boolean; destinationName: () => string; showFocus: boolean; onBrowse?: () => void; browseLabel?: string; browseInMore?: boolean }) {
   const nav = useRouterNavigation();
   // The upload tray's "Show": open the file's folder when another one is open, then ask its list to scroll to the file and flash it.
   const showUploaded = async (id: string, folderId: string) => {
@@ -130,16 +128,15 @@ function Stage({ children, mobile, pathname, destinationName, showFocus, onBrows
   const chrome = useRef<HTMLDivElement>(null);
   const scrollBox = useRef<HTMLDivElement>(null);
   useStageScrollMark(scrollBox);
-  const switchShown = useRegisteredStageTools().some((tool) => tool.phoneSwitch) || (mobile && showsDriveSwitch(pathname));
+  const switchShown = useRegisteredStageTools().some((tool) => tool.phoneSwitch);
   usePhoneChromeInset(stage, chrome, mobile, switchShown);
   return (
     <main ref={stage} id="main" tabIndex={-1} data-phone={mobile ? '' : undefined} className="relative flex min-h-0 min-w-0 flex-1 flex-col outline-none">
       {/* Phone: the header and the display switch float over the stage (one material); lists scroll under them and rest clear of them at the top. */}
       {mobile ? (
         <div ref={chrome} className="absolute inset-x-0 top-0 z-30">
-          <PhoneStageHeader showFocus={showFocus} onBrowse={onBrowse} browseLabel={browseLabel} />
+          <PhoneStageHeader showFocus={showFocus} onBrowse={onBrowse} browseLabel={browseLabel} browseInMore={browseInMore} />
           <PhoneViewSwitch />
-          <DriveSwitch pathname={pathname} />
           {/* In the chrome block, so the inset takes its height while it shows and nothing under the bar is covered. */}
           <PhoneOfflinePill />
         </div>
@@ -208,7 +205,7 @@ export function AppShell() {
       {skipLink}
       {isMobile ? (
         <div className="paper-surface flex h-dvh flex-col bg-[var(--canvas)]">
-          <Stage mobile pathname={pathname} destinationName={destinationName} showFocus={view === 'tasks'} onBrowse={hasPane ? () => setDrawerOpen(true) : undefined} browseLabel={`Browse ${getView(view).label.toLowerCase()}`}>
+          <Stage mobile destinationName={destinationName} showFocus={view === 'tasks'} onBrowse={hasPane ? () => setDrawerOpen(true) : undefined} browseLabel={`Browse ${getView(view).label.toLowerCase()}`} browseInMore={view === 'drive' || view === 'photos'}>
             <Outlet />
           </Stage>
           <AppTabBar activeView={view} onBrowse={hasPane ? () => setDrawerOpen(true) : undefined} />
@@ -231,7 +228,7 @@ export function AppShell() {
           paneLabel="Sidebar"
         >
           {/* The stage and the side panel under one docked bar, which spans them but not the pane. */}
-          <Stage mobile={false} pathname={pathname} destinationName={destinationName} showFocus={view === 'tasks'}>
+          <Stage mobile={false} destinationName={destinationName} showFocus={view === 'tasks'}>
             <Outlet />
           </Stage>
           <AppSidePanel />

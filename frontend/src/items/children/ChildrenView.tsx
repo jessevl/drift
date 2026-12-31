@@ -1,12 +1,12 @@
 /**
  * @file ChildrenView.tsx
- * @description The listing of a container's children in three modes (the drive's List, Grid and Visual, switched in the docked bar; a page folder lists its subpages): tab pills with the Filter and Sort pills and the filter chips above, Share and New in the docked bar, multi-select (click, Shift, Cmd/Ctrl, box, Cmd+A) with the selection pill, a keyboard model (arrows, Enter, F2, Delete, copy/cut/paste, Cmd+Shift+N), drag-and-drop and a context menu. Rows come from the synced items, the server's listing, or both merged.
+ * @description The listing of a container's children in three modes (the drive's List, Grid and Visual, switched in the docked bar; a page folder lists its subpages): tab pills with the Filter and Sort pills and the filter chips above (on a phone one line with the count and a View button, PhoneListHead), Share and New in the docked bar, multi-select (click, Shift, Cmd/Ctrl, box, Cmd+A) with the selection pill, a keyboard model (arrows, Enter, F2, Delete, copy/cut/paste, Cmd+Shift+N), drag-and-drop and a context menu. Rows come from the synced items, the server's listing, or both merged.
  * Based on planneer@a73f6b2:frontend/src/components/pages/PageCollection.tsx
  *
  * `indexSlot` is where a page folder's index page body goes, above or below the children by the view's placement.
  * Used by: the Drive stage (and so Home), page folders.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useRouter } from '@tanstack/react-router';
 import { useIsMobile } from '@frameer/shell/useShellMode';
 import { toastError } from '@frameer/components';
@@ -42,6 +42,7 @@ import { useWorkspaceStore } from '@/stores/workspaceStore';
 import { ChildrenContext, type ChildrenContextValue, type GridProps } from './ChildrenContext';
 import { FilterChips, TabPills, ToolbarPill } from './ContainerToolbar';
 import { FolderHeader } from './FolderHeader';
+import { PhoneListHead } from './PhoneListHead';
 import { emptyStateFor } from './emptyStates';
 import { EmptyView } from './EmptyView';
 import { pickAndUpload } from '@/features/drive/upload/pickFiles';
@@ -57,6 +58,7 @@ import { cancelPrefetch, schedulePrefetch } from './prefetch';
 import { useAddTool } from './useAddTool';
 import { useChildrenRows, type ChildrenSource } from './useChildrenRows';
 import { useFolderCounts } from './useFolderCounts';
+import { useOffsetTop } from './useOffsetTop';
 import { preloadThumbnails } from './useThumbUrl';
 import type { ScrollApi } from './useVirtualRows';
 import { SWITCH_MODES, sortEntries, sortLabel } from './viewModes';
@@ -82,23 +84,6 @@ function useMinuteClock(): number {
     return () => clearInterval(timer);
   }, []);
   return now;
-}
-
-/** The distance from the top of the scroll area to an element, kept current (the index body above a list can change height). */
-function useOffsetTop(ref: React.RefObject<HTMLElement | null>, watch: React.RefObject<HTMLElement | null>[]): number {
-  const [offset, setOffset] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => setOffset(el.offsetTop);
-    measure();
-    const observer = new ResizeObserver(measure);
-    for (const each of watch) if (each.current) observer.observe(each.current);
-    return () => observer.disconnect();
-    // The refs are stable; a new `watch` array every render must not re-measure (a forced layout) on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ref, ...watch]);
-  return offset;
 }
 
 type Panel = { kind: 'sort' | 'columns'; anchor: PanelAnchor };
@@ -142,8 +127,9 @@ export function ChildrenView({ containerId, viewSettings: view, onViewSettingsCh
     () => sections.map((section, index) => ({ key: section.key, label: section.label, count: section.items.length, start: sections.slice(0, index).reduce((sum, each) => sum + each.items.length, 0) })),
     [sections],
   );
-  // The loaded rows are the whole folder, or only its first pages: then the server counts for the tab pills.
-  const serverCounts = useFolderCounts(containerId, view.filters, source !== 'synced' && hasMore, `${rows.length}`);
+  // The loaded rows are the whole folder, or only its first pages, or (with a type picked) only that type: then the server counts for the tab pills.
+  const oneType = view.filters.tab !== undefined && view.filters.tab !== 'all';
+  const serverCounts = useFolderCounts(containerId, view.filters, source !== 'synced' && (hasMore || oneType), `${rows.length}`);
   const counts = useMemo(() => serverCounts ?? tabCounts(all, view.filters, now), [serverCounts, all, view.filters, now]);
   // Only the first pages are here and the server's counts are on their way: the tab row keeps its place but waits, so no pill
   // appears or widens (and moves the Filter and Sort pills) a moment after the list.
@@ -431,14 +417,15 @@ export function ChildrenView({ containerId, viewSettings: view, onViewSettingsCh
   const addTool = useAddTool(containerId);
   const onMode = onViewSettingsChange;
   const activeLinks = useActiveLinkCount(container?.id ?? null);
+  // A phone switches the display in its View sheet, so More does not list the three again.
   // The docked bar of the drive: icon-only List, Grid and Visual, Share with a count of its active links (not on the workspace root), the coral split New. Filter and Sort sit in the chip row.
   const tools = useMemo<StageTool[]>(
     () => [
-      ...SWITCH_MODES.map<StageTool>(({ mode, label, line }) => ({ id: `mode-${mode}`, label, line, section: 'View', active: view.mode === mode, onClick: () => onMode({ mode }) })),
+      ...(phone ? [] : SWITCH_MODES).map<StageTool>(({ mode, label, line }) => ({ id: `mode-${mode}`, label, line, section: 'View', active: view.mode === mode, onClick: () => onMode({ mode }) })),
       ...(container ? [{ id: 'share', label: 'Share', line: 'share', count: activeLinks, pill: true, onClick: () => useShareDialogStore.getState().open(container) } satisfies StageTool] : []),
       addTool,
     ],
-    [addTool, view.mode, onMode, container, activeLinks],
+    [phone, addTool, view.mode, onMode, container, activeLinks],
   );
   // A page folder's listing sits inside its page, whose own tools (star, side panel, more) stay in the pill.
   useStageTools(hasSlot ? null : tools);
@@ -499,8 +486,12 @@ export function ChildrenView({ containerId, viewSettings: view, onViewSettingsCh
   const common = { items, scrollRef, api, gridProps, onNearEnd: nearEnd, scrollMargin };
 
   // A page folder shows as a page: its subpages are one list under the body, with their own tools in the Subpages header instead of tabs.
+  // On a phone one line takes the place of both the header and the tabs.
+  const phoneHead = phone && !hasSlot;
   const toolbar =
-    hasSlot ? null : (
+    hasSlot ? null : phoneHead ? (
+      <PhoneListHead name={container?.name ?? 'Drive'} items={all} view={view} onChange={onViewSettingsChange} counts={countsPending || (oneType && source !== 'synced' && serverCounts === null) ? null : counts} shown={countsPending ? null : items.length} />
+    ) : (
       <div className="flex flex-col gap-2.5 px-3.5 pb-3 pt-3.5 md:px-[18px]">
         <div aria-hidden={countsPending || undefined} className={countsPending ? 'invisible' : undefined}>
           <TabPills
@@ -518,7 +509,7 @@ export function ChildrenView({ containerId, viewSettings: view, onViewSettingsCh
 
   // A drive folder (or the bare root) opens with its name, description and people; a page folder is a page.
   const header =
-    !hasSlot ? (
+    !hasSlot && !phoneHead ? (
       <FolderHeader
         name={container?.name ?? 'Drive'}
         description={view.description}
@@ -529,7 +520,7 @@ export function ChildrenView({ containerId, viewSettings: view, onViewSettingsCh
   return (
     <ChildrenContext.Provider value={context}>
       <div className="relative flex h-full min-h-0 flex-col">
-        <div ref={scrollRef} {...handlers} {...stageScroll} className={`relative min-h-0 flex-1 overflow-y-auto px-3.5 pb-28 md:px-[18px] ${STAGE_SCROLL} [&:has([data-testid=page-cover])]:pt-0`}>
+        <div ref={scrollRef} {...handlers} {...stageScroll} className={`relative min-h-0 flex-1 overflow-y-auto px-3.5 pb-28 md:px-[18px] ${phoneHead ? 'bg-[var(--paper)]' : ''} ${STAGE_SCROLL} [&:has([data-testid=page-cover])]:pt-0`}>
           {/* The tabs scroll with the list, under the docked bar. */}
           {header || toolbar ? (
             <div ref={headRef} className="-mx-3.5 md:-mx-[18px]">
@@ -559,7 +550,7 @@ export function ChildrenView({ containerId, viewSettings: view, onViewSettingsCh
                 <EmptyView filtered={(filterCount > 0 || search.trim() !== '') && all.length > 0} state={emptyStateFor(container ?? null)} onCreate={(type) => void createHere(type === 'folder' ? 'folder' : 'page')} onClearFilters={clearFilters} onUpload={() => pickAndUpload('files', containerId)} />
               )
             ) : view.mode === 'table' ? (
-              <TableMode {...common} onSort={sortBy} />
+              <TableMode {...common} onSort={sortBy} bleed={phoneHead} />
             ) : view.mode === 'list' ? (
               <ListMode {...common} headings={headings} />
             ) : view.mode === 'visual' ? (

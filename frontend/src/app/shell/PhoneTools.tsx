@@ -1,6 +1,6 @@
 /**
  * @file PhoneTools.tsx
- * @description What goes in the tools pill of the phone header (Frameer's `PhoneHeader` draws the pill; the contents are Drift's): the tree (the view's pane, folders, pages or lists, in the drawer) when the view has one, Search and a "More" button, flat icons, at most three; the sync state is the dot after the title. Where the tree takes a place, Focus moves into More, and comes back as its progress ring in Search's place while a session runs (Search is also in the Spaces tab); on Home, Focus keeps its place. More opens a menu with what the desktop bar spreads over buttons: the view's own tools (sort, filter, view options), the details panel and the inbox (the rail's bell: its unread count beside the entry and a dot on More).
+ * @description What goes in the tools pill of the phone header (Frameer's `PhoneHeader` draws the pill; the contents are Drift's): the tree (the view's pane, folders, pages or lists, in the drawer) when the view has one, Search and a "More" button, flat icons, at most three; the sync state is the dot after the title. Where the tree takes a place, Focus moves into More, and comes back as its progress ring in Search's place while a session runs (Search is also in the Spaces tab); on Home, Focus keeps its place. In the Drive and Photos, whose tree is a second way to places the page itself shows, `browseInMore` moves the tree to the top of More and the pill is Search and More. More opens a menu with what the desktop bar spreads over buttons: the view's own tools (sort, filter, view options), the details panel and the inbox (the rail's bell: its unread count beside the entry and a dot on More).
  * Based on planneer@a73f6b2:frontend/src/components/layout/UnifiedHeader.tsx (the mobile header actions)
  *
  * Used by: the phone header.
@@ -34,11 +34,13 @@ interface PhoneToolsProps {
   /** Opens the view's pane in the drawer; undefined when the view has none. */
   onBrowse?: () => void;
   browseLabel?: string;
+  /** Puts the tree first in More instead of in the pill. */
+  browseInMore?: boolean;
   /** Draws the Focus tool before Search (Tasks and Home). */
   showFocus?: boolean;
 }
 
-export function PhoneTools({ onBrowse, browseLabel = 'Browse', showFocus = false }: PhoneToolsProps) {
+export function PhoneTools({ onBrowse, browseLabel = 'Browse', browseInMore = false, showFocus = false }: PhoneToolsProps) {
   const tools = useRegisteredStageTools().filter((tool) => !tool.desktopOnly && !tool.phoneSwitch);
   const setPaletteOpen = useUIStore((s) => s.setPaletteOpen);
   const panelOpen = useNavigationStore((s) => s.sidePanelOpen);
@@ -54,9 +56,10 @@ export function PhoneTools({ onBrowse, browseLabel = 'Browse', showFocus = false
   const focusRunning = usePomodoroStore((s) => s.status !== 'idle');
   const startFocus = useStartFocus();
   // The pill holds three tools: the tree takes Focus's place, Focus goes into More (and its ring into Search's place while it runs).
-  const focusInMore = showFocus && onBrowse !== undefined;
+  const focusInMore = showFocus && onBrowse !== undefined && !browseInMore;
 
   const entries = (at: PanelAnchor): MenuEntry[] => [
+    ...(onBrowse && browseInMore ? [{ id: 'browse', label: browseLabel, icon: <FolderTree className="h-4 w-4" strokeWidth={1.7} />, onSelect: onBrowse }] : []),
     ...(focusInMore && !focusRunning ? [{ id: 'focus', label: 'Focus', icon: <FocusIcon className="h-4 w-4" aria-hidden="true" />, onSelect: startFocus }] : []),
     ...(focusInMore && focusRunning ? [{ id: 'search', label: 'Search', icon: <ChromeIcon name="search" className="h-4 w-4" strokeWidth={1.7} />, onSelect: () => setPaletteOpen(true) }] : []),
     ...tools.map((tool, index) => {
@@ -84,7 +87,7 @@ export function PhoneTools({ onBrowse, browseLabel = 'Browse', showFocus = false
 
   return (
     <>
-      {onBrowse ? (
+      {onBrowse && !browseInMore ? (
         <PhoneTool label={browseLabel} onClick={onBrowse}>
           <FolderTree className="h-[18px] w-[18px]" strokeWidth={1.7} aria-hidden="true" />
         </PhoneTool>

@@ -5,7 +5,8 @@
  *
  * Greedy with one look-back: when the next photo would overfill the row, the row keeps it or leaves it for the next row,
  * whichever lands closer to the target height. The last row of a group keeps the target height and is not stretched
- * when it fills less than 60% of the width. Widths are whole pixels that add up to the row width exactly.
+ * when it fills less than 60% of the width, unless `fillLast` asks for full rows only (edge to edge on a phone, where a
+ * ragged end reads as a hole): then the end of the group is laid out again so every row fills the width. Widths are whole pixels that add up to the row width exactly.
  */
 
 export interface JustifyOptions {
@@ -13,6 +14,8 @@ export interface JustifyOptions {
   gap: number;
   /** A row may be stretched taller than the target by at most this factor to fill the width. */
   maxStretch?: number;
+  /** Fills the width with the last row too, whatever it holds. */
+  fillLast?: boolean;
 }
 
 export interface JustifiedRow<T> {
@@ -28,9 +31,11 @@ export interface JustifiedRow<T> {
 /** Below this share of the width, the last row of a group is left at the target height. */
 export const LAST_ROW_MIN_FILL = 0.6;
 const DEFAULT_MAX_STRETCH = 1.3;
+/** The tallest a row may get, as a share of the target, when it must fill the width: past this its photos are cropped instead. */
+export const MAX_FILL_STRETCH = 1.7;
 
 /** Whole-pixel widths proportional to `weights` that add up to `total` (the largest remainders get the spare pixels). */
-function apportion(weights: readonly number[], total: number): number[] {
+export function apportion(weights: readonly number[], total: number): number[] {
   const sum = weights.reduce((a, b) => a + b, 0);
   const exact = weights.map((w) => (w / sum) * total);
   const widths = exact.map(Math.floor);
@@ -63,6 +68,23 @@ function fitted<T extends { aspect: number }>(
     widths: apportion(aspects, Math.max(items.length, room)),
     full: true,
   };
+}
+
+/**
+ * The end of a group whose last row is short, as full rows: the short row stretched, joined with the row before it, or
+ * both split anew, whichever keeps the row that strays most from the target height closest to it.
+ */
+function filledEnd<T extends { aspect: number }>(before: JustifiedRow<T> | undefined, last: readonly T[], width: number, gap: number, target: number): JustifiedRow<T>[] {
+  const items = [...(before?.items ?? []), ...last];
+  const strayed = (rows: readonly JustifiedRow<T>[]) => Math.max(...rows.map((row) => Math.abs(Math.log(row.height / target))));
+  let best = [fitted(items, width, gap)];
+  if (before)
+    for (let cut = 1; cut < items.length; cut++) {
+      const split = [fitted(items.slice(0, cut), width, gap), fitted(items.slice(cut), width, gap)];
+      if (strayed(split) < strayed(best)) best = split;
+    }
+  const tallest = Math.round(target * MAX_FILL_STRETCH);
+  return best.map((row) => ({ ...row, height: Math.min(row.height, tallest) }));
 }
 
 /** Lays `items` (each with its `aspect`) out in rows of `width` pixels. */
@@ -118,6 +140,7 @@ export function layoutRows<T extends { aspect: number }>(
     const stretch = heightOf(aspectSum, row.length) / targetHeight;
     if (used / width >= LAST_ROW_MIN_FILL && stretch <= maxStretch)
       rows.push(fitted(row, width, gap));
+    else if (options.fillLast) rows.push(...filledEnd(rows.pop(), row, width, gap, targetHeight));
     else
       rows.push({
         items: row,

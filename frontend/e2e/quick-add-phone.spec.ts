@@ -67,7 +67,7 @@ test("a folder opened before is a recent place: the + adds there, and the title 
   const id = await openPage(page, `Loose page ${token}`);
   const folder = await createItem(page, { type: "folder", name: `Recipes ${token}` });
   await page.goto(`/drive/f/${folder}`);
-  await expect(page.getByTestId("large-title")).toContainText(`Recipes ${token}`, { timeout: TIMEOUTS.navigation });
+  await expect(page.getByTestId("phone-title")).toContainText(`Recipes ${token}`, { timeout: TIMEOUTS.navigation });
   await page.goto(`/i/${id}`);
   await expect(page.getByTestId("page-editor-surface")).toBeVisible({ timeout: TIMEOUTS.navigation });
 

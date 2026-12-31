@@ -152,7 +152,11 @@ Drift draws every control of a whiteboard; Excalidraw's own interface is hidden.
 
 ## Phone
 
-Below 768 px, by width on any device: a floating pill header, a bottom tab bar around the coral create button, the pane in a drawer, the side panel and menus as sheets, and the view's tools in a More menu. Touch targets are at least 44 px. No action depends on a gesture alone. `usePressedFeedback` answers a touch in the next frame, and `useFieldIntoView` keeps a focused field clear of the chrome and the keyboard.
+Below 768 px, by width on any device: a docked header, a bottom tab bar around the coral create button, the pane in a drawer, the side panel and menus as sheets, and the view's tools in a More menu. Touch targets are at least 44 px. No action depends on a gesture alone. `usePressedFeedback` answers a touch in the next frame, and `useFieldIntoView` keeps a focused field clear of the chrome and the keyboard.
+
+The header always carries the title; nothing repeats it larger below. At the top of the Drive (Home, Files, Photos) the title is the switch between Files and Photos, with a coral marker under the one you are in. A folder, a list or an album has a back button and its own name. The sync dot shows only when something is not saved.
+
+Files and Photos share one skeleton, so nothing moves when you switch: the header, one 44 px line, then the content on plain paper. The line says how much there is (in Photos, the day in view once you scroll, which opens a jump to a month) and ends in one View button, which names the sort or grouping, or in coral the filter that is on. Its sheet holds the layout or grouping, the sort or photo size (not for the cards of Months and Years, which go two by two), and what to show. Photos run from edge to edge and every row fills the width. The tree and the places of Photos are in More. A folder's description shows under the line when there is one; Details adds it.
 
 ## Accessibility
 

@@ -25,6 +25,7 @@ import { useSmartUiStore } from '@/stores/smartUiStore';
 import { useShareDialogStore } from '@/stores/shareDialogStore';
 import { useVersionsRequestStore } from '@/stores/versionsRequestStore';
 import { AppLink } from '@frameer/shell/AppLink';
+import { useIsMobile } from '@frameer/shell/useShellMode';
 import { editorOf } from '@/items/ui/editedByLine';
 import { ActivityPanel } from './ActivityPanel';
 import { preloadVersionsPage, VersionsPageLazy } from './versionsPageChunk';
@@ -37,6 +38,7 @@ import { InAlbums, InBases, LinkedFrom } from './InfoRows';
 import { InfoPhoto } from './InfoPhoto';
 import { InfoPeople } from './InfoPeople';
 import { InfoName } from './InfoName';
+import { InfoDescription } from './InfoDescription';
 import { InfoTags } from './InfoTags';
 import { InfoVersions } from './InfoVersions';
 import { useLocation } from '@tanstack/react-router';
@@ -88,6 +90,7 @@ interface InfoCardProps {
 export function InfoCard({ item, floating = false, onNavigate, onShowVersions }: InfoCardProps) {
   const TypePreview = getTypeDef(item.type).Preview;
   const nameContext = useInfoNameContext();
+  const phone = useIsMobile();
   // The item that is open in the main area needs no Open button.
   const alreadyOpen = useLocation().pathname === hrefOf(item);
   const location = useParentFolder(item);
@@ -170,6 +173,8 @@ export function InfoCard({ item, floating = false, onNavigate, onShowVersions }:
           </div>
         </>
       )}
+      {/* A desktop has the description in the folder's own header. */}
+      {phone && !floating && item.type === 'folder' && !item.index ? <InfoDescription item={item} /> : null}
       <InfoPeople item={item} />
       <InfoPhoto item={item} onNavigate={onNavigate} />
       <Suspense fallback={null}>
