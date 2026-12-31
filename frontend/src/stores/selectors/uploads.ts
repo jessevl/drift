@@ -3,7 +3,7 @@
  * @description Pure selectors over the upload tasks: the counts in the tray header, which rows the tray shows, the time left, and the first name conflict that waits for an answer.
  * Used by: the upload tray, the conflict dialog.
  */
-import { FINISHED, type UploadTask } from '../uploadStore';
+import { FINISHED, NOTHING_EARLIER, type EarlierUploads, type UploadTask } from '../uploadStore';
 
 export interface UploadSummary {
   total: number;
@@ -17,12 +17,20 @@ export interface UploadSummary {
   running: number;
   /** Paused by the user or waiting for the network. */
   waiting: number;
+  /** Files whose folder is being asked about them. */
+  checking: number;
   bytesTotal: number;
   bytesSent: number;
+  /** What really went over the line since the page was opened: files that were there already moved nothing. */
+  bytesMoved: number;
+  filesMoved: number;
 }
 
-export function summarize(tasks: readonly UploadTask[]): UploadSummary {
-  const out: UploadSummary = { total: tasks.length, finished: 0, done: 0, skipped: 0, failed: 0, conflicts: 0, running: 0, waiting: 0, bytesTotal: 0, bytesSent: 0 };
+/** The counts of the upload; `earlier` holds the files that finished before the page was reloaded. */
+export function summarize(tasks: readonly UploadTask[], earlier: EarlierUploads = NOTHING_EARLIER): UploadSummary {
+  const { done, skipped, bytes } = earlier;
+  const before = done + skipped;
+  const out: UploadSummary = { total: before + tasks.length, finished: before, done, skipped, failed: 0, conflicts: 0, running: 0, waiting: 0, checking: 0, bytesTotal: bytes, bytesSent: bytes, bytesMoved: 0, filesMoved: 0 };
   for (const task of tasks) {
     if (task.status === 'cancelled') {
       out.total--;
@@ -30,10 +38,12 @@ export function summarize(tasks: readonly UploadTask[]): UploadSummary {
     }
     out.bytesTotal += task.size;
     out.bytesSent += Math.min(task.sent, task.size);
+    if (task.status !== 'skipped' && !task.arrived) out.bytesMoved += Math.min(task.sent, task.size);
     if (FINISHED.has(task.status)) out.finished++;
     switch (task.status) {
       case 'done':
         out.done++;
+        if (!task.arrived) out.filesMoved++;
         break;
       case 'skipped':
         out.skipped++;
@@ -47,6 +57,10 @@ export function summarize(tasks: readonly UploadTask[]): UploadSummary {
       case 'paused':
       case 'offline':
         out.waiting++;
+        break;
+      case 'preparing':
+        out.checking++;
+        out.running++;
         break;
       default:
         out.running++;
@@ -76,12 +90,14 @@ const RANK: Record<UploadTask['status'], number> = {
 
 /** The rows the tray shows: at most `limit`, most relevant first, each group in the order the files were added. */
 export function trayRows(tasks: readonly UploadTask[], limit: number): UploadTask[] {
-  return tasks
-    .map((task, index) => ({ task, index }))
-    .filter(({ task }) => task.status !== 'cancelled')
-    .sort((a, b) => RANK[a.task.status] - RANK[b.task.status] || a.index - b.index)
-    .slice(0, limit)
-    .map(({ task }) => task);
+  // Buckets instead of a sort: this runs several times a second over thousands of files.
+  const buckets: UploadTask[][] = [];
+  for (const task of tasks) {
+    if (task.status === 'cancelled') continue;
+    const bucket = (buckets[RANK[task.status]] ??= []);
+    if (bucket.length < limit) bucket.push(task);
+  }
+  return buckets.flat().slice(0, limit);
 }
 
 /** "38 s left", "2 min left", "1 h 5 min left"; null when it cannot be told yet. */
@@ -96,13 +112,14 @@ export function formatTimeLeft(seconds: number | null): string | null {
 }
 
 /**
- * Seconds left from the bytes still to send and the recent speed (bytes per second).
+ * Seconds left from what is still to send and the recent speed (per second).
+ * `perFile` is what a file costs besides its bytes, in bytes: with thousands of tiny ones the requests take the time, not the data.
  * Null while the speed is unknown or nothing is being sent.
  */
-export function secondsLeft(summary: UploadSummary, bytesPerSecond: number): number | null {
-  const remaining = summary.bytesTotal - summary.bytesSent;
-  if (remaining <= 0 || bytesPerSecond <= 0) return null;
-  return remaining / bytesPerSecond;
+export function secondsLeft(summary: UploadSummary, speed: number, perFile = 0): number | null {
+  const remaining = summary.bytesTotal - summary.bytesSent + (summary.total - summary.finished) * perFile;
+  if (remaining <= 0 || speed <= 0) return null;
+  return remaining / speed;
 }
 
 /** The first task that waits for an answer about its name. */

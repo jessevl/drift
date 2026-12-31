@@ -57,7 +57,7 @@ The AI and face tables are plain SQL tables, not collections, so they are never 
 - **`path`** is written only by the server. A move is one statement that rewrites the descendants' paths.
 - **Names are unique per folder, ignoring case in the Unicode sense.** A unique index on `(parent, nameKey, workspace)` enforces it. Triggers fill `nameKey` through the SQL function `drift_namekey`, which `internal/namekey` registers on every connection; a tool without that function cannot write to `items`. Conflicts get a " (2)" suffix, or a 409 where the caller asked for one, never a silent overwrite.
 - **Counters change only by deltas**, along the ids in `path` and in the transaction of the write. A `COUNT(*)` on every write would make a large folder slow. `items.Recount` and `items.CheckCounters` are for bulk loads and tests.
-- **Blobs are immutable and addressed by content.** Moves and renames never touch blob storage, and identical files share their bytes. Garbage collection removes unreferenced blobs after 24 hours.
+- **Blobs are immutable and addressed by content.** Moves and renames never touch blob storage, and identical files share their bytes. Garbage collection removes unreferenced blobs after 24 hours, and within minutes when a person deleted the file for good.
 - **Hot paths use `app.DB()` with bound parameters.** User input is never concatenated into SQL. The one place where identifiers enter DDL, the indexes of large bases, checks them against `^[A-Za-z0-9_]+$`.
 
 ### Native files and packages

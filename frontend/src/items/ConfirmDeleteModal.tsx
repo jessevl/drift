@@ -23,7 +23,7 @@ export function ConfirmDeleteModal() {
       footer={<ModalFooter onCancel={cancel} cancelLabel="Cancel" onDelete={confirm} deleteLabel={emptying ? 'Empty trash' : 'Delete forever'} />}
     >
       <Text>{emptying ? 'Everything in the trash will be deleted for good.' : count === 1 ? 'It will be deleted for good.' : `These ${count} items will be deleted for good.`}</Text>
-      <Text className="mt-2 text-sm text-[var(--ink-2)]">This cannot be undone.</Text>
+      <Text className="mt-2 text-sm text-[var(--ink-2)]">This cannot be undone. The space comes free within minutes.</Text>
     </Modal>
   );
 }

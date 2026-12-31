@@ -112,7 +112,7 @@ func CreateSystemContent(app core.App, workspace, owner string) error {
 // deleteWorkspaceItems removes every item of a workspace and its dependents with a few statements, then the
 // workspace's blob rows. The stored bytes are swept by `gc` jobs queued in the same transaction.
 func deleteWorkspaceItems(app core.App, workspace string) error {
-	if err := deleteWhere(app, "workspace = {:ws}", dbx.Params{"ws": workspace}); err != nil {
+	if err := deleteWhere(app, "workspace = {:ws}", dbx.Params{"ws": workspace}, blobs.AfterGrace); err != nil {
 		return err
 	}
 	SearchStale(workspace)

@@ -38,7 +38,6 @@ export function usePhotosGeometry({
   size,
   items,
   months,
-  ready,
   newestLoaded,
   oldestLoaded,
   busy,
@@ -50,7 +49,6 @@ export function usePhotosGeometry({
   size: PhotoSize;
   items: Item[];
   months: MediaMonth[];
-  ready: boolean;
   newestLoaded: boolean;
   oldestLoaded: boolean;
   busy: boolean;
@@ -62,10 +60,15 @@ export function usePhotosGeometry({
   const scrollRef = useRef<HTMLElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  // The list is not there while the empty state shows, so it is measured whenever it appears.
+  const [list, setList] = useState<HTMLDivElement | null>(null);
+  const attachList = useCallback((element: HTMLDivElement | null) => {
+    listRef.current = element;
+    setList(element);
+  }, []);
   const [width, setWidth] = useState(0);
   const [scrollMargin, setScrollMargin] = useState(0);
   const [topInset, setTopInset] = useState(0);
-  const hasList = items.length > 0 || ready;
   useLayoutEffect(() => {
     const list = listRef.current;
     const head = headRef.current;
@@ -91,7 +94,7 @@ export function usePhotosGeometry({
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [hasList]);
+  }, [list]);
 
   const rows = useMemo(
     () =>
@@ -216,7 +219,7 @@ export function usePhotosGeometry({
   return {
     scrollRef,
     headRef,
-    listRef,
+    attachList,
     width,
     scrollMargin,
     rows,

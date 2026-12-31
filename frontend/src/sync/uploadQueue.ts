@@ -8,10 +8,11 @@
  * a local blob URL while the asset is pending and to the server URL (with a short-lived token) afterwards.
  * Used by: the editor, uploads, the queue processor, the sync store.
  */
+import type { UpdateSpec } from 'dexie';
 import { pb } from '@/api/client';
 import { RETRY, devLog } from '@/lib/config';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
-import { offlineDb, type QueuedAsset, type QueuedFile } from './offlineDb';
+import { offlineDb, type QueuedAsset, type QueuedFile, type QueuedUpload } from './offlineDb';
 import { describeError, isNetworkError } from './engine/utils';
 
 /** Prefix of an asset reference inside a document. */
@@ -238,9 +239,46 @@ export async function resolveAssetUrl(sha: string, variant?: AssetVariant): Prom
 // Drive files
 // ============================================================================
 
+/** A drive file to keep; `createdAt` keeps the order of a pick. */
+export type DriveFileEntry = Omit<QueuedFile, 'kind' | 'sha' | 'createdAt' | 'attempts'> & { createdAt?: number };
+
+const rowOf = (entry: DriveFileEntry): QueuedFile => ({ createdAt: Date.now(), ...entry, kind: 'file', sha: '', attempts: 0 });
+
 /** Keeps a drive file on the device until it is uploaded, so it survives going offline and reloads. */
-export async function queueDriveFile(entry: Omit<QueuedFile, 'kind' | 'sha' | 'createdAt' | 'attempts'>): Promise<void> {
-  await offlineDb.uploadQueue.put({ ...entry, kind: 'file', sha: '', createdAt: Date.now(), attempts: 0 });
+export async function queueDriveFile(entry: DriveFileEntry): Promise<void> {
+  await offlineDb.uploadQueue.put(rowOf(entry));
+}
+
+/** Notes many drive files at once, usually without their bytes. */
+export async function noteDriveFiles(entries: readonly DriveFileEntry[]): Promise<void> {
+  await offlineDb.uploadQueue.bulkPut(entries.map(rowOf));
+}
+
+/** Changes what is noted about drive files that still wait. */
+export async function amendDriveFiles(ids: readonly string[], changes: Partial<Pick<QueuedFile, 'conflict' | 'owner'>>): Promise<void> {
+  await offlineDb.uploadQueue.bulkUpdate(ids.map((key) => ({ key, changes: changes as UpdateSpec<QueuedUpload> })));
+}
+
+/**
+ * Takes over the drive files no open tab works on, oldest first. Files of the tabs in `alive` stay theirs and are only
+ * counted. One transaction, so two tabs that start together never take the same file.
+ */
+export async function claimDriveFiles(owner: string, alive: ReadonlySet<string>): Promise<{ rows: QueuedFile[]; others: number }> {
+  return offlineDb.transaction('rw', offlineDb.uploadQueue, async () => {
+    const rows: QueuedFile[] = [];
+    const claimed: string[] = [];
+    let others = 0;
+    for (const row of await listQueuedDriveFiles()) {
+      if (row.owner && row.owner !== owner && alive.has(row.owner)) {
+        others++;
+        continue;
+      }
+      if (row.owner !== owner) claimed.push(row.id);
+      rows.push({ ...row, owner });
+    }
+    await amendDriveFiles(claimed, { owner });
+    return { rows, others };
+  });
 }
 
 /** The drive files waiting on this device, oldest first. */

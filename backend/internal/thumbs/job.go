@@ -85,7 +85,7 @@ func (w *Worker) Handle(ctx context.Context, job jobs.Job) error {
 
 	res, err := w.Gen.Generate(ctx, src, blob.Mime, tmpDir)
 	if errors.Is(err, ErrUnsupported) {
-		return nil
+		return w.markUndrawable(sha)
 	}
 	if err != nil {
 		return err
@@ -96,6 +96,12 @@ func (w *Worker) Handle(ctx context.Context, job jobs.Job) error {
 		return err
 	}
 	if err := w.updateItems(sha, res); err != nil {
+		if errors.Is(err, errNoHolder) {
+			// The blob may have been collected while this ran: its variants, written since, would stay behind.
+			if err := w.Store.Sweep(ctx, sha); err != nil {
+				return err
+			}
+		}
 		if errors.Is(err, errNoHolder) && job.Attempt >= maxAttempts {
 			return nil // the item was deleted before its turn: nothing holds the blob
 		}
@@ -161,6 +167,18 @@ func (w *Worker) upload(ctx context.Context, sha string, res *Result) error {
 	return nil
 }
 
+// markUndrawable records on the items of the blob that this pipeline cannot draw it, so a repair does not try again
+// until the pipeline changes.
+func (w *Worker) markUndrawable(sha string) error {
+	_, err := w.Store.App.DB().NewQuery(`UPDATE items SET meta = json_patch(CASE WHEN json_valid(meta) THEN meta ELSE '{}' END, {:mark})
+		WHERE currentVersion IN (SELECT v.id FROM file_versions v JOIN blobs b ON b.id = v.blob WHERE b.sha256 = {:sha})`).
+		Bind(dbx.Params{"mark": fmt.Sprintf(`{"noThumb":%d}`, PipelineVersion), "sha": sha}).Execute()
+	if err != nil {
+		return fmt.Errorf("mark %s as undrawable: %w", sha, err)
+	}
+	return nil
+}
+
 // updateItems records the variants on every item whose current version is this blob. `thumbs` maps each size to the
 // hash to request with ?v=<size> (the source blob's own hash: variants live next to it). `updated` is left alone so
 // a thumbnail does not reorder lists sorted by modification time.
@@ -172,7 +190,7 @@ func (w *Worker) updateItems(sha string, res *Result) error {
 	encoded, _ := json.Marshal(thumbs)
 	versions := `SELECT v.%s FROM file_versions v JOIN blobs b ON b.id = v.blob WHERE b.sha256 = {:sha}`
 	// The size joins `meta` as a patch, so the extraction job's keys (pages, duration) survive.
-	dims, _ := json.Marshal(map[string]int{"width": res.Width, "height": res.Height, "tv": PipelineVersion})
+	dims, _ := json.Marshal(map[string]any{"width": res.Width, "height": res.Height, "tv": PipelineVersion, "noThumb": nil})
 	res2, err := w.Store.App.DB().NewQuery(`UPDATE items SET thumbs = {:thumbs}, thumbHash = {:hash},
 		meta = json_patch(CASE WHEN json_valid(meta) THEN meta ELSE '{}' END, {:dims})
 		WHERE id IN (` + fmt.Sprintf(versions, "item") + `) AND currentVersion IN (` + fmt.Sprintf(versions, "id") + `)`).

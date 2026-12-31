@@ -4,6 +4,7 @@ package extract_test
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"testing"
 
@@ -13,6 +14,7 @@ import (
 	"drift/internal/blobs"
 	"drift/internal/extract"
 	"drift/internal/jobs"
+	"drift/internal/thumbs"
 )
 
 func (w *world) queued(jobType string) int {
@@ -40,11 +42,14 @@ func TestReprocessQueuesOnlyWhatIsMissing(t *testing.T) {
 	file("song.mp3", []byte("d"), "audio/mpeg")
 	file("notes.txt", []byte("e"), "text/plain")
 	photo, _ := file("p.jpg", []byte("f"), "image/jpeg")
+	undrawable, _ := file("huge.jpg", []byte("h"), "image/jpeg")
+	file("scan.pdf", []byte("i"), "application/pdf")
 	tagged, _ := file("tagged.mp3", []byte("g"), "audio/mpeg")
 	for id, set := range map[string]string{
-		done.Id:   `thumbs = '{"m":"x"}'`,
-		photo.Id:  `meta = '{"exif":{"iso":100},"gx":1}'`,
-		tagged.Id: `meta = '{"audio":{"title":"t"}}'`,
+		done.Id:       `thumbs = '{"m":"x"}'`,
+		photo.Id:      `meta = '{"exif":{"iso":100},"gx":1}'`,
+		undrawable.Id: fmt.Sprintf(`meta = '{"exif":{"iso":100},"gx":1,"noThumb":%d}'`, thumbs.PipelineVersion),
+		tagged.Id:     `meta = '{"audio":{"title":"t"}}'`,
 	} {
 		if _, err := w.app.DB().NewQuery("UPDATE items SET " + set + " WHERE id = {:id}").Bind(dbx.Params{"id": id}).Execute(); err != nil {
 			t.Fatal(err)
@@ -58,9 +63,10 @@ func TestReprocessQueuesOnlyWhatIsMissing(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	// Thumbnails: letter.docx, raw.nef and song.mp3 (cover). done.docx has them; tagged.mp3 has none yet, so it is queued too.
-	if got := w.queued("thumbnail"); got != 4 {
-		t.Errorf("%d thumbnail jobs, want 4", got)
+	// Thumbnails: letter.docx, raw.nef, song.mp3 and tagged.mp3 (covers), p.jpg and scan.pdf, which lost theirs to a
+	// failed job. done.docx has them; huge.jpg is known to be beyond this pipeline.
+	if got := w.queued("thumbnail"); got != 6 {
+		t.Errorf("%d thumbnail jobs, want 6", got)
 	}
 	// Extraction: raw.nef (no EXIF facts) and song.mp3 (no tags); p.jpg and tagged.mp3 have theirs.
 	if got := w.queued("extract"); got != 2 {

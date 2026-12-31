@@ -24,6 +24,18 @@ export type TaskStatus =
 /** Statuses after which a task no longer needs the network. */
 export const FINISHED: ReadonlySet<TaskStatus> = new Set(['done', 'skipped', 'failed', 'cancelled']);
 
+/** Why nothing is being sent although the user did not pause: the server does not answer, the session ended, or the storage is full. */
+export type HoldReason = 'server' | 'signin' | 'full';
+
+/** Files of this upload that finished before the page was reloaded; only their number is remembered. */
+export interface EarlierUploads {
+  done: number;
+  skipped: number;
+  bytes: number;
+}
+
+export const NOTHING_EARLIER: EarlierUploads = { done: 0, skipped: 0, bytes: 0 };
+
 export interface UploadTask {
   id: string;
   workspace: string;
@@ -49,6 +61,12 @@ export interface UploadTask {
   /** What the server said when a package was stored as a plain file. */
   warning?: string;
   error?: string;
+  /** The browser did not keep the file's bytes over a reload: only picking it again helps. */
+  lost?: boolean;
+  /** Nothing was sent, because Drive had this very file. */
+  already?: boolean;
+  /** It was sent before the page was reloaded, and only its answer was missed. */
+  arrived?: boolean;
 }
 
 interface UploadState {
@@ -58,6 +76,10 @@ interface UploadState {
   collapsed: boolean;
   /** Everything is paused by the user. */
   paused: boolean;
+  hold: HoldReason | null;
+  earlier: EarlierUploads;
+  /** Picks and drops whose files are still being listed. */
+  collecting: number;
   /** A conflict choice made with "apply to all"; later conflicts of this batch use it without asking. */
   sessionConflict: Exclude<ConflictMode, 'ask'> | null;
 
@@ -67,11 +89,14 @@ interface UploadState {
   clearFinished: () => void;
   setCollapsed: (collapsed: boolean) => void;
   setPaused: (paused: boolean) => void;
+  setHold: (hold: HoldReason | null) => void;
+  setEarlier: (earlier: EarlierUploads) => void;
+  collect: (change: 1 | -1) => void;
   setSessionConflict: (choice: Exclude<ConflictMode, 'ask'> | null) => void;
   reset: () => void;
 }
 
-const initial = { tasks: {}, order: [], collapsed: false, paused: false, sessionConflict: null };
+const initial = { tasks: {}, order: [], collapsed: false, paused: false, hold: null, earlier: NOTHING_EARLIER, collecting: 0, sessionConflict: null };
 
 export const useUploadStore = create<UploadState>()(
   devtools(
@@ -116,13 +141,16 @@ export const useUploadStore = create<UploadState>()(
           (s) => {
             const tasks: Record<string, UploadTask> = {};
             for (const [id, task] of Object.entries(s.tasks)) if (!FINISHED.has(task.status) || task.status === 'failed') tasks[id] = task;
-            return { tasks, order: s.order.filter((id) => id in tasks) };
+            return { tasks, order: s.order.filter((id) => id in tasks), earlier: NOTHING_EARLIER };
           },
           false,
           'clearFinished',
         ),
       setCollapsed: (collapsed) => set({ collapsed }, false, 'setCollapsed'),
       setPaused: (paused) => set({ paused }, false, 'setPaused'),
+      setHold: (hold) => set({ hold }, false, 'setHold'),
+      setEarlier: (earlier) => set({ earlier }, false, 'setEarlier'),
+      collect: (change) => set((s) => ({ collecting: Math.max(0, s.collecting + change), collapsed: change > 0 ? false : s.collapsed }), false, 'collect'),
       setSessionConflict: (sessionConflict) => set({ sessionConflict }, false, 'setSessionConflict'),
       reset: () => set(initial, false, 'reset'),
     }),

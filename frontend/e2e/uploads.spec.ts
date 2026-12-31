@@ -335,11 +335,12 @@ test.describe("Name conflicts", () => {
     await expect(dialog).toBeHidden();
     // The tray still lists the first three; the second three were skipped together.
     await expect(
-      tray(page).getByRole("heading", { name: "Uploaded 6 files" }),
+      tray(page).getByRole("heading", { name: "Uploaded 3 files" }),
     ).toBeVisible({ timeout: 20_000 });
     await expect(
       tray(page).getByText("Skipped, the existing file was kept"),
     ).toHaveCount(3);
+    await expect(tray(page).getByTestId("upload-left")).toHaveText("3 skipped");
     expect(await children(page, work)).toHaveLength(3);
   });
 });
@@ -507,7 +508,7 @@ test.describe("Budget", () => {
     const started = Date.now();
     await dropTree(page, null, { "": files });
     await expect(
-      tray(page).getByRole("heading", { name: "Uploaded 5000 files" }),
+      tray(page).getByRole("heading", { name: /Uploaded 5\D?000 files/ }),
     ).toBeVisible({ timeout: 120_000 });
     const seconds = (Date.now() - started) / 1000;
     console.log(`5,000 files uploaded in ${seconds.toFixed(1)} s`);

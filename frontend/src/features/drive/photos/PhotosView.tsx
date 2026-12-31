@@ -57,6 +57,8 @@ import { windowCovers, useTimeline } from "./useTimeline";
 import { usePhotosGeometry } from "./usePhotosGeometry";
 import { usePhotosKeyboard } from "./usePhotosKeyboard";
 import { usePhotosSelection } from "./usePhotosSelection";
+import { ThumbnailsNotice } from "./ThumbnailsNotice";
+import { useNewThumbnails } from "./useNewThumbnails";
 import { useReloadOnPhotosChange } from "./useReloadOnPhotosChange";
 import { useIsMobile } from "@frameer/shell/useShellMode";
 import { ensurePhotosFolder } from "@/items/photosFolder";
@@ -130,9 +132,9 @@ export function PhotosView({
   const oldestLoaded = timeline.olderCursor === null;
 
   const {
-    scrollRef, headRef, listRef, width, scrollMargin, rows, starts, listHeight, visible, places, listY, topAt, currentMonth, topRowNow, scrollToRow, pendingRef,
+    scrollRef, headRef, attachList, width, scrollMargin, rows, starts, listHeight, visible, places, listY, topAt, currentMonth, topRowNow, scrollToRow, pendingRef,
   } = usePhotosGeometry({
-    workspace, zoom, size, items, months: summary.months, ready: summary.ready, newestLoaded, oldestLoaded, busy: timeline.busy, phone, phoneBar,
+    workspace, zoom, size, items, months: summary.months, newestLoaded, oldestLoaded, busy: timeline.busy, phone, phoneBar,
   });
 
   // ---- zoom --------------------------------------------------------------------------------------------------------
@@ -275,6 +277,11 @@ export function PhotosView({
   } = usePhotosSelection({ items, filter, timeline, summary, commands });
 
   useReloadOnPhotosChange(summary, timeline, topAt);
+  const onScreen = visible.flatMap((v) => {
+    const row = rows[v.index];
+    return row?.kind === "tiles" ? row.items : [];
+  });
+  const thumbnailsLeft = useNewThumbnails(behindQuickLook ? null : workspace, onScreen, timeline.patchItem);
   // The owner may change the Photos folders from another window: reload the timeline and the counts when the server says so.
   useEffect(() => (workspace && !behindQuickLook ? watchPhotoFolders(workspace, () => usePhotosContextStore.getState().changed()) : undefined), [workspace, behindQuickLook]);
 
@@ -388,6 +395,7 @@ export function PhotosView({
             Photos
           </h1>
           <PeopleNotice workspace={workspace} />
+          <ThumbnailsNotice left={items.length > 0 ? thumbnailsLeft : 0} />
           {query !== "" ? <AlbumMatches workspace={workspace} query={query} /> : null}
           {memoriesPending && query === "" && filter === "all" ? (
             // The row's own height, so the timeline does not jump down when the cards arrive.
@@ -410,7 +418,7 @@ export function PhotosView({
           ) : (
             <>
               <div
-                ref={listRef}
+                ref={attachList}
                 role="grid"
                 aria-label={cardLevel ? "Photo groups" : "Photos"}
                 aria-busy={firstLoad}

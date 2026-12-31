@@ -75,6 +75,8 @@ func FindByName(app core.App, workspace, parent, name string) (*Found, error) {
 
 // NewFile describes a file item to create from an ingested blob.
 type NewFile struct {
+	// ID is the item's id when the caller chose one; "" makes a new one.
+	ID        string
 	Workspace string
 	Parent    string // a folder id or ""
 	Name      string
@@ -85,8 +87,8 @@ type NewFile struct {
 	Warning string
 	// Hidden marks WebDAV client junk (._* and .DS_Store): stored, but never listed, searched or counted.
 	Hidden bool
-	// TakenHint is the file's modified time on the sender's device. A new image or video gets it as its capture date
-	// instead of the upload time; the extraction job replaces it when the file's own metadata has a date. Zero: none.
+	// TakenHint is the best date known before the file is read: the one in its name, or its modified time on the
+	// sender's device. A new image or video gets it as its capture date instead of the upload time; the extraction job replaces it when the file's own metadata has a date. Zero: none.
 	TakenHint time.Time
 }
 
@@ -98,6 +100,7 @@ func CreateFile(tx core.App, in NewFile) (id, name string, err error) {
 		return "", "", err
 	}
 	rec := core.NewRecord(col)
+	rec.Id = in.ID
 	rec.Set("workspace", in.Workspace)
 	rec.Set("parent", in.Parent)
 	rec.Set("name", in.Name)
@@ -120,21 +123,20 @@ func CreateFile(tx core.App, in NewFile) (id, name string, err error) {
 	if err := tx.Save(rec); err != nil {
 		return "", "", fmt.Errorf("create file %q: %w", in.Name, err)
 	}
-	if err := insertVersion(tx, rec.Id, in.Actor, in.Blob, in.Mime); err != nil {
+	if err := insertVersion(tx, newID(), rec.Id, in.Actor, in.Blob, in.Mime); err != nil {
 		return "", "", err
 	}
 	return rec.Id, rec.GetString("name"), nil
 }
 
 // insertVersion adds a version row, takes a reference on its blob and makes it the item's current version.
-func insertVersion(tx core.App, item, actor string, b *blobs.Blob, mime string) error {
-	version := newID()
+func insertVersion(tx core.App, version, item, actor string, b *blobs.Blob, mime string) error {
 	if _, err := tx.DB().NewQuery(`INSERT INTO file_versions (id, created, item, blob, size, mime, createdBy)
 		VALUES ({:id}, {:now}, {:item}, {:blob}, {:size}, {:mime}, {:actor})`).
 		Bind(dbx.Params{"id": version, "now": dbTime(now()), "item": item, "blob": b.ID, "size": b.Size, "mime": mime, "actor": actor}).Execute(); err != nil {
 		return fmt.Errorf("add version to %s: %w", item, err)
 	}
-	if err := blobs.AdjustRef(tx, b.ID, +1, now()); err != nil {
+	if err := blobs.Claim(tx, b.ID); err != nil {
 		return err
 	}
 	if _, err := tx.DB().NewQuery("UPDATE items SET currentVersion = {:v} WHERE id = {:id}").Bind(dbx.Params{"v": version, "id": item}).Execute(); err != nil {
@@ -146,6 +148,14 @@ func insertVersion(tx core.App, item, actor string, b *blobs.Blob, mime string) 
 // AddVersion makes the blob the new current version of an existing file: the size and type follow it, the old
 // thumbnails are dropped (the thumbnail job writes new ones) and the ancestors' sizes change by the difference.
 func AddVersion(tx core.App, fileID, actor string, b *blobs.Blob, mime string) error {
+	return AddVersionWithID(tx, "", fileID, actor, b, mime)
+}
+
+// AddVersionWithID is AddVersion with an id the caller chose for the version; "" makes a new one.
+func AddVersionWithID(tx core.App, versionID, fileID, actor string, b *blobs.Blob, mime string) error {
+	if versionID == "" {
+		versionID = newID()
+	}
 	r, err := loadRow(tx.DB(), fileID)
 	if err != nil {
 		return err
@@ -153,7 +163,7 @@ func AddVersion(tx core.App, fileID, actor string, b *blobs.Blob, mime string) e
 	if !r.live() || r.Type != t.TypeFile {
 		return errInvalid("Only files can receive a new version")
 	}
-	if err := insertVersion(tx, fileID, actor, b, mime); err != nil {
+	if err := insertVersion(tx, versionID, fileID, actor, b, mime); err != nil {
 		return err
 	}
 	return applyContent(tx, r, actor, b, mime)
@@ -247,7 +257,7 @@ func ReplaceVersionBlob(tx core.App, fileID, versionID, actor string, b *blobs.B
 		if err := blobs.AdjustRef(tx, v.Blob, -1, now()); err != nil {
 			return err
 		}
-		if err := blobs.AdjustRef(tx, b.ID, +1, now()); err != nil {
+		if err := blobs.Claim(tx, b.ID); err != nil {
 			return err
 		}
 	}
@@ -256,6 +266,8 @@ func ReplaceVersionBlob(tx core.App, fileID, versionID, actor string, b *blobs.B
 
 // NewNative describes a native item restored from an uploaded package.
 type NewNative struct {
+	// ID is the item's id when the caller chose one; "" makes a new one.
+	ID        string
 	Workspace string
 	Parent    string
 	Name      string
@@ -282,6 +294,7 @@ func CreateNative(tx core.App, in NewNative) (id, name string, err error) {
 		return "", "", err
 	}
 	rec := core.NewRecord(col)
+	rec.Id = in.ID
 	rec.Set("workspace", in.Workspace)
 	rec.Set("parent", in.Parent)
 	rec.Set("name", in.Name)

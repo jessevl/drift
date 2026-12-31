@@ -152,7 +152,8 @@ export interface QueuedAsset {
 }
 
 /**
- * A drive file waiting to upload (picked while offline, or too big to start over after a reload). Unlike assets these are
+ * A drive file waiting to upload. The row is written as soon as the file is picked and its bytes follow, so a reload in
+ * between still knows which files were on their way. Unlike assets these are
  * not deduplicated by content: the same bytes can wait for two names. `id` is `file:<task id>`; the `File` keeps its name
  * and modification time, which tus uses to recognize an interrupted upload.
  */
@@ -165,7 +166,12 @@ export interface QueuedFile {
   mime: string;
   name: string;
   size: number;
-  file: File;
+  /** The file's modified time, to recognise it when it is picked again. */
+  modified?: number;
+  /** Absent until the bytes are copied to the device, and for files too big to copy. */
+  file?: File;
+  /** The tab that uploads it. */
+  owner?: string;
   /** The folder the pick goes into ('' is the root) and the relative folder path inside it ('' for a plain file). */
   parent: string;
   dir: string;

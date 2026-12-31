@@ -1,10 +1,10 @@
 /**
  * @file StorageSettings.tsx
- * @description Settings › Storage, on Frameer's settings kit: statistics tiles (space used against the quota, items, the trash, page history), the usage bar on a card (Frameer's SegmentBar split by kind in the colors of the item icons; kind and size replace the heading line on hover) with a line per kind under it, the largest files as rows that lead to their folder, this device (DeviceStorage: sync, offline files, Remove downloads), the version history row that opens in place to the retention (versions to keep, days to keep them, the page history cap) and Download everything.
+ * @description Settings › Storage, on Frameer's settings kit: statistics tiles (space used against the quota, items, the trash, page history), the usage bar on a card (Frameer's SegmentBar split by kind in the colors of the item icons; kind and size replace the heading line on hover) with a line per kind under it, what the trash and the cleanup still hold (FreeSpace, with Empty trash), the largest files as rows that lead to their folder, this device (DeviceStorage: sync, offline files, Remove downloads), the version history row that opens in place to the retention (versions to keep, days to keep them, the page history cap) and Download everything.
  * Based on planneer@a73f6b2:frontend/src/components/layout/StorageSettings.tsx (the storage overview section)
  *
- * The usage figure counts every distinct blob once, old versions and trash included; the breakdown adds up the current
- * size of live items, so it can be smaller. Retention is saved on the workspace; the server prunes nightly.
+ * The usage figure counts every distinct blob once, old versions and trash included; the bar adds up the current size of
+ * live items, the page history, the trash and what is being cleared, so old versions of files are the part it leaves out. Retention is saved on the workspace; the server prunes nightly.
  * The device section (downloads for offline use) is DeviceStorage. "Download everything" starts the workspace export through the browser's own download (any member may; the server checks).
  * Used by: the settings page (Storage).
  */
@@ -13,11 +13,13 @@ import { FreePill, SegmentBar, toastError, toastSuccess, type BarSegment, type M
 import { FIELD, Group, Note, ROW_BUTTON, Row, SAVE_BUTTON, StatTile, StatTiles, Switch } from '@frameer/settings';
 import { downloadWorkspace } from '@/api/downloadApi';
 import { fetchStorage, saveRetention, type KindBytes, type Retention, type StorageReport } from '@/api/storageApi';
+import { followFreedSpace } from '@/items/freedSpace';
 import { ItemName } from '@/items/ui/ItemName';
 import { kindColor } from '@/items/ui/kindColors';
 import { folderHref } from '@/items/hrefs';
 import { formatBytes } from '@/lib/format';
 import { DeviceStorage } from './DeviceStorage';
+import { FreeSpace } from './FreeSpace';
 
 const KIND_LABELS: Record<string, string> = {
   images: 'Images',
@@ -27,6 +29,8 @@ const KIND_LABELS: Record<string, string> = {
   archives: 'Archives',
   native: 'Pages, tasks, whiteboards',
   pageHistory: 'Page history',
+  trash: 'In the trash',
+  clearing: 'Being cleared',
   other: 'Other files',
 };
 
@@ -36,7 +40,8 @@ const LEVEL_WORDS: Record<MeterLevel, string> = { normal: '', watch: ', getting 
 function UsageBar({ report }: { report: StorageReport }) {
   const total = report.quota > 0 ? report.quota : Math.max(report.used, 1);
   const percent = Math.min(100, Math.round((report.used / total) * 100));
-  const rows: KindBytes[] = report.pageHistory.bytes > 0 ? [...report.breakdown, report.pageHistory] : report.breakdown;
+  // The trash and what is being cleared take space too: without them the bar would show room that is not there.
+  const rows: KindBytes[] = [...report.breakdown, ...[report.pageHistory, report.trash, report.clearing].filter((kind) => kind.bytes > 0)];
   const level: MeterLevel = report.quota > 0 && percent >= 95 ? 'critical' : report.quota > 0 && percent >= 80 ? 'watch' : 'normal';
   const [active, setActive] = useState<BarSegment | null>(null);
   const segments = rows.map((k) => ({ id: k.kind, label: KIND_LABELS[k.kind] ?? k.kind, value: k.bytes, color: kindColor(k.kind) }));
@@ -70,14 +75,6 @@ function UsageBar({ report }: { report: StorageReport }) {
             <span className="w-16 text-right tabular-nums text-[var(--ink)]">{formatBytes(kind.bytes)}</span>
           </li>
         ))}
-        {report.trash.count > 0 ? (
-          <li className="flex items-center gap-2 text-sm text-[var(--ink-2)]">
-            <span className="h-2.5 w-2.5 flex-shrink-0" aria-hidden="true" />
-            <span className="min-w-0 flex-1 truncate">In the trash</span>
-            <span className="text-xs">{report.trash.count} {report.trash.count === 1 ? 'item' : 'items'}</span>
-            <span className="w-16 text-right tabular-nums">{formatBytes(report.trash.bytes)}</span>
-          </li>
-        ) : null}
       </ul>
     </section>
   );
@@ -204,6 +201,13 @@ export function StorageSettings({ workspaceId }: StorageSettingsProps) {
   const report = loaded?.workspaceId === workspaceId ? loaded.report : null;
   const failed = loaded?.workspaceId === workspaceId && loaded.report === null;
 
+  // Emptying the trash changes the figures twice: at once, and when the server has removed the bytes.
+  const emptied = () => {
+    const update = (value: StorageReport) => setLoaded((current) => (current?.workspaceId === workspaceId ? { workspaceId, report: value } : current));
+    fetchStorage(workspaceId).then(update, () => undefined);
+    followFreedSpace(workspaceId, update);
+  };
+
   useEffect(() => {
     let live = true;
     fetchStorage(workspaceId)
@@ -220,6 +224,7 @@ export function StorageSettings({ workspaceId }: StorageSettingsProps) {
     <div className="flex flex-col gap-6" data-testid="storage-settings">
       <Figures report={report} />
       <UsageBar report={report} />
+      <FreeSpace workspaceId={workspaceId} report={report} onEmptied={emptied} />
       <Largest report={report} />
       <DeviceStorage />
       <RetentionRows workspaceId={workspaceId} initial={report.retention} />

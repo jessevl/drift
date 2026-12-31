@@ -5,6 +5,7 @@
  */
 import { listVersions, restoreVersion } from '@/api/versionsApi';
 import { useItemsStore } from '@/stores/itemsStore';
+import type { UploadTask } from '@/stores/uploadStore';
 import { addUndoToast } from '@/items/actions/toastUndo';
 import { toastError } from '@frameer/components';
 
@@ -36,8 +37,9 @@ export async function undoKeepBoth(itemIds: readonly string[]): Promise<void> {
   await each(itemIds, (id) => useItemsStore.getState().trashItem(id));
 }
 
-/** Offers Undo for a finished bulk answer; `itemIds` are the files the answer touched. */
-export function offerBulkUndo(choice: 'replace' | 'suffix', itemIds: readonly string[]): void {
+/** Offers Undo for a finished "Apply to all", for the files the answer touched. */
+export function offerBulkUndo(choice: 'replace' | 'suffix', tasks: readonly UploadTask[]): void {
+  const itemIds = tasks.flatMap(({ status, itemId, conflict, name, finalName }) => (status === 'done' && itemId && conflict === choice && (choice === 'replace' || (finalName && finalName !== name)) ? [itemId] : []));
   if (itemIds.length < 2) return;
   const count = `${itemIds.length} files`;
   addUndoToast({

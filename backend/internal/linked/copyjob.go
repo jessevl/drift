@@ -23,7 +23,9 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -248,10 +250,15 @@ func (s *Service) copyOne(ctx context.Context, workspace, actor, parent string, 
 			return uploads.Skipped, "", nil
 		}
 	}
+	var modified time.Time // a photo without a date of its own keeps the day of the file on disk
+	if info, err := os.Stat(src.real); err == nil {
+		modified = uploads.ParseModified(strconv.FormatInt(info.ModTime().UnixMilli(), 10), time.Now())
+	}
 	res, err := s.Uploads.Complete(ctx, uploads.Input{
 		Workspace: workspace, Parent: parent, Name: src.name, Conflict: conflict, Actor: actor, Path: src.real,
 		// A .dpage on a server disk is a file, not a document to import.
-		Plain: true,
+		Plain:    true,
+		Modified: modified,
 	})
 	if err != nil {
 		return "", "", err

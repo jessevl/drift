@@ -1,5 +1,5 @@
 // @file reprocess.go
-// @description The `media-reprocess` job: files uploaded before the embedded-thumbnail and tag readers existed, or whose analyze steps (perceptual hash, group keys) are older than the current versions (Office and OpenDocument previews, 3MF and EPUB covers, camera raws, audio covers and tags, EXIF camera facts) are queued for the thumbnail and extract jobs again, and so are files whose thumbnails an older thumbnail pipeline drew differently (`meta.tv` below thumbs.PipelineVersion: HEIF, AVIF and wide-gamut JPEGs, PNGs, WebPs and TIFFs), 200 files per run, each run queuing the next from the last id it saw.
+// @description The `media-reprocess` job: files uploaded before the embedded-thumbnail and tag readers existed, or whose analyze steps (perceptual hash, group keys) are older than the current versions (Office and OpenDocument previews, 3MF and EPUB covers, camera raws, audio covers and tags, EXIF camera facts) are queued for the thumbnail and extract jobs again, as is any picture whose thumbnail job failed for good, and so are files whose thumbnails an older thumbnail pipeline drew differently (`meta.tv` below thumbs.PipelineVersion: HEIF, AVIF and wide-gamut JPEGs, PNGs, WebPs and TIFFs), 200 files per run, each run queuing the next from the last id it saw.
 // Used by: internal/server (registration and the one-time start).
 //
 // It only queues the jobs that already exist, which are idempotent, so running it twice or alongside new uploads changes
@@ -38,10 +38,16 @@ func EnqueueReprocess(ctx context.Context, m *jobs.Manager, workspace string) er
 }
 
 // needsThumbnail reports whether a file of this type would get thumbnails from the pipeline now and has none yet.
-// Plain images and PDFs are left out: they always had them.
-func needsThumbnail(mime, thumbsJSON string) bool {
-	switch thumbs.KindOf(mime) {
-	case thumbs.KindNone, thumbs.KindImage, thumbs.KindPDF:
+// A file this pipeline has already found it cannot draw (meta.noThumb holds its version) is left alone.
+func needsThumbnail(mime, metaJSON, thumbsJSON string) bool {
+	if thumbs.KindOf(mime) == thumbs.KindNone {
+		return false
+	}
+	var meta struct {
+		NoThumb int `json:"noThumb"`
+	}
+	_ = json.Unmarshal([]byte(metaJSON), &meta)
+	if meta.NoThumb >= thumbs.PipelineVersion {
 		return false
 	}
 	return thumbsJSON == "" || thumbsJSON == "{}" || thumbsJSON == "null"
@@ -112,7 +118,7 @@ func (w *Worker) Reprocess(ctx context.Context, m *jobs.Manager, job jobs.Job) e
 			COALESCE(CAST(i.thumbs AS TEXT), '') AS thumbs, COALESCE(CAST(i.meta AS TEXT), '') AS meta
 		FROM items i JOIN file_versions v ON v.id = i.currentVersion JOIN blobs b ON b.id = v.blob
 		WHERE i.workspace = {:ws} AND i.type = 'file' AND i.deleted = '' AND i.id > {:after}
-			AND (i.mime LIKE 'image/%' OR i.mime LIKE 'video/%' OR i.mime LIKE 'audio/%' OR i.mime LIKE 'application/vnd.%' OR i.mime = 'application/epub+zip')
+			AND (i.mime LIKE 'image/%' OR i.mime LIKE 'video/%' OR i.mime LIKE 'audio/%' OR i.mime LIKE 'application/vnd.%' OR i.mime IN ('application/epub+zip', 'application/pdf'))
 		ORDER BY i.id LIMIT {:limit}`).
 		Bind(dbx.Params{"ws": job.Workspace, "after": job.Target, "limit": ReprocessBatch}).All(&rows)
 	if err != nil {
@@ -126,7 +132,7 @@ func (w *Worker) Reprocess(ctx context.Context, m *jobs.Manager, job jobs.Job) e
 		if r.SHA == "" {
 			continue
 		}
-		if (needsThumbnail(r.Mime, r.Thumbs) || w.needsNewThumbnail(r.Mime, r.SHA, r.Meta, r.Thumbs)) && !queued["t"+r.SHA] {
+		if (needsThumbnail(r.Mime, r.Meta, r.Thumbs) || w.needsNewThumbnail(r.Mime, r.SHA, r.Meta, r.Thumbs)) && !queued["t"+r.SHA] {
 			queued["t"+r.SHA] = true
 			if err := thumbs.Enqueue(ctx, m, job.Workspace, r.SHA, r.Mime); err != nil {
 				return fmt.Errorf("queue thumbnail of %s: %w", r.ID, err)

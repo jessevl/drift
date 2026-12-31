@@ -19,7 +19,7 @@ import (
 
 const (
 	screenshotBackfillMarker = "drift_media_screenshots_v1"
-	reprocessMarker          = "drift_media_reprocess_v3" // v2: the analyze steps and the group keys; v3: HEIF, AVIF and wide-gamut JPEG thumbnails (thumbs.PipelineVersion 2)
+	reprocessMarker          = "drift_media_reprocess_v4" // v2: the analyze steps and the group keys; v3: HEIF, AVIF and wide-gamut JPEG thumbnails (thumbs.PipelineVersion 2); v4: pictures and PDFs without any
 )
 
 // startReprocess queues the one-time `media-reprocess` run: files uploaded before embedded thumbnails and tags existed.

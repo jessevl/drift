@@ -273,7 +273,7 @@ var matrix = map[routeKey]policy{
 var memberPrefixes = []string{
 	"/api/albums/", "/api/archive/", "/api/assets/", "/api/bases/", "/api/blobs", "/api/download/", "/api/duplicates",
 	"/api/folders/", "/api/items/", "/api/linked", "/api/me/", "/api/media", "/api/memories", "/api/places/", "/api/search",
-	"/api/smart/", "/api/tasks/", "/api/trash", "/api/unsplash/", "/api/uploads/batch", "/api/workspaces/",
+	"/api/smart/", "/api/tasks/", "/api/trash", "/api/unsplash/", "/api/uploads/batch", "/api/uploads/known", "/api/workspaces/",
 }
 
 func policyOf(k routeKey) (policy, bool) {
@@ -427,6 +427,8 @@ func (w *authzWorld) bodyFor(k routeKey, method string) (body, contentType strin
 		return `{` + ws + `,"hashes":["` + strings.Repeat("a", 64) + `"]}`, ""
 	case "POST /api/folders/ensure":
 		return `{` + ws + `,"parent":"","paths":["a/b"]}`, ""
+	case "POST /api/uploads/known":
+		return `{` + ws + `,"parent":"","files":[{"name":"a.txt","size":1}]}`, ""
 	case "POST /api/duplicates/keep":
 		return `{` + ws + `,"item":"` + w.item + `"}`, ""
 	case "POST /api/items/{id}/image-edit":

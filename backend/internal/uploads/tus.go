@@ -28,6 +28,7 @@ import (
 	"github.com/tus/tusd/v2/pkg/memorylocker"
 	"golang.org/x/exp/slog"
 
+	"drift/internal/extract"
 	"drift/internal/items"
 	"drift/internal/types"
 	"drift/internal/workspaces"
@@ -200,13 +201,39 @@ func (t *tusServer) preCreate(hook handler.HookEvent) (handler.HTTPResponse, han
 	if err != nil {
 		return handler.HTTPResponse{}, handler.FileInfoChanges{}, toTusError(err)
 	}
-	if conflict == Ask {
-		// Refuse before the first byte when the name is taken, so the client can ask the user and start over.
+	if meta["id"] != "" {
+		// The file arrived before and its answer was lost: say so instead of taking the bytes again.
+		done, _, err := t.svc.earlier(workspace, actor, meta["id"])
+		if err != nil {
+			return handler.HTTPResponse{}, handler.FileInfoChanges{}, err
+		}
+		if done != nil {
+			return handler.HTTPResponse{}, handler.FileInfoChanges{}, settled(*done)
+		}
+	}
+	// Only a client that names its uploads knows the outcome in a refusal; for the others a skip ends like any upload.
+	early := conflict == Skip && meta["id"] != ""
+	if conflict == Ask || early {
+		// Answered before the first byte when the name is taken, so the client can ask the user, or move on.
 		guess := guessName(meta["name"])
 		if name, err := types.NormalizeName(types.FromName(guess), guess); err == nil {
-			if existing, err := items.FindByName(t.svc.App, workspace, parent, name); err != nil {
+			existing, err := items.FindByName(t.svc.App, workspace, parent, name)
+			if err != nil {
 				return handler.HTTPResponse{}, handler.FileInfoChanges{}, err
-			} else if existing != nil {
+			}
+			if existing != nil {
+				same, err := t.svc.samePhotoBySize(existing, hook.Upload.Size)
+				if err != nil {
+					return handler.HTTPResponse{}, handler.FileInfoChanges{}, err
+				}
+				if same {
+					if err := t.svc.adoptDate(workspace, parent, existing.ID, extract.StartDate(existing.Name, ParseModified(meta["modified"], time.Now()))); err != nil {
+						return handler.HTTPResponse{}, handler.FileInfoChanges{}, err
+					}
+				}
+				if same || early {
+					return handler.HTTPResponse{}, handler.FileInfoChanges{}, settled(Result{Name: existing.Name, Status: Skipped, Item: existing.ID, Type: existing.Type})
+				}
 				return handler.HTTPResponse{}, handler.FileInfoChanges{}, tusError("name_taken", fmt.Sprintf("%q already exists in this folder", name), http.StatusConflict)
 			}
 		}
@@ -216,7 +243,7 @@ func (t *tusServer) preCreate(hook handler.HookEvent) (handler.HTTPResponse, han
 	}
 
 	kept := handler.MetaData{metaActor: actor}
-	for _, k := range []string{"workspace", "parent", "name", "conflict", "filetype", "modified"} {
+	for _, k := range []string{"workspace", "parent", "name", "conflict", "filetype", "modified", "id"} {
 		if v, ok := meta[k]; ok {
 			kept[k] = v
 		}
@@ -239,7 +266,7 @@ func (t *tusServer) preFinish(hook handler.HookEvent) (handler.HTTPResponse, err
 	// Finishing must not stop halfway if the client hangs up: the bytes are all here and a retry would not run this again.
 	res, err := t.svc.Complete(context.WithoutCancel(hook.Context), Input{
 		Workspace: meta["workspace"], Parent: meta["parent"], Name: meta["name"], Conflict: conflict, Actor: actor, Path: staged,
-		Modified: ParseModified(meta["modified"], time.Now()),
+		Modified: ParseModified(meta["modified"], time.Now()), ID: meta["id"],
 	})
 	if err != nil {
 		return handler.HTTPResponse{}, fmt.Errorf("complete upload %q: %w", meta["name"], err)
@@ -247,6 +274,13 @@ func (t *tusServer) preFinish(hook handler.HookEvent) (handler.HTTPResponse, err
 	if res.Status == Failed {
 		return handler.HTTPResponse{}, tusError("rejected", res.Error, max(res.Code, http.StatusBadRequest))
 	}
+	header := resultHeader(res)
+	t.remember(hook.Upload.ID, actor, hook.Upload.Size, header)
+	return handler.HTTPResponse{Header: header}, nil
+}
+
+// resultHeader is the outcome of an upload as response headers.
+func resultHeader(res Result) handler.HTTPHeader {
 	header := handler.HTTPHeader{
 		HeaderStatus: string(res.Status),
 		HeaderItem:   res.Item,
@@ -256,8 +290,15 @@ func (t *tusServer) preFinish(hook handler.HookEvent) (handler.HTTPResponse, err
 	if res.Warning != "" {
 		header[HeaderWarning] = url.PathEscape(res.Warning)
 	}
-	t.remember(hook.Upload.ID, actor, hook.Upload.Size, header)
-	return handler.HTTPResponse{Header: header}, nil
+	return header
+}
+
+// settled refuses to create an upload whose outcome is known without its bytes: a 409 that carries the outcome in the
+// same headers a finished upload does.
+func settled(res Result) error {
+	err := handler.NewError("ERR_DRIFT_settled", "This file is already here", http.StatusConflict)
+	err.HTTPResponse.Header = resultHeader(res)
+	return err
 }
 
 // discard removes a finished upload's staged data and info files.

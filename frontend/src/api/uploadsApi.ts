@@ -1,6 +1,6 @@
 /**
  * @file uploadsApi.ts
- * @description The upload endpoints: `POST /api/folders/ensure`, `POST /api/uploads/batch` for small files, and the resumable tus endpoint at `/api/uploads/`.
+ * @description The upload endpoints: `POST /api/folders/ensure`, `POST /api/uploads/batch` for small files, and the resumable tus endpoint at `/api/uploads/`. Batches of an upload go through uploadBatch.ts.
  * Based on docs/api/uploads.md
  *
  * Components and the upload manager go through here, never to PocketBase directly. The tus client sends the signed-in
@@ -42,7 +42,15 @@ export async function ensureFolders(workspace: string, parent: string, paths: re
   return response.folders;
 }
 
-/** Sends small files in one multipart request. The fields come first so the server can stream each file to disk. */
+/**
+ * The file's modified time for the `modified` field, as this device's clock shows it. The server reads the value as a wall clock,
+ * like the date of a camera without a time zone, so a picture saved just after midnight stays on its own day.
+ */
+export function modifiedOf(file: File): string {
+  return String(file.lastModified - new Date(file.lastModified).getTimezoneOffset() * 60_000);
+}
+
+/** Sends small files in one multipart request, for an editor that saves a file. The fields come first so the server can stream each file to disk. Uploads go through uploadBatch.ts. */
 export async function postBatch(workspace: string, parent: string, conflict: ConflictMode, files: readonly File[], signal?: AbortSignal, ifVersion?: string): Promise<UploadOutcome[]> {
   const body = new FormData();
   body.append('workspace', workspace);
@@ -50,7 +58,10 @@ export async function postBatch(workspace: string, parent: string, conflict: Con
   body.append('conflict', conflict);
   // With `replace`: refuse (409) when the file's current version is another one than the editor opened.
   if (ifVersion) body.append('ifVersion', ifVersion);
-  for (const file of files) body.append('files', file, file.name);
+  for (const file of files) {
+    body.append('modified', modifiedOf(file)); // belongs to the file that follows it
+    body.append('files', file, file.name);
+  }
   const response = await pb.send<{ results: UploadOutcome[] }>('/api/uploads/batch', { method: 'POST', body, signal });
   return response.results;
 }
@@ -66,6 +77,8 @@ export interface TusUpload {
 }
 
 export interface TusRequest {
+  /** The id the file gets on the server, which makes sending it twice harmless. */
+  id?: string;
   file: File;
   workspace: string;
   parent: string;
@@ -101,16 +114,18 @@ function outcomeOf(name: string, headers: (name: string) => string | undefined):
 
 /** Prepares a resumable upload; nothing is sent until `start`. Resumes an earlier attempt for the same file and destination. */
 export function createTusUpload(request: TusRequest): TusUpload {
-  const { file, workspace, parent, name, conflict } = request;
+  const { id, file, workspace, parent, name, conflict } = request;
   let outcome: UploadOutcome | null = null;
 
   const upload = new Upload(file, {
     endpoint: `${pb.baseURL}/api/uploads/`,
     chunkSize: TUS_CHUNK_BYTES,
     retryDelays: RETRY_DELAYS_MS,
-    metadata: { workspace, parent, name, conflict, filetype: file.type },
+    metadata: { workspace, parent, name, conflict, filetype: file.type, modified: modifiedOf(file), ...(id ? { id } : {}) },
     // The same file sent to another folder (or under another name) is another upload.
     fingerprint: async () => ['drift', workspace, parent, name, file.size, file.lastModified].join('|'),
+    // The browser's storage for these is small, and a finished upload has nothing to resume.
+    removeFingerprintOnSuccess: true,
     onShouldRetry: (error) => shouldRetry(error),
     onBeforeRequest: (req) => {
       req.setHeader('Authorization', pb.authStore.token);
@@ -126,10 +141,13 @@ export function createTusUpload(request: TusRequest): TusUpload {
     onError: (error) => {
       const detailed = error as DetailedError;
       const status = detailed.originalResponse?.getStatus();
+      // A refusal that carries an outcome: the file arrived before, or is there already.
+      const settled = outcomeOf(name, (header) => detailed.originalResponse?.getHeader(header) ?? undefined);
+      if (status === 409 && settled) return request.onDone(settled);
       const body = detailed.originalResponse?.getBody() ?? '';
       // The server answers "ERR_DRIFT_...: message"; show the message.
-      const message = body.includes(': ') ? body.slice(body.indexOf(': ') + 2).trim() : error.message;
-      request.onError({ message: message || 'The upload failed', status });
+      const message = body.startsWith('ERR_') && body.includes(': ') ? body.slice(body.indexOf(': ') + 2).trim() : '';
+      request.onError({ message, status });
     },
   });
 

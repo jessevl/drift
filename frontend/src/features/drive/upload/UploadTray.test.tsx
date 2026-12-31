@@ -16,6 +16,9 @@ const manager = vi.hoisted(() => ({
   retryTask: vi.fn(),
   resolveConflict: vi.fn(),
   clearFinished: vi.fn(),
+  dismissFailed: vi.fn(),
+  retryAll: vi.fn(),
+  cancelAll: vi.fn(),
 }));
 vi.mock('./UploadManager', () => ({ uploadManager: manager }));
 
@@ -129,6 +132,80 @@ describe('UploadTray', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel movie.txt' }));
     expect(manager.pauseTask).toHaveBeenCalledWith('movie');
     expect(manager.cancelTask).toHaveBeenCalledWith('movie');
+  });
+
+  it('says what it waits for when the server is away, and lets the user resume when the storage is full', () => {
+    load(task('a', 'done', { sent: 2048 }), task('b', 'queued'));
+    act(() => useUploadStore.getState().setHold('server'));
+    render(<UploadTray mobile={false} onOpen={vi.fn()} />);
+    expect(screen.getByRole('heading', { name: 'Waiting · 1 of 2' })).toBeInTheDocument();
+    expect(screen.getByTestId('upload-left')).toHaveTextContent('goes on by itself');
+    act(() => useUploadStore.getState().setHold('full'));
+    expect(screen.getByTestId('upload-left')).toHaveTextContent('storage is full');
+    fireEvent.click(screen.getByRole('button', { name: 'Resume all' }));
+    expect(manager.resumeAll).toHaveBeenCalled();
+  });
+
+  it('counts on from before a reload, and names the files that were there already', () => {
+    load(task('a', 'uploading', { sent: 1024 }), task('b', 'skipped', { sent: 2048, already: true }), task('c', 'queued'));
+    act(() => useUploadStore.getState().setEarlier({ done: 1200, skipped: 300, bytes: 9000 }));
+    render(<UploadTray mobile={false} onOpen={vi.fn()} />);
+    expect(screen.getByRole('heading')).toHaveTextContent(`Uploading ${(1502).toLocaleString()} of ${(1503).toLocaleString()}`);
+    expect(screen.getByTestId('upload-left')).toHaveTextContent('301 already in Drive');
+    expect(screen.getAllByTestId('upload-row').find((row) => row.textContent?.includes('b.txt'))).toHaveTextContent('Already in Drive');
+  });
+
+  it('says how long it takes once it has seen enough, on a line that is not cut off', () => {
+    vi.useFakeTimers();
+    load(task('a', 'uploading', { size: 60_000_000, sent: 0 }));
+    render(<UploadTray mobile={false} onOpen={vi.fn()} />);
+    for (let second = 1; second <= 10; second++) {
+      act(() => useUploadStore.getState().patch({ a: { sent: second * 100_000 } }));
+      act(() => void vi.advanceTimersByTime(1000));
+    }
+    expect(screen.getByTestId('upload-left')).toHaveTextContent(/about 1\d min/);
+    expect(screen.getByTestId('upload-left').className).not.toContain('truncate');
+  });
+
+  it('cancels everything only after asking', () => {
+    load(task('a', 'uploading'), task('b', 'queued'), task('c', 'paused'));
+    render(<UploadTray mobile={false} onOpen={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel all' }));
+    expect(manager.cancelAll).not.toHaveBeenCalled();
+    expect(screen.getByText('Cancel 3 files?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel upload' }));
+    expect(manager.cancelAll).toHaveBeenCalled();
+  });
+
+  it('retries all failed files, and dismissing gives them up', () => {
+    load(task('a', 'failed', { error: 'No' }), task('b', 'done', { sent: 2048 }));
+    render(<UploadTray mobile={false} onOpen={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry failed' }));
+    expect(manager.retryAll).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss uploads' }));
+    expect(manager.dismissFailed).toHaveBeenCalled();
+  });
+
+  it('offers no retry for a file the browser lost: it has to be picked again', () => {
+    load(task('a', 'failed', { lost: true, error: 'Add it again' }));
+    render(<UploadTray mobile={false} onOpen={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: /Retry/ })).toBeNull();
+  });
+
+  it('shows that the files are being listed before the first is known', () => {
+    act(() => useUploadStore.getState().collect(1));
+    render(<UploadTray mobile={false} onOpen={vi.fn()} />);
+    expect(screen.getByRole('heading', { name: 'Looking through the files…' })).toBeInTheDocument();
+    act(() => useUploadStore.getState().collect(-1));
+    expect(screen.queryByTestId('upload-tray')).toBeNull();
+  });
+
+  it('pauses from the folded header too', () => {
+    load(task('a', 'uploading'));
+    render(<UploadTray mobile={false} onOpen={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse uploads' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause all' }));
+    expect(manager.pauseAll).toHaveBeenCalledTimes(1);
   });
 
   it('folds into a chip a few seconds after everything went well, and comes back on click', () => {

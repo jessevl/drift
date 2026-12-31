@@ -25,6 +25,7 @@ import (
 	"drift/internal/activity"
 	"drift/internal/bases"
 	"drift/internal/blobs"
+	"drift/internal/extract"
 	"drift/internal/items"
 	"drift/internal/officelock"
 	"drift/internal/realtime"
@@ -91,6 +92,8 @@ type Service struct {
 
 // Input is one staged file and its destination.
 type Input struct {
+	// ID is the id the client chose for the new item, or for the new version of a replace (repeat.go). Optional.
+	ID        string
 	Workspace string
 	Parent    string // a folder id, "" or "root"
 	Name      string
@@ -106,7 +109,7 @@ type Input struct {
 	// upload is never parsed as a document).
 	Plain bool
 	// Modified is the file's modified time on the sender's device (the `modified` upload field). A new photo or video
-	// takes it as its capture date until the extraction job finds a date in the file itself. Zero: none.
+	// without a date in its name takes it as its capture date until the extraction job finds one in the file itself. Zero: none.
 	Modified time.Time
 }
 
@@ -120,7 +123,15 @@ const modifiedSlack = 24 * time.Hour
 // future (more than a day ahead) or pre-1980 value, so the upload keeps today's behaviour.
 func ParseModified(v string, now time.Time) time.Time {
 	ms, err := strconv.ParseInt(strings.TrimSpace(v), 10, 64)
-	if err != nil || ms < modifiedFloor.UnixMilli() || ms > now.Add(modifiedSlack).UnixMilli() {
+	if err != nil {
+		return time.Time{}
+	}
+	return clampModified(ms, now)
+}
+
+// clampModified is ParseModified for a number.
+func clampModified(ms int64, now time.Time) time.Time {
+	if ms < modifiedFloor.UnixMilli() || ms > now.Add(modifiedSlack).UnixMilli() {
 		return time.Time{}
 	}
 	return time.UnixMilli(ms).UTC()
@@ -141,6 +152,17 @@ type Result struct {
 // Complete stores the staged file as an item. Failures that concern only this file come back as a Result with
 // Status Failed (so a batch can go on); an error return means the server could not do its job.
 func (s *Service) Complete(ctx context.Context, in Input) (Result, error) {
+	res, err := s.complete(ctx, in)
+	if in.ID != "" && (err != nil || res.Status == Failed) {
+		// The first send of this file may have finished while this one ran: then its id is what stopped this one.
+		if done, _, lookErr := s.earlier(in.Workspace, in.Actor, in.ID); lookErr == nil && done != nil {
+			return *done, nil
+		}
+	}
+	return res, err
+}
+
+func (s *Service) complete(ctx context.Context, in Input) (Result, error) {
 	res := Result{Name: in.Name}
 	fail := func(code int, format string, args ...any) (Result, error) {
 		res.Status, res.Code, res.Error = Failed, code, fmt.Sprintf(format, args...)
@@ -150,6 +172,16 @@ func (s *Service) Complete(ctx context.Context, in Input) (Result, error) {
 	parent, err := items.ResolveParent(s.App, in.Workspace, in.Parent)
 	if err != nil {
 		return failFrom(res, err), nil
+	}
+	if in.ID != "" {
+		done, id, err := s.earlier(in.Workspace, in.Actor, in.ID)
+		if err != nil {
+			return res, err
+		}
+		if done != nil {
+			return *done, nil
+		}
+		in.ID = id
 	}
 	f, err := os.Open(in.Path)
 	if err != nil {
@@ -193,6 +225,20 @@ func (s *Service) Complete(ctx context.Context, in Input) (Result, error) {
 	}
 	if err != nil {
 		return res, err
+	}
+	if existing != nil && (in.Conflict == Skip || in.Conflict == Ask) {
+		same, err := s.sameFile(existing, f, info.Size())
+		if err != nil {
+			return res, err
+		}
+		if same {
+			// The file is here already, so there is nothing to ask; sending a photo again can still bring the date it lacked.
+			if err := s.adoptDate(in.Workspace, parent, existing.ID, extract.StartDate(existing.Name, in.Modified)); err != nil {
+				return res, err
+			}
+			res.Status, res.Item, res.Type = Skipped, existing.ID, existing.Type
+			return res, nil
+		}
 	}
 	if existing != nil && in.Conflict == Skip {
 		res.Status, res.Item, res.Type = Skipped, existing.ID, existing.Type
@@ -330,7 +376,7 @@ func (s *Service) completeFile(ctx context.Context, in Input, parent, name strin
 				}
 			}
 			res.Status, res.Item = Replaced, existing.ID
-			if err := items.AddVersion(tx, existing.ID, in.Actor, blob, mime); err != nil {
+			if err := items.AddVersionWithID(tx, in.ID, existing.ID, in.Actor, blob, mime); err != nil {
 				return err
 			}
 			if in.Actor != "" {
@@ -341,7 +387,7 @@ func (s *Service) completeFile(ctx context.Context, in Input, parent, name strin
 			return nil
 		}
 		id, final, err := items.CreateFile(tx, items.NewFile{
-			Workspace: in.Workspace, Parent: parent, Name: name, Mime: mime, Actor: in.Actor, Blob: blob, Warning: target.warning, Hidden: in.Hidden, TakenHint: in.Modified,
+			ID: in.ID, Workspace: in.Workspace, Parent: parent, Name: name, Mime: mime, Actor: in.Actor, Blob: blob, Warning: target.warning, Hidden: in.Hidden, TakenHint: extract.StartDate(name, in.Modified),
 		})
 		res.Status, res.Item, res.Name = Created, id, final
 		return err
@@ -380,7 +426,7 @@ func (s *Service) completeNative(ctx context.Context, in Input, parent, name str
 			return nil
 		}
 		id, final, err := items.CreateNative(tx, items.NewNative{
-			Workspace: in.Workspace, Parent: parent, Name: name, Type: target.itemType, Actor: in.Actor,
+			ID: in.ID, Workspace: in.Workspace, Parent: parent, Name: name, Type: target.itemType, Actor: in.Actor,
 			Doc: target.pkg.Doc, Meta: target.pkg.Meta, Report: &report,
 		})
 		res.Status, res.Item, res.Name = Created, id, final

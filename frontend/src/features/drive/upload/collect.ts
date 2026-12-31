@@ -19,6 +19,8 @@ export interface Picked {
   files: PickedFile[];
   /** Every folder path of the pick ("Photos", "Photos/2024"), parents first. */
   dirs: string[];
+  /** How many files and folders the browser could not read; absent when it could read all. */
+  unreadable?: number;
 }
 
 const JUNK = new Set(['.ds_store', 'thumbs.db', 'desktop.ini', '.localized']);
@@ -52,16 +54,21 @@ async function listDirectory(entry: FileSystemDirectoryEntry): Promise<FileSyste
   }
 }
 
+/** Adds an entry and all it holds. One that cannot be read (no permission, gone meanwhile) is counted and the rest goes on. */
 async function walk(entry: FileSystemEntry, dir: string, out: Picked): Promise<void> {
-  if (entry.isFile) {
-    if (isJunk(entry.name)) return;
-    out.files.push({ file: await fileOf(entry as FileSystemFileEntry), dir });
-    return;
+  try {
+    if (entry.isFile) {
+      if (isJunk(entry.name)) return;
+      out.files.push({ file: await fileOf(entry as FileSystemFileEntry), dir });
+      return;
+    }
+    if (!entry.isDirectory) return;
+    const path = dir ? `${dir}/${entry.name}` : entry.name;
+    out.dirs.push(path);
+    for (const child of await listDirectory(entry as FileSystemDirectoryEntry)) await walk(child, path, out);
+  } catch {
+    out.unreadable = (out.unreadable ?? 0) + 1;
   }
-  if (!entry.isDirectory) return;
-  const path = dir ? `${dir}/${entry.name}` : entry.name;
-  out.dirs.push(path);
-  for (const child of await listDirectory(entry as FileSystemDirectoryEntry)) await walk(child, path, out);
 }
 
 /**

@@ -121,6 +121,7 @@ func Setup(app core.App, cfg config.Config, version string) {
 		startGPSBackfill(app, manager)
 		startWordsBackfill(app, manager)
 		startTZBackfill(app, manager)
+		startDatesBackfill(app, manager)
 		startCompass(app)
 		startPhotos(app, manager)
 		startReprocess(app, manager)
@@ -240,6 +241,7 @@ func registerBackground(app core.App, cfg config.Config) (*blobs.Store, *jobs.Ma
 	extractor.RegisterBackfill(manager)
 	extractor.RegisterGPSBackfill(manager)
 	extractor.RegisterTZBackfill(manager)
+	extractor.RegisterDatesBackfill(manager)
 	extractor.RegisterWordsBackfill(manager)
 	// Memories: a run per workspace at start-up and nightly, and one shortly after a batch of 20 or more photos was read.
 	memories.RegisterJobs(app, manager)
@@ -267,6 +269,11 @@ func registerBackground(app core.App, cfg config.Config) (*blobs.Store, *jobs.Ma
 	manager.Register(blobs.SweepJob, func(ctx context.Context, job jobs.Job) error {
 		return store.Sweep(ctx, job.Target)
 	}, jobs.Options{Concurrency: 1, MaxAttempts: 3, Priority: -20})
+	store.SweepLater = func(sha string) error {
+		_, err := manager.Enqueue(context.Background(), blobs.SweepJob, sha, store.Now().Add(time.Minute))
+		return err
+	}
+	registerFree(manager, store)
 
 	// A new blob (or a placeholder that just received its bytes) gets thumbnails if its type has them.
 	store.AfterIngest = func(ctx context.Context, b *blobs.Blob) {

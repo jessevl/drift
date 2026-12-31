@@ -4,67 +4,11 @@
  * Used by: Vitest.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { TusRequest, UploadOutcome } from '@/api/uploadsApi';
+import type { UploadOutcome } from '@/api/uploadsApi';
 import { useUploadStore } from '@/stores/uploadStore';
-import type { QueuedFile } from '@/sync/offlineDb';
 import type { Picked } from './collect';
-import { CONCURRENCY, UploadManager, type UploadDeps } from './UploadManager';
-
-const MB = 1024 * 1024;
-/** vi.waitFor with room for a loaded machine: the default 1 s is a timing assumption, and these tests wait on state. */
-const settle = (check: () => void) => vi.waitFor(check, { timeout: 15_000 });
-const target = { workspace: 'w1', parent: 'root1' };
-
-function file(name: string, size = 10): File {
-  return new File([new Uint8Array(size)], name);
-}
-
-/** A file of `size` bytes that does not allocate them. */
-function bigFile(name: string, size: number): File {
-  const f = new File([''], name);
-  Object.defineProperty(f, 'size', { value: size });
-  return f;
-}
-
-const pick = (files: File[], dir = ''): Picked => ({ files: files.map((f) => ({ file: f, dir })), dirs: dir ? [dir] : [] });
-
-interface FakeTus {
-  request: TusRequest;
-  started: number;
-  aborted: number;
-  terminated: number;
-}
-
-function setup(overrides: Partial<UploadDeps> = {}) {
-  const tus: FakeTus[] = [];
-  let online = true;
-  const persisted = new Map<string, QueuedFile>();
-  const deps = {
-    ensureFolders: vi.fn(async (_ws: string, parent: string, paths: readonly string[]) => Object.fromEntries(paths.map((p) => [p, `${parent}/${p}`]))),
-    postBatch: vi.fn(async (_ws: string, _parent: string, _conflict: string, files: readonly File[]): Promise<UploadOutcome[]> => files.map((f) => ({ name: f.name, status: 'created', item: `item-${f.name}` }))),
-    createTusUpload: vi.fn((request: TusRequest) => {
-      const fake: FakeTus = { request, started: 0, aborted: 0, terminated: 0 };
-      tus.push(fake);
-      return {
-        start: () => void fake.started++,
-        abort: async () => void fake.aborted++,
-        terminate: async () => void fake.terminated++,
-      };
-    }),
-    persist: vi.fn(async (entry: Omit<QueuedFile, 'kind' | 'sha' | 'createdAt' | 'attempts'>) => {
-      persisted.set(entry.id, { ...entry, kind: 'file', sha: '', createdAt: 0, attempts: 0 });
-    }),
-    unpersist: vi.fn(async (ids: readonly string[]) => ids.forEach((id) => persisted.delete(id))),
-    listPersisted: vi.fn(async () => [...persisted.values()]),
-    isOnline: () => online,
-    ...overrides,
-  } as UploadDeps;
-  const manager = new UploadManager(deps);
-  return { manager, deps, tus, persisted, setOnline: (value: boolean) => (online = value) };
-}
-
-const statuses = (m: UploadManager) => Object.values(m.statuses());
-const count = (m: UploadManager, status: string) => statuses(m).filter((s) => s === status).length;
+import { CONCURRENCY } from './UploadManager';
+import { bigFile, count, file, MB, pick, settle, setup, target } from './uploadTestKit';
 
 beforeEach(() => {
   useUploadStore.getState().reset();

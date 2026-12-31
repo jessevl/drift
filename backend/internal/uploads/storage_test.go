@@ -41,7 +41,11 @@ func TestStorageReport(t *testing.T) {
 			Kind         string
 			Count, Bytes int64
 		}
-		Trash   struct{ Count, Bytes int64 }
+		Trash    struct{ Count, Bytes int64 }
+		Clearing struct {
+			Kind         string
+			Count, Bytes int64
+		}
 		Largest []struct {
 			Name string
 			Size int64
@@ -75,5 +79,37 @@ func TestStorageReport(t *testing.T) {
 		if rec := e.s.Do(testutil.Request{Method: "GET", URL: "/api/workspaces/" + e.ws.Id + "/storage", Token: token}); rec.Code != want {
 			t.Errorf("token %q = %d, want %d", token, rec.Code, want)
 		}
+	}
+}
+
+func TestStorageReportSaysWhatIsBeingCleared(t *testing.T) {
+	e := newEnv(t, 10_000)
+	e.upload("gone.zip", "", "suffix", strings.Repeat("z", 500))
+	report := func() (trash, clearing, used int64) {
+		t.Helper()
+		rep, err := e.svc.Storage(e.ws.Id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return rep.Trash.Bytes, rep.Clearing.Bytes, rep.Used
+	}
+	var id string
+	if err := e.s.App.DB().NewQuery("SELECT id FROM items WHERE name = 'gone.zip'").Row(&id); err != nil {
+		t.Fatal(err)
+	}
+	if _, clearing, _ := report(); clearing != 0 {
+		t.Errorf("clearing %d while the file is there", clearing)
+	}
+	if _, err := items.SoftDelete(e.s.App, id); err != nil {
+		t.Fatal(err)
+	}
+	if trash, clearing, used := report(); trash != 500 || clearing != 0 || used != 500 {
+		t.Errorf("in the trash: trash %d clearing %d used %d, want 500, 0 and 500", trash, clearing, used)
+	}
+	if err := items.DeleteForever(e.s.App, id); err != nil {
+		t.Fatal(err)
+	}
+	if trash, clearing, used := report(); trash != 0 || clearing != 500 || used != 500 {
+		t.Errorf("deleted for good: trash %d clearing %d used %d, want 0, 500 and 500", trash, clearing, used)
 	}
 }

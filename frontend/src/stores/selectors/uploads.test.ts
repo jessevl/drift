@@ -17,6 +17,11 @@ describe('summarize', () => {
     expect(s).toMatchObject({ total: 7, finished: 3, done: 1, skipped: 1, failed: 1, conflicts: 1, running: 2, waiting: 1, bytesTotal: 700, bytesSent: 140 });
   });
 
+  it('adds the files that finished before a reload, and tells what was sent from what was there already', () => {
+    const s = summarize([task('a', 'done', 100, 100), task('b', 'uploading', 100, 40), task('c', 'skipped', 100, 100), task('d', 'preparing')], { done: 30, skipped: 5, bytes: 7000 });
+    expect(s).toMatchObject({ total: 39, finished: 37, done: 31, skipped: 6, checking: 1, bytesTotal: 7400, bytesSent: 7240, bytesMoved: 140, filesMoved: 1 });
+  });
+
   it('is busy while anything runs, waits, or needs an answer, but not when only failures remain', () => {
     expect(isBusy(summarize([task('a', 'queued')]))).toBe(true);
     expect(isBusy(summarize([task('a', 'conflict')]))).toBe(true);
@@ -43,6 +48,10 @@ describe('time left', () => {
     expect(secondsLeft(s, 100)).toBe(8);
     expect(secondsLeft(s, 0)).toBeNull();
     expect(secondsLeft(summarize([task('a', 'done', 10, 10)]), 100)).toBeNull();
+  });
+
+  it('counts what each file costs besides its bytes, or thousands of tiny ones would seem to take no time', () => {
+    expect(secondsLeft(summarize([task('a', 'queued', 0), task('b', 'queued', 0)]), 100, 50)).toBe(1);
   });
 
   it('is written in seconds, minutes, then hours', () => {
