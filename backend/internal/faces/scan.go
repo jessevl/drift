@@ -66,7 +66,7 @@ func (s *Service) Step(ctx context.Context, workspace, item string) error {
 	}
 	if n > 0 {
 		// New faces are grouped shortly after, not at night; the pending job is unique, so a batch of uploads groups once.
-		if err := s.enqueue(JobCluster, workspace, s.Now().Add(ClusterSettle), ""); err != nil {
+		if err := s.groupSoon(workspace); err != nil {
 			log.Printf("[faces] queue grouping of %s: %v", workspace, err)
 		}
 	}
@@ -280,45 +280,6 @@ func (s *Service) variant(ctx context.Context, p photo) (image.Image, error) {
 	return img, nil
 }
 
-type centre struct {
-	id  string
-	dir Embedding
-}
-
-// namedCentres are the directions of the workspace's named, visible people.
-func namedCentres(app core.App, workspace string) ([]centre, error) {
-	var rows []struct {
-		ID     string `db:"id"`
-		Centre []byte `db:"centre"`
-	}
-	if err := app.DB().NewQuery(`SELECT id, centre FROM people WHERE workspace = {:ws} AND nameKey != '' AND hidden = 0`).
-		Bind(dbx.Params{"ws": workspace}).All(&rows); err != nil {
-		return nil, err
-	}
-	out := make([]centre, 0, len(rows))
-	for _, r := range rows {
-		c := DecodeCentre(r.Centre)
-		if dir, ok := c.Unit(); ok {
-			out = append(out, centre{r.ID, dir})
-		}
-	}
-	return out, nil
-}
-
-// best is the closest centre that the face has not been rejected from.
-func best(cs []centre, e *Embedding, rejected map[string]bool) (string, float32) {
-	id, top := "", float32(-2)
-	for i := range cs {
-		if rejected[cs[i].id] {
-			continue
-		}
-		if v := Cosine(&cs[i].dir, e); v > top {
-			id, top = cs[i].id, v
-		}
-	}
-	return id, top
-}
-
 // storeScan replaces the photo's detected faces with the new ones and records the scan.
 func (s *Service) storeScan(tx core.App, workspace string, p photo, found []Found) error {
 	old, err := facesOfItem(tx, workspace, p.ID)
@@ -345,34 +306,42 @@ func (s *Service) storeScan(tx core.App, workspace string, p photo, found []Foun
 			return err
 		}
 	}
-	centres, err := namedCentres(tx, workspace)
+	centres, err := centresOf(tx, workspace)
 	if err != nil {
 		return err
 	}
-	now := stamp(s.Now())
-	for _, f := range found {
-		lm, _ := json.Marshal(f.Landmarks)
-		row := faceRow{ID: core.GenerateDefaultRandomId(), Workspace: workspace, Item: p.ID, X: f.X, Y: f.Y, W: f.W, H: f.H,
+	taken, err := peopleInPhoto(tx, workspace, p.ID) // the boxes drawn by hand
+	if err != nil {
+		return err
+	}
+	rows, faces := make([]faceRow, len(found)), make([]candidate, len(found))
+	for i, f := range found {
+		rows[i] = faceRow{ID: core.GenerateDefaultRandomId(), Workspace: workspace, Item: p.ID, X: f.X, Y: f.Y, W: f.W, H: f.H,
 			Score: float64(f.Score), Quality: float64(f.Quality), Embedding: f.Embedding.Encode()}
 		for _, k := range answers { // the same face seen again keeps what the user said about it
 			if Cosine(&k.emb, &f.Embedding) >= carryThreshold {
-				row.Rejected = k.rejected
+				rows[i].Rejected = k.rejected
 				if k.person != "" && k.by == ByUser {
-					row.Person, row.AssignedBy = k.person, ByUser
+					rows[i].Person, rows[i].AssignedBy = k.person, ByUser
+					taken[k.person] = true
 				}
 				break
 			}
 		}
-		if row.Person == "" {
-			if id, sim := best(centres, &f.Embedding, row.rejectedSet()); id != "" {
-				switch {
-				case sim >= AssignThreshold && f.Quality >= MinQuality:
-					row.Person, row.AssignedBy = id, ByAuto
-				case sim >= ReviewThreshold:
-					row.Suggested, row.SuggestScore = id, float64(sim)
-				}
-			}
+		faces[i] = candidate{emb: f.Embedding, usable: rows[i].Person == "", clear: f.Quality >= MinQuality, rejected: rows[i].rejectedSet()}
+	}
+	for i, a := range match(centres, faces, taken) {
+		switch {
+		case a.person != "":
+			rows[i].Person, rows[i].AssignedBy = a.person, ByAuto
+		case a.ask != "":
+			rows[i].Suggested, rows[i].SuggestScore = a.ask, float64(a.sim)
 		}
+	}
+	now := stamp(s.Now())
+	for i, f := range found {
+		row := rows[i]
+		lm, _ := json.Marshal(f.Landmarks)
 		_, err := tx.DB().NewQuery(`INSERT INTO faces (id, workspace, item, x, y, w, h, landmarks, score, quality, embedding, person, assignedBy, suggested, suggestScore, rejected, created)
 			VALUES ({:id}, {:ws}, {:item}, {:x}, {:y}, {:w}, {:h}, {:lm}, {:score}, {:q}, {:emb}, '', '', {:sug}, {:sugScore}, {:rej}, {:now})`).
 			Bind(dbx.Params{"id": row.ID, "ws": workspace, "item": p.ID, "x": f.X, "y": f.Y, "w": f.W, "h": f.H, "lm": string(lm),

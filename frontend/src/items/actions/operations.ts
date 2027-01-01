@@ -20,6 +20,8 @@ import { useDriveStore } from '@/stores/driveStore';
 import { useItemsStore } from '@/stores/itemsStore';
 import { useItemStateStore } from '@/stores/itemStateStore';
 import { useMoveConflictStore } from '@/stores/moveConflictStore';
+import { usePhotosContextStore } from '@/stores/photosContextStore';
+import { useTrashedHereStore } from '@/stores/trashedHereStore';
 import { NotInSyncSetError, syncEngine } from '@/sync/engine';
 import { copyName } from '@/sync/engine/optimisticOperations';
 
@@ -317,7 +319,8 @@ function copyMessage(items: readonly Item[], listedNames: readonly string[]): st
 
 /**
  * Moves items to the trash and offers to undo it. Items inside another selected item go with it, so only the roots are
- * trashed. `onUndoing` runs the moment Undo is pressed (a view that dropped them shows them again before the server answers); `onRestored` runs after the undo reached the server. `words` names them in the toast (Photos says photos).
+ * trashed. Lists of photos drop them at once and show them again on Undo, whoever asked (trashedHereStore), and the Photos
+ * counts are read again. `onUndoing` runs the moment Undo is pressed (a view that dropped them shows them again before the server answers); `onRestored` runs after the undo reached the server. `words` names them in the toast (Photos says photos).
  */
 export async function trashItems(items: readonly Item[], onRestored?: () => void, words: readonly [string, string] = ['item', 'items'], onUndoing?: (restored: readonly Item[]) => void): Promise<boolean> {
   const ids = new Set(items.map((item) => item.id));
@@ -329,19 +332,27 @@ export async function trashItems(items: readonly Item[], onRestored?: () => void
   const held = roots.filter((item) => synced$.byId[item.id]);
   for (const item of held) synced$.applyChange({ action: 'delete', recordId: item.id });
   useDriveStore.getState().forget(...roots.map((item) => item.id));
+  const rootIds = roots.map((item) => item.id);
+  const photos = roots.some((item) => /^(image|video)\//.test(item.mime));
+  useTrashedHereStore.getState().trashed(rootIds);
   try {
     for (const item of roots) await useItemsStore.getState().trashItem(item.id);
   } catch (error) {
+    useTrashedHereStore.getState().returned(rootIds);
     for (const item of held) useItemsStore.getState().applyChange({ action: 'update', recordId: item.id, record: item });
     for (const parent of new Set(roots.map((item) => item.parent))) useDriveStore.getState().invalidate(parent);
     toastError(messageOf(error, 'Could not delete the items'));
     return false;
   }
+  if (photos) usePhotosContextStore.getState().countsChanged();
   const restore = () => {
+    useTrashedHereStore.getState().returned(rootIds);
     onUndoing?.(roots);
     void (async () => {
       try {
         for (const item of roots) await useItemsStore.getState().restoreItem(item.id);
+        // A timeline that was loaded in between has no row to show again: it reads its window anew once the server knows.
+        if (photos) usePhotosContextStore.getState().changed();
         onRestored?.();
       } catch (error) {
         toastError(messageOf(error, 'Could not restore the items'));
@@ -357,6 +368,7 @@ export async function trashItems(items: readonly Item[], onRestored?: () => void
 export async function restoreItems(items: readonly Item[]): Promise<boolean> {
   try {
     for (const item of items) await useItemsStore.getState().restoreItem(item.id, item);
+    useTrashedHereStore.getState().returned(items.map((item) => item.id));
     toastSuccess(`Restored ${plural(items.length, 'item', 'items')}`);
     return true;
   } catch (error) {

@@ -24,6 +24,7 @@ import { useEffect } from "react";
 import { StageToolsProvider as Registry, useRegisteredStageTools } from "@frameer/shell/stageTools";
 import { makeItem } from "@/test-utils/items";
 import { useItemsStore } from "@/stores/itemsStore";
+import { useTrashedHereStore } from "@/stores/trashedHereStore";
 
 const api = { fetchMedia: vi.fn(), fetchMediaSummary: vi.fn() };
 vi.mock("@/api/photoFoldersApi", () => ({
@@ -190,6 +191,7 @@ beforeEach(() => {
   search = {};
   localStorage.clear();
   useSelectionStore.getState().clearSelection();
+  useTrashedHereStore.setState({ ids: {} });
   useWorkspaceStore.setState({ currentWorkspaceId: "w" });
   // The folders store outlives a test: a test that loaded no folders must not leave the next one starting from them.
   usePhotoFoldersStore.setState({ workspace: "", loaded: false, folders: [], isDefault: true, canManage: false });

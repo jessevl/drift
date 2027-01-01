@@ -55,6 +55,16 @@ describe('Thumb', () => {
     expect(fetchBlobTokens.mock.calls[0]?.[0]).toHaveLength(3);
   });
 
+  it('keeps showing the picture while its token is renewed', async () => {
+    render(<Thumb item={photo} size="s" />);
+    const image = await screen.findByTestId('thumb');
+    fireEvent.load(image);
+    await waitFor(() => expect(image).toHaveAttribute('data-ready', 'true'));
+    act(() => useThumbTokenStore.setState({ tokens: { aa11: { token: 'renewed', at: Date.now() } } }));
+    expect(image).toHaveAttribute('src', '/api/blobs/aa11?v=s&t=renewed');
+    expect(image).toHaveAttribute('data-ready', 'true');
+  });
+
   it('reports a failed image so the caller can show the glyph', async () => {
     const onFail = vi.fn();
     render(<Thumb item={photo} size="m" onFail={onFail} />);

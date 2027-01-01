@@ -38,7 +38,6 @@ import { useItemCommands } from "@/items/actions/useItemCommands";
 import { downloadItems, trashItems } from "@/items/actions/operations";
 import { useAlbumPickerStore } from "@/stores/albumPickerStore";
 import { useLocationStore } from "@/stores/locationStore";
-import { usePhotosContextStore } from "@/stores/photosContextStore";
 import type { Item } from "@/items/types";
 import { chooseLiveDownload, chooseLiveParts } from "../liveDelete";
 
@@ -126,7 +125,6 @@ export function AlbumView({ itemId }: { itemId: string }) {
           const putBack = removeLocally(parts.map((item) => item.id));
           void trashItems(parts, undefined, ["photo", "photos"], putBack).then((ok) => {
             if (!ok) reloadItems();
-            else usePhotosContextStore.getState().countsChanged();
           });
         }),
       download: (list: readonly Item[]) => void chooseLiveDownload(list).then((full) => downloadItems(full)),

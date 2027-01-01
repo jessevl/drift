@@ -6,6 +6,7 @@ package faces
 import (
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -310,6 +311,9 @@ func (s *Service) deletePerson(e *core.RequestEvent) error {
 		return err
 	}
 	s.changed(ws)
+	if err := s.enqueue(JobCluster, ws, s.Now().Add(LearnSettle), ""); err != nil { // their faces may be other people
+		log.Printf("[faces] queue grouping of %s: %v", ws, err)
+	}
 	return e.NoContent(http.StatusNoContent)
 }
 

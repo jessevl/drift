@@ -274,7 +274,7 @@ export function PhotosView({
     onToggleStar,
     onToggleDay,
     photoCommands,
-  } = usePhotosSelection({ items, filter, timeline, summary, commands });
+  } = usePhotosSelection({ items, filter, summary, commands });
 
   useReloadOnPhotosChange(summary, timeline, topAt);
   const onScreen = visible.flatMap((v) => {

@@ -1,6 +1,6 @@
 /**
  * @file useTimeline.ts
- * @description The Photos timeline's data: a window of consecutive pages (older ones appended, newer ones prepended), a jump to a month or day that replaces the window, "back to latest", and the unfiltered first page kept on the device so reopening Photos shows photos before the server has answered. Stale answers (an old filter, an overtaken jump) are dropped.
+ * @description The Photos timeline's data: a window of consecutive pages (older ones appended, newer ones prepended), a jump to a month or day that replaces the window, "back to latest", and the unfiltered first page kept on the device so reopening Photos shows photos before the server has answered. Stale answers (an old filter, an overtaken jump) are dropped, and photos trashed on this device leave the window at once.
  * Based on the listing cache pattern of stores/listingCache.ts
  *
  * Used by: PhotosView.
@@ -13,6 +13,7 @@ import {
   writeCachedListing,
   type CachedListing,
 } from "@/stores/listingCache";
+import { askForPhotos, useWithoutTrashed } from "@/stores/trashedHereStore";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { localTaken } from "./photoFacts";
 
@@ -122,10 +123,6 @@ export interface Timeline extends TimelineWindow {
   /** `YYYY-MM` or `YYYY-MM-DD`. */
   jump: (at: string) => void;
   backToLatest: () => void;
-  /** Drops photos from the window (they were trashed here). */
-  removeItems: (ids: readonly string[]) => void;
-  /** Puts photos back into the window at their place by capture time (an undo), before the server has answered. */
-  restoreItems: (items: readonly Item[]) => void;
   /** Swaps one photo's row for a newer one (a restored version); a photo outside the window is ignored. */
   patchItem: (item: Item) => void;
   retry: () => void;
@@ -209,7 +206,7 @@ export function useTimeline(
           },
         );
       }
-      fetchMedia({ workspace, ...search })
+      askForPhotos(() => fetchMedia({ workspace, ...search }))
         .then((page) => {
           if (generation.current !== mine) return;
           inFlight.current = { older: false, newer: false };
@@ -267,7 +264,7 @@ export function useTimeline(
       return;
     const mine = generation.current;
     inFlight.current.older = true;
-    fetchMedia({ workspace, ...search, cursor })
+    askForPhotos(() => fetchMedia({ workspace, ...search, cursor }))
       .then((page) => {
         if (generation.current === mine)
           setState((s) =>
@@ -294,7 +291,7 @@ export function useTimeline(
       return;
     const mine = generation.current;
     inFlight.current.newer = true;
-    fetchMedia({ workspace, ...search, cursor, dir: "newer" })
+    askForPhotos(() => fetchMedia({ workspace, ...search, cursor, dir: "newer" }))
       .then((page) => {
         if (generation.current === mine)
           setState((s) =>
@@ -320,7 +317,7 @@ export function useTimeline(
         busy: true,
         failed: false,
       }));
-      fetchMedia({ workspace, ...search, at })
+      askForPhotos(() => fetchMedia({ workspace, ...search, at }))
         .then((page) => {
           if (generation.current !== mine) return;
           inFlight.current = { older: false, newer: false };
@@ -347,22 +344,6 @@ export function useTimeline(
     setState((s) => ({ ...s, busy: true }));
     loadFirst(false);
   }, [loadFirst]);
-  const removeItems = useCallback((ids: readonly string[]) => {
-    const gone = new Set(ids);
-    setState((s) => ({
-      ...s,
-      items: s.items.filter((item) => !gone.has(item.id)),
-    }));
-  }, []);
-  const restoreItems = useCallback((back: readonly Item[]) => {
-    setState((s) => {
-      const known = new Set(s.items.map((item) => item.id));
-      const items = [...s.items, ...back.filter((item) => !known.has(item.id))];
-      // Newest first by local capture time, the order the server lists them in.
-      items.sort((a, b) => (localTaken(a) < localTaken(b) ? 1 : localTaken(a) > localTaken(b) ? -1 : 0));
-      return { ...s, items };
-    });
-  }, []);
   const patchItem = useCallback((next: Item) => {
     setState((s) => (s.items.some((item) => item.id === next.id) ? { ...s, items: s.items.map((item) => (item.id === next.id ? next : item)) } : s));
   }, []);
@@ -377,8 +358,9 @@ export function useTimeline(
     }
   }, [loadFirst, loadOlder, loadNewer]);
 
+  const items = useWithoutTrashed(state.items);
   return {
-    items: state.items,
+    items,
     olderCursor: state.olderCursor,
     newerCursor: state.newerCursor,
     loading: state.loading,
@@ -389,8 +371,6 @@ export function useTimeline(
     loadNewer,
     jump,
     backToLatest,
-    removeItems,
-    restoreItems,
     patchItem,
     retry,
   };

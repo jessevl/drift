@@ -16,6 +16,7 @@ import type { Item } from "@/items/types";
 import { useItemStateStore } from "@/stores/itemStateStore";
 import { usePhotosContextStore, type MapReturn } from "@/stores/photosContextStore";
 import { useSelectionStore } from "@/stores/selectionStore";
+import { useWithoutTrashed } from "@/stores/trashedHereStore";
 import { dateRangeLabel, photoCount } from "./mapModel";
 import { PhotosRow, type RowHandlers } from "../PhotosRow";
 import { justifiedRows } from "../rowsModel";
@@ -90,7 +91,7 @@ export function CellSheet({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const items = useMemo(() => list?.items ?? [], [list]);
+  const items = useWithoutTrashed(useMemo(() => list?.items ?? [], [list]));
   const rows = useMemo(() => justifiedRows(items, width, 96), [items, width]);
   const { handlers, selectedItems } = useSheetHandlers(items, returnTo);
   const changed = useCallback(() => {
