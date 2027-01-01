@@ -17,9 +17,9 @@ import (
 
 // How a face got its person.
 const (
-	ByAuto    = "auto"    // close enough to a named person's centre when it was found
+	ByAuto    = "auto"    // added to a named person by the machine, which may take it back
 	ByUser    = "user"    // confirmed, named or drawn by a person: never moved by the machine again
-	ByCluster = "cluster" // grouped by the nightly run into a suggested person
+	ByCluster = "cluster" // grouped into a suggested person, who may have been named since
 )
 
 type faceRow struct {
@@ -150,9 +150,10 @@ func personFor(tx core.App, workspace, name string, now time.Time) (string, erro
 	return createPerson(tx, workspace, name, now)
 }
 
-// adjust changes a person by one face: its count by delta, its embedding sum by the face's embedding, and its
+// adjust changes a person by one face: its count by delta, its embedding sum by the face's embedding (unless the
+// machine added the face, see rebuildCentres), and its
 // cover (a person without one takes the face; a person losing its cover face gets its best remaining one).
-func adjust(tx core.App, workspace, person string, f faceRow, delta int) error {
+func adjust(tx core.App, workspace, person, by string, f faceRow, delta int) error {
 	if person == "" {
 		return nil
 	}
@@ -164,7 +165,7 @@ func adjust(tx core.App, workspace, person string, f faceRow, delta int) error {
 		return err
 	}
 	centre := DecodeCentre(p.Centre)
-	if e, ok := f.embedding(); ok {
+	if e, ok := f.embedding(); ok && by != ByAuto {
 		centre.Add(&e, float32(delta))
 	}
 	cover := p.CoverFace
@@ -201,13 +202,13 @@ func assign(tx core.App, f faceRow, person, by string) error {
 		Bind(dbx.Params{"p": person, "by": by, "id": f.ID}).Execute(); err != nil {
 		return fmt.Errorf("assign face %s: %w", f.ID, err)
 	}
-	if person == f.Person {
+	if person == f.Person && (by == ByAuto) == (f.AssignedBy == ByAuto) {
 		return nil
 	}
-	if err := adjust(tx, f.Workspace, f.Person, f, -1); err != nil {
+	if err := adjust(tx, f.Workspace, f.Person, f.AssignedBy, f, -1); err != nil {
 		return err
 	}
-	if err := adjust(tx, f.Workspace, person, f, 1); err != nil {
+	if err := adjust(tx, f.Workspace, person, by, f, 1); err != nil {
 		return err
 	}
 	return dropIfEmptySuggestion(tx, f.Workspace, f.Person)

@@ -7,6 +7,7 @@ import (
 	"context"
 	"log"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -20,6 +21,9 @@ import (
 // ClusterSettle is how long after new faces from uploads the grouping runs, so a batch of uploads is grouped once.
 const ClusterSettle = 2 * time.Minute
 
+// groupShare is how many times its own duration a grouping waits at least after new faces.
+const groupShare = 10
+
 // LearnSettle is how long after a name, a confirmation or a merge the learning job runs, so naming ten faces in a row
 // is learned from once, a few seconds after the last answer.
 const LearnSettle = 5 * time.Second
@@ -31,15 +35,15 @@ const (
 	JobPurge   = "faces-purge"
 )
 
-// Thresholds on the cosine similarity of SFace embeddings. OpenCV's published match threshold for SFace is 0.363;
+// Thresholds on the cosine similarity of SFace embeddings (those of the grouping are in grouping.go). OpenCV's published match threshold for SFace is 0.363;
 // the automatic one is stricter, because a wrong automatic match is worse than a question in the review queue.
 const (
 	// AssignThreshold adds a new face to a named person on its own (against the person's centre).
 	AssignThreshold = 0.5
 	// ReviewThreshold asks "Is this Ana?" in the review queue.
 	ReviewThreshold = 0.36
-	// ClusterThreshold links two unassigned faces in the nightly grouping (pairwise, so strict).
-	ClusterThreshold = 0.55
+	// AssignMargin is how much closer a face must be to that person than to anybody else.
+	AssignMargin = 0.05
 	// MinQuality keeps small or blurry faces out of automatic matches and groups (they can still be reviewed).
 	MinQuality = 0.4
 	// ClusterAfter new faces queues a grouping during a long scan, before the scan ends.
@@ -64,6 +68,8 @@ type Service struct {
 	Changed func(workspace string)
 	// groupMu keeps the grouping and the learning job from rewriting the same faces at once.
 	groupMu sync.Mutex
+	// grouped is how long the last grouping took (a time.Duration).
+	grouped atomic.Int64
 }
 
 const storeKey = "drift.faces"
@@ -105,8 +111,22 @@ func (s *Service) Schedule() {
 	})
 }
 
-// Start queues a scan for every workspace with People on (it continues where it stopped, or waits for the night).
+// Start queues a scan for every workspace with People on (it continues where it stopped, or waits for the night) and a
+// grouping, so faces grouped by an older version are sorted by the rules of this one.
 func (s *Service) Start() {
+	s.startScans()
+	wss, err := enabledWorkspaces(s.App)
+	if err != nil {
+		return // startScans said so
+	}
+	for _, ws := range wss {
+		if err := s.groupSoon(ws); err != nil {
+			log.Printf("[faces] queue grouping of %s: %v", ws, err)
+		}
+	}
+}
+
+func (s *Service) startScans() {
 	wss, err := enabledWorkspaces(s.App)
 	if err != nil {
 		log.Printf("[faces] list workspaces: %v", err)
@@ -120,7 +140,7 @@ func (s *Service) Start() {
 }
 
 // CompassChanged queues the scans when Compass became available (or came back).
-func (s *Service) CompassChanged() { s.Start() }
+func (s *Service) CompassChanged() { s.startScans() }
 
 // analyzer returns the analyser to use now; nil while Compass is missing or offers no faces.
 func (s *Service) analyzer() Analyzer {
@@ -156,6 +176,13 @@ func (s *Service) startScanNow(workspace string, force bool) error {
 		payload = `{"force":true}`
 	}
 	return s.Jobs.EnqueueNow(context.Background(), jobs.Spec{Type: JobScan, Target: workspace, Workspace: workspace, Payload: payload})
+}
+
+// groupSoon queues the grouping of the workspace for after the uploads have settled. The pending job is unique, so a
+// batch of uploads is grouped once; where a grouping takes long it runs less often, to keep it a small share of the work.
+func (s *Service) groupSoon(workspace string) error {
+	wait := max(ClusterSettle, groupShare*time.Duration(s.grouped.Load()))
+	return s.enqueue(JobCluster, workspace, s.Now().Add(wait), "")
 }
 
 // learnSoon queues the learning job of the workspace a few seconds from now. The pending job is unique per workspace,
