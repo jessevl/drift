@@ -3,7 +3,7 @@
  * @description Tests the pure parts of the Photos timeline: justified rows (exact fit, last row, clamped and unknown aspect, a panorama, width changes, speed), the virtual rows per zoom, the scrubber geometry, keyboard movement, zoom helpers and the timeline window.
  * Used by: Vitest.
  */
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { makeItem } from "@/test-utils/items";
 import {
   cycleZoom,
@@ -190,6 +190,10 @@ describe("full rows (fillLast)", () => {
 });
 
 describe("buildRows", () => {
+  // A day of another year is labelled with its year and takes more room, so the rows depend on today.
+  beforeAll(() => void vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-01T12:00:00Z") }));
+  afterAll(() => void vi.useRealTimers());
+
   const items = [
     photo("a", "2026-10-12 12:00:00.000Z", [150, 100]),
     photo("b", "2026-10-12 11:00:00.000Z", [150, 100]),
