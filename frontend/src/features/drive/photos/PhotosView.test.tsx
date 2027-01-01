@@ -177,6 +177,10 @@ afterAll(() => {
     delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name];
 });
 
+// A day of another year is labelled with its year, so what the days say depends on today. Only the date is fixed; timers run.
+beforeAll(() => void vi.setSystemTime(new Date("2026-11-01T12:00:00Z")));
+afterAll(() => void vi.useRealTimers());
+
 beforeEach(() => {
   api.fetchMedia
     .mockReset()
