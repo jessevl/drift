@@ -14,6 +14,8 @@ import { useItemStateStore } from '@/stores/itemStateStore';
 import { useMoveConflictStore } from '@/stores/moveConflictStore';
 import { clearPageUndo, undoLastPageAction } from '@/stores/pagesUndo';
 import { NotInSyncSetError, syncEngine, type SyncEvent } from '@/sync/engine';
+import { usePhotosContextStore } from '@/stores/photosContextStore';
+import { useTrashedHereStore } from '@/stores/trashedHereStore';
 import { addTag, copyItemsTo, downloadItems, moveItemsTo, nameProblem, rememberClipboardToast, removeTag, renameItem, restoreItems, setColor, setIcon, setStarred, trashItems } from './operations';
 import { undoLatest } from './toastUndo';
 
@@ -49,6 +51,7 @@ beforeEach(() => {
   useItemsStore.getState().reset();
   useDriveStore.getState().reset();
   useItemStateStore.getState().reset();
+  useTrashedHereStore.setState({ ids: {} });
   useToastStore.getState().clearAll();
 });
 
@@ -334,6 +337,32 @@ describe('trashItems', () => {
     spyOnStore();
     await trashItems([makeItem({ id: 'a', name: 'Budget.dpage' })]);
     expect(toasts().at(-1)).toMatchObject({ message: 'Moved “Budget.dpage” to the trash', duration: 8000 });
+  });
+
+  it('takes photos out of the photo lists before anything is written, and puts them back on Undo or a failure', async () => {
+    const spies = spyOnStore();
+    const gone = () => Object.keys(useTrashedHereStore.getState().ids);
+    const photo = makeItem({ id: 'p', type: 'file', name: 'p.jpg', mime: 'image/jpeg' });
+    const counts = usePhotosContextStore.getState().countsRevision;
+    const trashing = trashItems([photo]);
+    expect(gone()).toEqual(['p']);
+    await trashing;
+    expect(usePhotosContextStore.getState().countsRevision).toBeGreaterThan(counts);
+    const revision = usePhotosContextStore.getState().revision;
+    toasts().at(-1)?.onUndo?.();
+    expect(gone()).toEqual([]);
+    await vi.waitFor(() => expect(usePhotosContextStore.getState().revision).toBeGreaterThan(revision)); // a list loaded in between
+    spies.trash.mockRejectedValue(new Error('Nope'));
+    await trashItems([photo]);
+    expect(gone()).toEqual([]);
+  });
+
+  it('shows a photo again that is restored from the trash', async () => {
+    spyOnStore();
+    const photo = makeItem({ id: 'p', type: 'file', name: 'p.jpg', mime: 'image/jpeg' });
+    await trashItems([photo]);
+    await restoreItems([photo]);
+    expect(useTrashedHereStore.getState().ids).toEqual({});
   });
 
   it('forgets the trashed rows of the listings', async () => {

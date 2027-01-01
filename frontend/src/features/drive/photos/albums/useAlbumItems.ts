@@ -8,6 +8,7 @@ import { fetchAlbumItems, type AlbumInfo, type AlbumSort } from "@/api/albumsApi
 import type { Item } from "@/items/types";
 import { ALBUM_FIRST_PAGE, takeWarmed } from "@/items/albums/albumWarm";
 import { syncSettled } from "@/lib/syncSettled";
+import { askForPhotos, useWithoutTrashed } from "@/stores/trashedHereStore";
 
 export interface AlbumItems {
   items: Item[];
@@ -45,8 +46,8 @@ export function useAlbumItems(
     const first = generation === 0 && sort === undefined && limit === ALBUM_FIRST_PAGE ? takeWarmed(id) : null;
     // An album made here a moment ago may still be in the sync queue (the page opens in the frame after the tap):
     // the server does not know it yet, so the first page is asked again once the queue has sent it.
-    (first ?? fetchAlbumItems(id, { sort, limit }))
-      .catch(() => syncSettled().then(() => fetchAlbumItems(id, { sort, limit })))
+    (first ?? askForPhotos(() => fetchAlbumItems(id, { sort, limit })))
+      .catch(() => syncSettled().then(() => askForPhotos(() => fetchAlbumItems(id, { sort, limit }))))
       .then(
         (page) => {
           if (current.current !== mine) return;
@@ -70,7 +71,7 @@ export function useAlbumItems(
     if (!cursor || busy.current) return;
     busy.current = true;
     const mine = current.current;
-    fetchAlbumItems(id, { sort, limit, cursor }).then(
+    askForPhotos(() => fetchAlbumItems(id, { sort, limit, cursor })).then(
       (page) => {
         if (current.current !== mine) return;
         busy.current = false;
@@ -115,8 +116,9 @@ export function useAlbumItems(
       });
   }, []);
 
+  const here = useWithoutTrashed(items);
   return {
-    items,
+    items: here,
     album,
     loading: loadedKey !== `${id}|${sort ?? ""}|${generation}`,
     failed,

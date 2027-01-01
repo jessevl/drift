@@ -1,6 +1,6 @@
 /**
  * @file Thumb.tsx
- * @description A file's thumbnail with its placeholder: the blurred ThumbHash paints at once, then the `s` or `m` image (lazy, decoded off the main thread) fades in over it. Renders nothing when the item has no thumbnail.
+ * @description A file's thumbnail with its placeholder: the blurred ThumbHash paints at once, then the `s` or `m` image (lazy, decoded off the main thread) fades in over it and stays while its access token is renewed. Renders nothing when the item has no thumbnail.
  *
  * Used by: tiles and cards, the Photos view.
  */
@@ -24,7 +24,9 @@ export const Thumb = memo(function Thumb({ item, size, onFail, fallback }: Thumb
   const placeholder = thumbHashDataUrl(item.thumbHash);
   const [loaded, setLoaded] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
-  const ready = url !== null && loaded === url;
+  // The picture is the same whatever token it was asked for with, so a new token does not hide it.
+  const picture = url ? url.replace(/&t=.*$/, '') : null;
+  const ready = picture !== null && loaded === picture;
   const broken = url !== null && failed === url;
 
   return (
@@ -42,7 +44,7 @@ export const Thumb = memo(function Thumb({ item, size, onFail, fallback }: Thumb
           draggable={false}
           data-testid="thumb"
           data-ready={ready}
-          onLoad={() => setLoaded(url)}
+          onLoad={() => setLoaded(picture)}
           onError={() => {
             setFailed(url);
             onFail?.();

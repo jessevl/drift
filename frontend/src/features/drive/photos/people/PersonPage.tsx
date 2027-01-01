@@ -3,7 +3,7 @@
  * @description One person (`/drive/photos/people/$id`): their face, name and photo count, "Often with" (the people they share the most photos with), and their photos by month. The docked bar has Rename (Name for a suggested group) and More with Change cover, Hide or Show, and Remove. Change cover asks for a photo and uses this person's face in it; Remove asks first, then the faces become unassigned.
  * Used by: the route drive.photos_.people.$id.tsx.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toastError, toastSuccess } from "@frameer/components";
 import { AppLink } from "@frameer/shell/AppLink";
@@ -31,6 +31,7 @@ import { PersonPhotos } from "./PersonPhotos";
 export function PersonPage({ id }: { id: string }) {
   const router = useRouter();
   const workspace = useWorkspaceStore((s) => s.currentWorkspaceId);
+  const scrollRef = useRef<HTMLElement>(null);
   const [detail, setDetail] = useState<PersonDetail | null>(null);
   const [missing, setMissing] = useState(false);
   const [naming, setNaming] = useState(false);
@@ -114,7 +115,7 @@ export function PersonPage({ id }: { id: string }) {
   };
 
   return (
-    <section aria-labelledby="person-title" {...stageScroll} data-testid="person-page" className={`h-full overflow-y-auto pb-28 ${STAGE_SCROLL_PT18}`}>
+    <section ref={scrollRef} aria-labelledby="person-title" {...stageScroll} data-testid="person-page" className={`h-full overflow-y-auto pb-28 ${STAGE_SCROLL_PT18}`}>
       <div className="flex flex-col gap-6 px-6 max-md:px-3">
         {missing && !person ? <p className="py-16 text-center text-sm text-[var(--ink-2)]">This person is not here any more.</p> : null}
         {person ? (
@@ -156,7 +157,7 @@ export function PersonPage({ id }: { id: string }) {
                 </button>
               </p>
             ) : null}
-            <PersonPhotos key={person.id} workspace={workspace} person={person.id} {...(picking ? { onPick: (item: Item) => void pickCover(item) } : {})} />
+            <PersonPhotos key={person.id} workspace={workspace} person={person.id} scrollRef={scrollRef} {...(picking ? { onPick: (item: Item) => void pickCover(item) } : {})} />
           </>
         ) : null}
       </div>

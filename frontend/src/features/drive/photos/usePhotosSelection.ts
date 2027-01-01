@@ -1,6 +1,6 @@
 /**
  * @file usePhotosSelection.ts
- * @description Selection, favourites and deleting for the Photos view: which photos are selected (the shared selection store, container "photos"), which are starred, the click, open, heart and select-day handlers, and Delete with its Undo (the timeline drops the photos at once and puts them back, with fresh counts, after an undo).
+ * @description Selection, favourites and deleting for the Photos view: which photos are selected (the shared selection store, container "photos"), which are starred, the click, open, heart and select-day handlers, and Delete, which asks about the video part of a live photo first.
  * Used by: PhotosView.
  */
 import { useCallback, useEffect, useMemo, type MouseEvent } from "react";
@@ -17,16 +17,14 @@ import { useQuickLookStore } from "@/stores/quickLookStore";
 import { useSelectionStore } from "@/stores/selectionStore";
 import { chooseLiveDownload, chooseLiveParts } from "./liveDelete";
 import type { MediaSummaryState } from "./useMediaSummary";
-import type { Timeline } from "./useTimeline";
 
 export function usePhotosSelection(params: {
   items: readonly Item[];
   filter: MediaFilter;
-  timeline: Timeline;
   summary: MediaSummaryState;
   commands: ItemCommands;
 }) {
-  const { items, filter, timeline, summary, commands } = params;
+  const { items, filter, summary, commands } = params;
   const router = useRouter();
   const selectedMap = useSelectionStore((s) => s.selected);
   const selecting = useSelectionStore((s) => s.selectionMode);
@@ -148,16 +146,10 @@ export function usePhotosSelection(params: {
       // A live photo asks whether its video part goes too; the video is hidden here, so it is not in the list.
       void chooseLiveParts(chosen).then((list) => {
         useSelectionStore.getState().clearSelection();
-        const ids = list.map((item) => item.id);
-        // An undo brings them back on the server once the queued restore is sent: the window reloads then (changed waits for it).
-        void trashItems(list, () => usePhotosContextStore.getState().changed(), ["photo", "photos"], (back) => timeline.restoreItems(back)).then((ok) => {
-          if (!ok) return;
-          timeline.removeItems(ids);
-          usePhotosContextStore.getState().countsChanged();
-        });
+        void trashItems(list, undefined, ["photo", "photos"]);
       });
     },
-    [timeline],
+    [],
   );
   const photoCommands = useMemo(
     () => ({

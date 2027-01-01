@@ -22,7 +22,6 @@ function setup() {
     usePhotosSelection({
       items,
       filter: "all",
-      timeline: {} as never,
       summary: { total: 2, refresh: vi.fn() } as never,
       commands: {} as never,
     }),
